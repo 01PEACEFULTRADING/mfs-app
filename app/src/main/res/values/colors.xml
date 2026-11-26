@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#2B8FBF</color>
+    <color name="brand_light">#66AACC</color>
+    <color name="brand_dark">#0E3B53</color>
+    <color name="brand_deep">#08263A</color>
+    <color name="surface">#F4F8FB</color>
+    <color name="ink">#14212B</color>
+    <color name="muted">#5F7383</color>
+    <color name="line">#E1E9EF</color>
+    <color name="white">#FFFFFF</color>
+    <color name="profit">#1E8E3E</color>
+    <color name="profit_dark">#137333</color>
+    <color name="profit_bg">#E6F4EA</color>
+    <color name="loss">#D93025</color>
+    <color name="loss_dark">#B3261E</color>
+    <color name="loss_bg">#FCE8E6</color>
+</resources>

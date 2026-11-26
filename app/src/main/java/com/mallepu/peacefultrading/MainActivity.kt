@@ -1,0 +1,357 @@
+package com.mallepu.peacefultrading
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.DownloadManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.webkit.CookieManager
+import android.webkit.URLUtil
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import java.util.concurrent.Executors
+import kotlin.math.abs
+
+/**
+ * The full client portal inside the app, plus a live P&L chip and flash message.
+ */
+class MainActivity : AppCompatActivity() {
+
+    companion object {
+        const val BASE = PnlFetcher.BASE
+        const val CONSENT_URL = "https://script.google.com/macros/s/AKfycbycGPDdmtiq6TiHC0WEAecBa-WcZWE-NRG7ThB4izxTNjNdOhPJSJ7dAPwKIgtlxiv5yQ/exec"
+        const val WHATSAPP = "https://wa.me/919505789689"
+    }
+
+    private lateinit var web: WebView
+    private lateinit var swipe: SwipeRefreshLayout
+    private lateinit var progress: LinearProgressIndicator
+    private lateinit var nav: BottomNavigationView
+    private lateinit var pnlChip: TextView
+    private lateinit var flashCard: MaterialCardView
+    private lateinit var flashText: TextView
+    private lateinit var offline: View
+
+    private val ui = Handler(Looper.getMainLooper())
+    private val io = Executors.newSingleThreadExecutor()
+    private var lastPnl: Double? = null
+    private var lastOpenCount = -1
+    private var shownThisResume = false
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var navFromCode = false
+
+    private val app get() = application as MfsApp
+
+    private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        fileCallback = null
+    }
+
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        PnlService.start(this)
+    }
+
+    private val poll = object : Runnable {
+        override fun run() {
+            refreshPnl()
+            ui.postDelayed(this, if (Market.isOpen()) 30_000L else 5 * 60_000L)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        web = findViewById(R.id.web)
+        swipe = findViewById(R.id.swipe)
+        progress = findViewById(R.id.progress)
+        nav = findViewById(R.id.bottomNav)
+        pnlChip = findViewById(R.id.pnlChip)
+        flashCard = findViewById(R.id.flashCard)
+        flashText = findViewById(R.id.flashText)
+        offline = findViewById(R.id.offlineView)
+
+        findViewById<View>(R.id.btnRetry).setOnClickListener { offline.visibility = View.GONE; web.reload() }
+        findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        pnlChip.setOnClickListener { go("$BASE/dashboard") }
+        flashCard.setOnClickListener { hideFlash() }
+
+        setupWeb()
+        setupNav()
+
+        swipe.setColorSchemeResources(R.color.brand)
+        swipe.setOnChildScrollUpCallback { _, _ -> web.scrollY > 0 }
+        swipe.setOnRefreshListener { web.reload(); refreshPnl() }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
+            }
+        })
+
+        if (savedInstanceState != null) web.restoreState(savedInstanceState) else go("$BASE/dashboard")
+        askNotificationsThenStart()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!app.unlocked) {
+            startActivity(Intent(this, LockActivity::class.java).putExtra("relock", true))
+            return
+        }
+        web.onResume()
+        shownThisResume = false
+        ui.removeCallbacks(poll)
+        ui.post(poll)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        ui.removeCallbacks(poll)
+        web.onPause()
+        CookieManager.getInstance().flush()
+    }
+
+    /* ---------------- Web portal ---------------- */
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setupWeb() {
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
+        with(web.settings) {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            loadWithOverviewMode = true
+            useWideViewPort = true
+            builtInZoomControls = false
+            setSupportZoom(false)
+            mediaPlaybackRequiresUserGesture = false
+            javaScriptCanOpenWindowsAutomatically = true
+            userAgentString = "$userAgentString MFSApp/1.0"
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
+                val url = req.url
+                val scheme = url.scheme ?: return false
+                if (scheme == "http" || scheme == "https") return false
+                return openExternal(url)
+            }
+
+            override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                progress.visibility = View.VISIBLE
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                progress.visibility = View.GONE
+                swipe.isRefreshing = false
+                CookieManager.getInstance().flush()
+                syncNav(url)
+                if (url.contains("/dashboard")) refreshPnl()
+            }
+
+            override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
+                if (req.isForMainFrame) {
+                    offline.visibility = View.VISIBLE
+                    swipe.isRefreshing = false
+                }
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView, p: Int) {
+                progress.setProgressCompat(p, true)
+                if (p >= 100) progress.visibility = View.GONE
+            }
+
+            override fun onShowFileChooser(
+                view: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams
+            ): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = cb
+                return try {
+                    fileChooser.launch(params.createIntent()); true
+                } catch (e: ActivityNotFoundException) {
+                    fileCallback = null; false
+                }
+            }
+        }
+        web.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+            try {
+                val name = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                val req = DownloadManager.Request(Uri.parse(url))
+                    .addRequestHeader("Cookie", CookieManager.getInstance().getCookie(url) ?: "")
+                    .addRequestHeader("User-Agent", userAgent)
+                    .setMimeType(mimeType)
+                    .setTitle(name)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                getSystemService(DownloadManager::class.java).enqueue(req)
+                Toast.makeText(this, getString(R.string.downloading, name), Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                openExternal(Uri.parse(url))
+            }
+        }
+    }
+
+    private fun openExternal(uri: Uri): Boolean = try {
+        startActivity(Intent(Intent.ACTION_VIEW, uri)); true
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun go(url: String) {
+        offline.visibility = View.GONE
+        web.loadUrl(url)
+    }
+
+    /* ---------------- Bottom menu ---------------- */
+
+    private fun setupNav() {
+        nav.setOnItemSelectedListener { item ->
+            if (navFromCode) return@setOnItemSelectedListener true
+            when (item.itemId) {
+                R.id.nav_home -> go("$BASE/dashboard")
+                R.id.nav_strategies -> go("$BASE/strategies")
+                R.id.nav_reports -> go("$BASE/reports")
+                R.id.nav_terms -> go(CONSENT_URL)
+                R.id.nav_more -> { showMore(); return@setOnItemSelectedListener false }
+            }
+            true
+        }
+        nav.setOnItemReselectedListener { item -> if (item.itemId == R.id.nav_more) showMore() else web.reload() }
+    }
+
+    private fun syncNav(url: String) {
+        val id = when {
+            url.contains("/dashboard") -> R.id.nav_home
+            url.contains("/strategies") -> R.id.nav_strategies
+            url.contains("/reports") -> R.id.nav_reports
+            url.contains("script.google.com") -> R.id.nav_terms
+            else -> return
+        }
+        if (nav.selectedItemId != id) {
+            navFromCode = true; nav.selectedItemId = id; navFromCode = false
+        }
+    }
+
+    private fun showMore() {
+        val items = arrayOf(
+            "📋  Active Subscriptions", "💰  Wallet", "🔗  Broker & Exchanges", "🧾  Invoices",
+            "👤  Profile", "🎁  Referral", "🛠  Create Strategy", "📞  Contact Us",
+            "💬  WhatsApp Support", "⚙️  App Settings"
+        )
+        val urls = arrayOf(
+            "$BASE/subscriptions/active", "$BASE/wallet", "$BASE/broker-and-exchanges", "$BASE/invoices",
+            "$BASE/profile", "$BASE/referral", "$BASE/wizard/create", "$BASE/contact"
+        )
+        MaterialAlertDialogBuilder(this, R.style.MFS_MoreDialog)
+            .setTitle(R.string.more)
+            .setItems(items) { _, i ->
+                when {
+                    i < urls.size -> go(urls[i])
+                    i == urls.size -> openExternal(Uri.parse(WHATSAPP))
+                    else -> startActivity(Intent(this, SettingsActivity::class.java))
+                }
+            }
+            .show()
+    }
+
+    /* ---------------- Live P&L chip + flash ---------------- */
+
+    private fun refreshPnl() {
+        io.execute {
+            val s = PnlFetcher.fetch()
+            ui.post { showPnl(s) }
+        }
+    }
+
+    private fun showPnl(s: Snapshot) {
+        if (!s.ok) {
+            if (s.loggedOut) pnlChip.visibility = View.GONE
+            return
+        }
+        pnlChip.visibility = View.VISIBLE
+        pnlChip.text = "P&L ${Fmt.inr(s.pnl)}"
+        val up = s.pnl >= 0
+        pnlChip.setBackgroundResource(if (up) R.drawable.chip_profit else R.drawable.chip_loss)
+        pnlChip.setTextColor(ContextCompat.getColor(this, if (up) R.color.profit_dark else R.color.loss_dark))
+
+        val prev = lastPnl
+        val changed = prev == null || abs(prev - s.pnl) >= 1.0 || s.open.size != lastOpenCount
+        if (Prefs.flash(this) && (!shownThisResume || changed)) {
+            val extra = when {
+                lastOpenCount >= 0 && s.open.size > lastOpenCount -> "  ·  📈 New entry"
+                lastOpenCount >= 0 && s.open.size < lastOpenCount -> "  ·  ✅ Exit done"
+                s.open.isNotEmpty() -> "  ·  ${s.open.size} open"
+                else -> ""
+            }
+            flash("${Fmt.dot(s.pnl)} Today's P&L: ${Fmt.inr(s.pnl)}$extra", up)
+            shownThisResume = true
+        }
+        lastPnl = s.pnl
+        lastOpenCount = s.open.size
+    }
+
+    private val hideRunnable = Runnable { hideFlash() }
+
+    private fun flash(text: String, up: Boolean) {
+        flashText.text = text
+        flashCard.setCardBackgroundColor(ContextCompat.getColor(this, if (up) R.color.profit_bg else R.color.loss_bg))
+        flashText.setTextColor(ContextCompat.getColor(this, if (up) R.color.profit_dark else R.color.loss_dark))
+        flashCard.strokeColor = ContextCompat.getColor(this, if (up) R.color.profit else R.color.loss)
+        if (flashCard.visibility != View.VISIBLE) {
+            flashCard.translationY = -200f
+            flashCard.alpha = 0f
+            flashCard.visibility = View.VISIBLE
+            flashCard.animate().translationY(0f).alpha(1f).setDuration(280).start()
+        }
+        ui.removeCallbacks(hideRunnable)
+        ui.postDelayed(hideRunnable, 5_000)
+    }
+
+    private fun hideFlash() {
+        flashCard.animate().translationY(-200f).alpha(0f).setDuration(220)
+            .withEndAction { flashCard.visibility = View.GONE }.start()
+    }
+
+    /* ---------------- Background alerts ---------------- */
+
+    private fun askNotificationsThenStart() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            PnlService.start(this)
+        }
+    }
+}

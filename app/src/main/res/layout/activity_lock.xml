@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_lock"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="32dp"
+    android:paddingEnd="32dp"
+    android:paddingTop="40dp"
+    android:paddingBottom="24dp">
+
+    <FrameLayout
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:background="@drawable/logo_circle"
+        android:elevation="6dp"
+        android:padding="10dp">
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/app_name"
+            android:scaleType="fitCenter"
+            android:src="@drawable/app_logo" />
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/app_name"
+        android:textColor="@color/white"
+        android:textSize="20sp"
+        android:fontFamily="sans-serif-medium"
+        android:letterSpacing="0.02" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="@string/tagline"
+        android:textAlignment="center"
+        android:textColor="#B3FFFFFF"
+        android:textSize="12sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/lockTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/white"
+        android:textSize="22sp"
+        android:fontFamily="sans-serif-medium" />
+
+    <TextView
+        android:id="@+id/lockSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textAlignment="center"
+        android:textColor="#CCFFFFFF"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:id="@+id/dotsRow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:layout_marginBottom="20dp"
+        android:orientation="horizontal">
+        <ImageView android:id="@+id/dot1" android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="10dp" android:src="@drawable/dot_empty" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/dot2" android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="10dp" android:src="@drawable/dot_empty" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/dot3" android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="10dp" android:src="@drawable/dot_empty" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/dot4" android:layout_width="16dp" android:layout_height="16dp" android:layout_margin="10dp" android:src="@drawable/dot_empty" android:importantForAccessibility="no" />
+    </LinearLayout>
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="3"
+        android:useDefaultMargins="false">
+        <com.google.android.material.button.MaterialButton android:id="@+id/k1" style="@style/MFS.Key" android:text="1" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/k2" style="@style/MFS.Key" android:text="2" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/k3" style="@style/MFS.Key" android:text="3" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/k4" style="@style/MFS.Key" android:text="4" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/k5" style="@style/MFS.Key" android:text="5" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/k6" style="@style/MFS.Key" android:text="6" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/k7" style="@style/MFS.Key" android:text="7" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/k8" style="@style/MFS.Key" android:text="8" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/k9" style="@style/MFS.Key" android:text="9" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBiometric"
+            style="@style/MFS.Key"
+            android:contentDescription="@string/use_fingerprint"
+            app:icon="@drawable/ic_fingerprint"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="32dp"
+            app:iconTint="@color/brand_light" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/k0" style="@style/MFS.Key" android:text="0" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/kDel"
+            style="@style/MFS.Key"
+            android:contentDescription="Delete"
+            app:icon="@drawable/ic_backspace"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="26dp"
+            app:iconTint="#CCFFFFFF" />
+    </GridLayout>
+</LinearLayout>

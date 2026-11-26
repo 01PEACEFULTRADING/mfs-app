@@ -1,0 +1,53 @@
+name: Build MFS Peaceful Trading APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+
+      - name: Logo and app icons from the website
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
+          RES=app/src/main/res
+          if curl -fsSL -A "Mozilla/5.0" https://mallepufinancialsolutions.com/images/mallepu-favicon.png -o logo.png; then
+            echo "Logo downloaded from website"
+          else
+            echo "Website logo not reachable, drawing a fallback MFS icon"
+            convert -size 512x512 xc:'#0E3B53' -gravity center -fill '#66AACC' -pointsize 200 -annotate 0 'MFS' logo.png
+          fi
+          mkdir -p $RES/drawable-nodpi
+          convert logo.png -resize 400x400 $RES/drawable-nodpi/app_logo.png
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${pair%%:*}; s=${pair##*:}
+            mkdir -p $RES/mipmap-$n
+            # white rounded tile with the logo centred
+            convert -size ${s}x${s} xc:none -fill white -draw "roundrectangle 0,0,$((s-1)),$((s-1)),$((s/5)),$((s/5))" \
+              \( logo.png -resize $((s*78/100))x$((s*78/100)) \) -gravity center -composite $RES/mipmap-$n/ic_launcher.png
+            convert -size ${s}x${s} xc:none -fill white -draw "circle $((s/2)),$((s/2)) $((s/2)),1" \
+              \( logo.png -resize $((s*70/100))x$((s*70/100)) \) -gravity center -composite $RES/mipmap-$n/ic_launcher_round.png
+          done
+
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk MFS-Peaceful-Trading.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MFS-Peaceful-Trading-APK
+          path: MFS-Peaceful-Trading.apk

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MFS Peaceful Trading</string>
+    <string name="tagline">Disciplined algo trading by Mallepu Financial Solutions</string>
+    <string name="settings">Settings</string>
+    <string name="more">More</string>
+
+    <string name="welcome_back">Welcome back</string>
+    <string name="enter_pin">Enter your 4-digit PIN or use fingerprint</string>
+    <string name="create_pin_title">Create your app PIN</string>
+    <string name="create_pin_sub">Choose a 4-digit PIN to protect your account</string>
+    <string name="confirm_pin_title">Confirm your PIN</string>
+    <string name="confirm_pin_sub">Enter the same 4 digits again</string>
+    <string name="pin_mismatch">PINs didn\'t match. Try again.</string>
+    <string name="wrong_pin">Wrong PIN. Try again.</string>
+    <string name="forgot_pin_hint">Forgot PIN? Clear the app\'s storage in phone Settings and log in again.</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="enter_current_pin">Enter your current PIN</string>
+    <string name="pin_changed">PIN changed ✓</string>
+    <string name="enable_bio_title">Use fingerprint / face unlock?</string>
+    <string name="enable_bio_msg">Open the app quickly and safely with your fingerprint or face. Your PIN stays as a backup.</string>
+    <string name="enable">Enable</string>
+    <string name="not_now">Not now</string>
+    <string name="bio_subtitle">Unlock with fingerprint or face</string>
+    <string name="use_pin">Use PIN</string>
+    <string name="use_fingerprint">Use fingerprint</string>
+
+    <string name="offline_title">No connection</string>
+    <string name="offline_text">Check your internet and try again. Your strategies keep running on the server.</string>
+    <string name="retry">Retry</string>
+    <string name="downloading">Downloading %1$s…</string>
+
+    <string name="ch_live">Live P&amp;L</string>
+    <string name="ch_live_desc">Shows your live profit &amp; loss on the lock screen</string>
+    <string name="ch_trades">Trade alerts</string>
+    <string name="ch_trades_desc">Alerts for every entry and exit</string>
+    <string name="connecting">Connecting to your account…</string>
+    <string name="login_again_title">Please log in again</string>
+    <string name="login_again_text">Open MFS Peaceful Trading to refresh your login and keep live P&amp;L updating.</string>
+    <string name="alerts_active">Trade alerts are on</string>
+    <string name="alerts_active_text">You will be notified on every entry and exit</string>
+
+    <string name="sec_alerts">Alerts</string>
+    <string name="sec_security">Security</string>
+    <string name="set_flash">P&amp;L flash message</string>
+    <string name="set_flash_sub">Small green/red P&amp;L message at the top of the app</string>
+    <string name="set_live">Live P&amp;L on lock screen</string>
+    <string name="set_live_sub">Keeps today\'s P&amp;L visible in notifications, even when the phone is locked</string>
+    <string name="set_trades">Entry &amp; exit alerts</string>
+    <string name="set_trades_sub">A notification every time a position is opened or closed</string>
+    <string name="set_bio">Fingerprint / face unlock</string>
+    <string name="set_bio_sub">PIN is always available as backup</string>
+    <string name="auto_lock">Auto-lock</string>
+    <string name="lock_immediately">Every time I open the app</string>
+    <string name="lock_1">After 1 minute</string>
+    <string name="lock_n">After %1$d minutes</string>
+    <string name="version_text">MFS Peaceful Trading · v%1$s\nYour strategies run on the server and are not affected by this app or its settings.</string>
+
+    <string name="nav_home">Dashboard</string>
+    <string name="nav_strategies">Strategies</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_terms">Terms</string>
+    <string name="nav_more">More</string>
+</resources>
