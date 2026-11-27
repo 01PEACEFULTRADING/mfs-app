@@ -178,8 +178,8 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/need_help" android:textAllCaps="true" android:letterSpacing="0.12" android:textColor="#9FD3EA" android:textSize="12sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/app_name" android:textColor="@color/white" android:textSize="18sp" android:fontFamily="sans-serif-medium" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="@string/legal_name" android:textColor="#CFE8F3" android:textSize="12sp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/cCall" android:layout_width="match_parent" android:layout_height="wrap_content" android:backgroundTint="@color/brand" android:text="📞  Call 95057 89689" app:cornerRadius="24dp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/cWa" android:layout_width="match_parent" android:layout_height="wrap_content" android:backgroundTint="#25D366" android:text="💬  WhatsApp 95057 89689" app:cornerRadius="24dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/cCall" android:layout_width="match_parent" android:layout_height="wrap_content" android:backgroundTint="@color/brand" android:text="📞  Call 9505 789 689" app:cornerRadius="24dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/cWa" android:layout_width="match_parent" android:layout_height="wrap_content" android:backgroundTint="#25D366" android:text="💬  WhatsApp 9505 789 689" app:cornerRadius="24dp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/cMail" android:layout_width="match_parent" android:layout_height="wrap_content" android:backgroundTint="@color/white" android:textColor="@color/brand_dark" android:text="✉  peacefultradingbymfs@gmail.com" app:cornerRadius="24dp" />
         </LinearLayout>
     </LinearLayout>
