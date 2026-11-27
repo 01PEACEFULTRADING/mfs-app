@@ -34,13 +34,13 @@
         <item name="colorPrimary">@color/brand</item>
     </style>
 
-    <style name="MFS.SettingTitle">
+    <style name="MFS.SettingTitle" parent="">
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <style name="MFS.SettingSub">
+    <style name="MFS.SettingSub" parent="">
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/muted</item>
         <item name="android:layout_marginTop">2dp</item>
