@@ -115,6 +115,22 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else go("$BASE/dashboard")
         askNotificationsThenStart()
+        recheckConsent()
+    }
+
+    /** If the terms changed (new version) or acceptance is missing, ask again before using the portal. */
+    private fun recheckConsent() {
+        if (!Prefs.consentOk(this)) { openConsent(); return }
+        val email = Prefs.consentEmail(this); val mobile = Prefs.consentMobile(this)
+        io.execute {
+            val r = ConsentApi.call(org.json.JSONObject().put("action", "status").put("email", email).put("mobile", mobile))
+            if (r.optBoolean("ok") && !r.optBoolean("accepted")) ui.post { Prefs.clearConsent(this); openConsent() }
+        }
+    }
+
+    private fun openConsent() {
+        startActivity(Intent(this, ConsentActivity::class.java))
+        finish()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

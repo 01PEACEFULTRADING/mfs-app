@@ -87,6 +87,13 @@ object Prefs {
         return Base64.encodeToString(d, Base64.NO_WRAP)
     }
 
+    fun consentOk(c: Context) = p(c).getBoolean("consent_ok", false)
+    fun consentEmail(c: Context) = p(c).getString("consent_email", "") ?: ""
+    fun consentMobile(c: Context) = p(c).getString("consent_mobile", "") ?: ""
+    fun setConsent(c: Context, email: String, mobile: String) =
+        p(c).edit().putBoolean("consent_ok", true).putString("consent_email", email).putString("consent_mobile", mobile).apply()
+    fun clearConsent(c: Context) = p(c).edit().putBoolean("consent_ok", false).apply()
+
     fun lastOpenKeys(c: Context): Set<String> = p(c).getStringSet("open_keys", emptySet()) ?: emptySet()
     fun setLastOpenKeys(c: Context, v: Set<String>) = p(c).edit().putStringSet("open_keys", v).apply()
 }

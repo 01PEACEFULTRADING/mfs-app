@@ -61,4 +61,23 @@
     <string name="nav_reports">Reports</string>
     <string name="nav_terms">Terms</string>
     <string name="nav_more">More</string>
+    <string name="consent_title">Accept terms to continue</string>
+    <string name="consent_sub">Read the terms below. Tick the box and confirm with an OTP sent to your registered email. This is needed once (and again only if the terms change).</string>
+    <string name="loading_terms">Loading terms…</string>
+    <string name="loading_terms_failed">Could not load the terms. Check your internet and reopen the app.</string>
+    <string name="terms_version">Terms version: %1$s</string>
+    <string name="your_name">Full name</string>
+    <string name="reg_email">Registered email</string>
+    <string name="reg_mobile">Registered mobile</string>
+    <string name="agree_text">I have read and understood all the terms &amp; conditions, I accept them and I will follow them.</string>
+    <string name="send_otp">Send OTP to my email</string>
+    <string name="resend_otp">Resend OTP</string>
+    <string name="enter_otp">Enter 6-digit OTP</string>
+    <string name="verify_accept">Verify &amp; Accept</string>
+    <string name="please_wait">Please wait…</string>
+    <string name="otp_sent_to">OTP sent to %1$s. Not in Inbox? Check Spam / Promotions.</string>
+    <string name="enter_6_digit">Enter the 6-digit OTP from your email.</string>
+    <string name="accepted_ref">Accepted ✓ Reference %1$s. A copy is in your email.</string>
+    <string name="try_again">Something went wrong. Please try again.</string>
+    <string name="need_help">Need help? We are here</string>
 </resources>
