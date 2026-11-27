@@ -11,8 +11,8 @@ android {
         applicationId = "com.mallepu.peacefultrading"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
     }
 
     // Permanent release key (from GitHub secrets). Without it, release falls back to the debug key.

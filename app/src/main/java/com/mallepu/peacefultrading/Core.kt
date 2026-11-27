@@ -209,24 +209,28 @@ object PnlFetcher {
             stratPnl[name] = (stratPnl[name] ?: 0.0) + pnl
         }
         val positions = data.optJSONArray("combined_position") ?: JSONArray()
-        val open = ArrayList<Position>()
+        // Buy and sell legs of the same option are listed separately: net them per strategy + instrument.
+        class Acc(var qty: Double = 0.0, var pnl: Double = 0.0, var side: String = "", var entry: Double = 0.0, var ltp: Double = 0.0, var strat: String = "")
+        val acc = LinkedHashMap<String, Acc>()
         for (i in 0 until positions.length()) {
             val p = positions.optJSONObject(i) ?: continue
-            val qty = p.optDouble("quantity", 0.0)
-            if (qty.isNaN() || abs(qty) < 1e-9) continue
+            val q = p.optDouble("quantity", 0.0).let { if (it.isNaN()) 0.0 else it }
             val sid = p.optLong("strategy_id")
             val instrument = p.optString("Instrument", p.optString("underlying", "Position"))
-            open.add(
-                Position(
-                    key = "$sid|$instrument|${p.optString("entry_date")}|${p.optString("txn_type")}",
-                    strategy = names[sid] ?: p.optString("deployment", "Strategy"),
-                    instrument = instrument,
-                    side = p.optString("txn_type", "").uppercase(),
-                    qty = abs(qty),
-                    entryPrice = p.optDouble("entry_price", 0.0),
-                    ltp = p.optDouble("ltp", 0.0),
-                    pnl = p.optDouble("pnl", 0.0)
-                )
+            val a = acc.getOrPut("$sid|$instrument") { Acc(strat = names[sid] ?: p.optString("deployment", "Strategy")) }
+            if (abs(a.qty) < 1e-9) { // first leg decides the direction and entry price
+                a.side = if (q >= 0) "BUY" else "SELL"
+                a.entry = p.optDouble("entry_price", 0.0)
+            }
+            a.qty += q
+            a.pnl += p.optDouble("pnl", 0.0).let { if (it.isNaN()) 0.0 else it }
+            a.ltp = p.optDouble("ltp", a.ltp)
+        }
+        val open = acc.filter { abs(it.value.qty) > 1e-9 }.map { (k, a) ->
+            Position(
+                key = k, strategy = a.strat, instrument = k.substringAfter('|'),
+                side = if (a.qty > 0) "BUY" else "SELL", qty = abs(a.qty),
+                entryPrice = a.entry, ltp = a.ltp, pnl = a.pnl
             )
         }
         return Snapshot(ok = true, pnl = total, capital = capital, open = open, runCount = runs, strategyPnl = stratPnl)
