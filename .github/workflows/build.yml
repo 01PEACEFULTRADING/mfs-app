@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -51,3 +54,15 @@ jobs:
         with:
           name: MFS-Peaceful-Trading-APK
           path: MFS-Peaceful-Trading.apk
+
+      - name: Publish APK on the Releases download page
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: MFS Peaceful Trading v1.0.${{ github.run_number }}
+          body: |
+            Download **MFS-Peaceful-Trading.apk** below and open it on your Android phone.
+            If asked, allow "Install unknown apps" for your browser.
+          files: MFS-Peaceful-Trading.apk
+          make_latest: true
