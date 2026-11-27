@@ -11,13 +11,29 @@ android {
         applicationId = "com.mallepu.peacefultrading"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
+    }
+
+    // Permanent release key (from GitHub secrets). Without it, release falls back to the debug key.
+    val ksPath = System.getenv("MFS_KEYSTORE_PATH")
+    val ksPass = System.getenv("MFS_KEYSTORE_PASSWORD")
+    val hasKey = !ksPath.isNullOrBlank() && file(ksPath).exists() && !ksPass.isNullOrBlank()
+    signingConfigs {
+        if (hasKey) {
+            create("mfs") {
+                storeFile = file(ksPath!!)
+                storePassword = ksPass
+                keyAlias = "mfs"
+                keyPassword = ksPass
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = if (hasKey) signingConfigs.getByName("mfs") else signingConfigs.getByName("debug")
         }
     }
     compileOptions {

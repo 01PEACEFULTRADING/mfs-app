@@ -31,9 +31,17 @@
         android:layout_marginTop="14dp"
         android:text="@string/app_name"
         android:textColor="@color/white"
-        android:textSize="20sp"
+        android:textSize="24sp"
         android:fontFamily="sans-serif-medium"
         android:letterSpacing="0.02" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/legal_name"
+        android:textColor="@color/brand_light"
+        android:textSize="13sp"
+        android:letterSpacing="0.04" />
 
     <TextView
         android:layout_width="wrap_content"

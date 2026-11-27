@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MFS Peaceful Trading</string>
+    <string name="app_name">Peaceful Trading by MFS</string>
+    <string name="legal_name">Mallepu Financial Solutions</string>
     <string name="tagline">Disciplined algo trading by Mallepu Financial Solutions</string>
     <string name="settings">Settings</string>
     <string name="more">More</string>
@@ -36,7 +37,7 @@
     <string name="ch_trades_desc">Alerts for every entry and exit</string>
     <string name="connecting">Connecting to your account…</string>
     <string name="login_again_title">Please log in again</string>
-    <string name="login_again_text">Open MFS Peaceful Trading to refresh your login and keep live P&amp;L updating.</string>
+    <string name="login_again_text">Open Peaceful Trading by MFS to refresh your login and keep live P&amp;L updating.</string>
     <string name="alerts_active">Trade alerts are on</string>
     <string name="alerts_active_text">You will be notified on every entry and exit</string>
 
@@ -54,7 +55,7 @@
     <string name="lock_immediately">Every time I open the app</string>
     <string name="lock_1">After 1 minute</string>
     <string name="lock_n">After %1$d minutes</string>
-    <string name="version_text">MFS Peaceful Trading · v%1$s\nYour strategies run on the server and are not affected by this app or its settings.</string>
+    <string name="version_text">Peaceful Trading by MFS · v%1$s\nYour strategies run on the server and are not affected by this app or its settings.</string>
 
     <string name="nav_home">Dashboard</string>
     <string name="nav_strategies">Strategies</string>

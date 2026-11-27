@@ -44,11 +44,25 @@ jobs:
               \( logo.png -resize $((s*70/100))x$((s*70/100)) \) -gravity center -composite $RES/mipmap-$n/ic_launcher_round.png
           done
 
+      - name: Permanent signing key
+        env:
+          KS_B64: ${{ secrets.MFS_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/mfs-release.jks"
+            echo "MFS_KEYSTORE_PATH=$RUNNER_TEMP/mfs-release.jks" >> "$GITHUB_ENV"
+            echo "Permanent key found"
+          else
+            echo "::warning::MFS_KEYSTORE_B64 secret not set - building with a temporary key"
+          fi
+
       - name: Build APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        env:
+          MFS_KEYSTORE_PASSWORD: ${{ secrets.MFS_KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk MFS-Peaceful-Trading.apk
+        run: cp app/build/outputs/apk/release/app-release.apk MFS-Peaceful-Trading.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -59,8 +73,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: MFS Peaceful Trading v1.0.${{ github.run_number }}
+          tag_name: v1.1.${{ github.run_number }}
+          name: Peaceful Trading by MFS v1.1.${{ github.run_number }}
           body: |
             Download **MFS-Peaceful-Trading.apk** below and open it on your Android phone.
             If asked, allow "Install unknown apps" for your browser.
