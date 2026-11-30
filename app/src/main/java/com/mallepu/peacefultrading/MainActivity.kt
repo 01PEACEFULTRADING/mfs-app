@@ -355,51 +355,73 @@ class MainActivity : AppCompatActivity() {
 
     private fun showMore() {
         if (BuildConfig.IS_ADMIN) { showAdminMore(); return }
-        val items = arrayOf(
-            "📊  Reports", "📜  Terms & Conditions", "📋  Active Subscriptions", "💰  Wallet", "🧾  Invoices",
-            "👤  Profile", "🛠  Create Strategy", "📞  Contact Us",
-            "💬  WhatsApp Support", "⚙️  App Settings"
+        val settings = { startActivity(Intent(this, SettingsActivity::class.java)) }
+        MoreSheet.show(
+            this, getString(R.string.app_name),
+            listOf(
+                MoreSheet.Featured("📜", "Terms & Conditions", "Read & accept in English / తెలుగు / हिंदी", "#137333", "#FFFFFF") { go(CONSENT_URL) },
+                MoreSheet.Featured("💬", "Help on WhatsApp", "Call / WhatsApp 9505 789 689", "#E6F4EA", "#0E3B53") { openExternal(Uri.parse(WHATSAPP)) }
+            ),
+            listOf(
+                "My account" to listOf(
+                    MoreSheet.Tile("💰", "Wallet", "#1E8E3E") { go("$BASE/wallet") },
+                    MoreSheet.Tile("📋", "Subscriptions", "#2B8FBF") { go("$BASE/subscriptions/active") },
+                    MoreSheet.Tile("📊", "Reports", "#7B61FF") { go("$BASE/reports") },
+                    MoreSheet.Tile("🧾", "Invoices", "#E37400") { go("$BASE/invoices") },
+                    MoreSheet.Tile("👤", "Profile", "#0E3B53") { go("$BASE/profile") },
+                    MoreSheet.Tile("🎁", "Referrals", "#D93025") { startActivity(Intent(this, ReferralsActivity::class.java)) },
+                    MoreSheet.Tile("🔗", "Broker", "#2B8FBF") { go("$BASE/broker-and-exchanges") },
+                    MoreSheet.Tile("🛠", "Create Strategy", "#5F7383") { go("$BASE/wizard/create") }
+                ),
+                "App" to listOf(
+                    MoreSheet.Tile("📞", "Contact Us", "#137333") { go("$BASE/contact") },
+                    MoreSheet.Tile("⚙️", "App Settings", "#5F7383") { settings() },
+                    MoreSheet.Tile("🔒", "Lock now", "#0E3B53") { app.unlocked = false; startActivity(Intent(this, LockActivity::class.java).putExtra("relock", true)) },
+                    MoreSheet.Tile("📤", "Share App", "#1E8E3E") { shareApp() }
+                )
+            )
         )
-        val urls = arrayOf(
-            "$BASE/reports", CONSENT_URL, "$BASE/subscriptions/active", "$BASE/wallet", "$BASE/invoices",
-            "$BASE/profile", "$BASE/wizard/create", "$BASE/contact"
-        )
-        MaterialAlertDialogBuilder(this, R.style.MFS_MoreDialog)
-            .setTitle(R.string.more)
-            .setItems(items) { _, i ->
-                when {
-                    i < urls.size -> go(urls[i])
-                    i == urls.size -> openExternal(Uri.parse(WHATSAPP))
-                    else -> startActivity(Intent(this, SettingsActivity::class.java))
-                }
-            }
-            .show()
+    }
+
+    private fun shareApp() {
+        val t = "PEACEFUL TRADING BY MFS — Android app:\nhttps://github.com/01PEACEFULTRADING/mfs-app/releases/latest/download/MFS-Peaceful-Trading.apk"
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Share app"))
     }
 
     private fun showAdminMore() {
-        val items = arrayOf(
-            "🎁  Referral rewards (auto)", "📌  Open Positions", "🔁  Trades", "💹  PNLs (users)", "📈  Template PNLs", "🏦  Broker Report",
-            "🟢  Active Users", "🎁  Referrals", "📢  Alert Banner", "🧩  Strategies (active)", "🗂  Subscription Master",
-            "🏷  Coupons", "🧾  Invoices", "💼  Profit Sharing users", "⚠️  Error Monitor", "🌐  IP Monitor",
-            "👮  Admin Management", "💬  WhatsApp", "⚙️  App Settings"
+        val p = { path: String -> { go(BASE + path) } }
+        MoreSheet.show(
+            this, getString(R.string.app_name),
+            listOf(
+                MoreSheet.Featured("📈", "Today's Trading", "Open positions first, closed below", "#08263A", "#FFFFFF") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
+                MoreSheet.Featured("🎁", "Referral rewards (auto)", "Daily 10 AM check · ₹ credits", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, AdminReferralsActivity::class.java)) }
+            ),
+            listOf(
+                "Reports" to listOf(
+                    MoreSheet.Tile("📌", "Open Positions", "#D93025", p("/reports/open/positions")),
+                    MoreSheet.Tile("🔁", "Trades", "#2B8FBF", p("/reports/trades")),
+                    MoreSheet.Tile("💹", "User PNLs", "#1E8E3E", p("/reports/user/pnl")),
+                    MoreSheet.Tile("📈", "Template PNLs", "#7B61FF", p("/reports/template/pnl")),
+                    MoreSheet.Tile("🏦", "Broker Report", "#0E3B53", p("/reports/broker/trades")),
+                    MoreSheet.Tile("🟢", "Active Users", "#137333", p("/reports/active/users")),
+                    MoreSheet.Tile("📊", "Usage", "#E37400", p("/reports/user/usage")),
+                    MoreSheet.Tile("🎁", "Referrals", "#D93025", p("/referrals"))
+                ),
+                "Manage" to listOf(
+                    MoreSheet.Tile("📢", "Alert Banner", "#E37400", p("/alert-banner")),
+                    MoreSheet.Tile("🧩", "Strategies", "#2B8FBF", p("/templates/active")),
+                    MoreSheet.Tile("🗂", "Subscriptions", "#7B61FF", p("/subscriptions")),
+                    MoreSheet.Tile("🏷", "Coupons", "#1E8E3E", p("/coupon")),
+                    MoreSheet.Tile("🧾", "Invoices", "#E37400", p("/invoices/list")),
+                    MoreSheet.Tile("💼", "Profit Sharing", "#0E3B53", p("/profit-sharing/invoiceable/users")),
+                    MoreSheet.Tile("⚠️", "Error Monitor", "#D93025", p("/error/monitor")),
+                    MoreSheet.Tile("🌐", "IP Monitor", "#5F7383", p("/ip/monitor")),
+                    MoreSheet.Tile("👮", "Admins", "#0E3B53", p("/management/list")),
+                    MoreSheet.Tile("💬", "WhatsApp", "#137333") { openExternal(Uri.parse(WHATSAPP)) },
+                    MoreSheet.Tile("⚙️", "Settings", "#5F7383") { startActivity(Intent(this, SettingsActivity::class.java)) }
+                )
+            )
         )
-        val paths = arrayOf(
-            "/reports/open/positions", "/reports/trades", "/reports/user/pnl", "/reports/template/pnl", "/reports/broker/trades",
-            "/reports/active/users", "/referrals", "/alert-banner", "/templates/active", "/subscriptions",
-            "/coupon", "/invoices/list", "/profit-sharing/invoiceable/users", "/error/monitor", "/ip/monitor",
-            "/management/list"
-        )
-        MaterialAlertDialogBuilder(this, R.style.MFS_MoreDialog)
-            .setTitle(R.string.more)
-            .setItems(items) { _, i ->
-                when {
-                    i == 0 -> startActivity(Intent(this, AdminReferralsActivity::class.java))
-                    i - 1 < paths.size -> go(BASE + paths[i - 1])
-                    i - 1 == paths.size -> openExternal(Uri.parse(WHATSAPP))
-                    else -> startActivity(Intent(this, SettingsActivity::class.java))
-                }
-            }
-            .show()
     }
 
     /* ---------------- Market ticker ---------------- */

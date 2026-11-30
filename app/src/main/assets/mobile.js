@@ -34,8 +34,8 @@
     'table[data-mfs-cards]>tbody>tr[data-mfs-row=head]>*{border:0!important;padding:2px 0!important;display:block!important;text-align:left!important}',
     'table[data-mfs-cards]>tbody>tr[data-mfs-row=head]>[data-mfs-cell=lbl]{display:none!important}',
     'table[data-mfs-cards]>tbody>tr.parent-row.clicked{border-color:#66AACC!important}',
-    '[data-mfs-banner]{max-height:38px!important;overflow:hidden!important;position:relative;cursor:pointer;padding-right:70px!important}',
-    '[data-mfs-banner]::after{content:"\\25BC  more";position:absolute;right:34px;top:9px;font-size:11px;font-weight:600}',
+    '[data-mfs-banner="1"],[data-mfs-banner=open]{max-height:38px!important;overflow:hidden!important;position:relative;cursor:pointer;padding-right:70px!important}',
+    '[data-mfs-banner="1"]::after{content:"\\25BC  more";position:absolute;right:34px;top:9px;font-size:11px;font-weight:600}',
     '[data-mfs-banner=open]{max-height:none!important}',
     '[data-mfs-banner=open]::after{content:"\\25B2  less"}'
   ].join('\n');
@@ -141,9 +141,19 @@
       if (t.indexOf('PEACEFUL TRADING') < 0 && t.indexOf('Accept terms') < 0) continue;
       if (el.offsetHeight < 60) continue;
       if (el.parentElement && el.parentElement.closest('[data-mfs-banner]')) continue;
+      if (el.querySelectorAll('a[href]').length >= 2) {
+        // New banner with buttons: keep it open, just drop the "get the app" button (they already have it).
+        var links = el.querySelectorAll('a[href]');
+        for (var j = 0; j < links.length; j++) {
+          if (/mfs-app|\.apk/i.test(links[j].getAttribute('href') || '')) links[j].style.display = 'none';
+        }
+        el.dataset.mfsBanner = 'links';
+        continue;
+      }
       el.dataset.mfsBanner = '1';
       el.addEventListener('click', function (e) {
         if (e.target.closest('a,button')) return;
+        if (this.getAttribute('data-mfs-banner') === 'links') return;
         this.setAttribute('data-mfs-banner', this.getAttribute('data-mfs-banner') === 'open' ? '1' : 'open');
       });
     }
