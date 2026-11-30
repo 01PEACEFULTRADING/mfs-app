@@ -5,7 +5,8 @@
  * - The long top alert banner is folded to one line; tap it to open/close.
  */
 (function () {
-  if (location.hostname.indexOf('mallepufinancialsolutions.com') < 0) return;
+  var host = location.hostname;
+  if (host.indexOf('mallepufinancialsolutions.com') < 0 && host.indexOf('mallepu-admin.tradetron.tech') < 0) return;
   if (window.__mfsMobile) { window.__mfsMobile.run(); return; }
 
   var css = [

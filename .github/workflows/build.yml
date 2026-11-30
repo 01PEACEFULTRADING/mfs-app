@@ -62,21 +62,37 @@ jobs:
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk MFS-Peaceful-Trading.apk
+        run: |
+          cp app/build/outputs/apk/client/release/app-client-release.apk MFS-Peaceful-Trading.apk
+          cp app/build/outputs/apk/admin/release/app-admin-release.apk MFS-Admin.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: MFS-Peaceful-Trading-APK
-          path: MFS-Peaceful-Trading.apk
+          path: |
+            MFS-Peaceful-Trading.apk
+            MFS-Admin.apk
 
       - name: Publish APK on the Releases download page
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.${{ github.run_number }}
-          name: Peaceful Trading by MFS v1.2.${{ github.run_number }}
+          tag_name: v1.3.${{ github.run_number }}
+          name: Peaceful Trading by MFS v1.3.${{ github.run_number }}
           body: |
             Download **MFS-Peaceful-Trading.apk** below and open it on your Android phone.
             If asked, allow "Install unknown apps" for your browser.
           files: MFS-Peaceful-Trading.apk
           make_latest: true
+
+      - name: Publish the admin app (separate, not shown as latest)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: admin-v1.3.${{ github.run_number }}
+          name: MFS ADMIN v1.3.${{ github.run_number }} (owner only)
+          body: |
+            Owner's admin app. It works only with the admin portal login.
+          files: MFS-Admin.apk
+          prerelease: true
+          make_latest: false

@@ -171,7 +171,7 @@ class LockActivity : AppCompatActivity() {
     }
 
     private fun openMain() {
-        val next = if (Prefs.consentOk(this)) MainActivity::class.java else ConsentActivity::class.java
+        val next = if (BuildConfig.IS_ADMIN || Prefs.consentOk(this)) MainActivity::class.java else ConsentActivity::class.java
         startActivity(Intent(this, next).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
         finish()
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)

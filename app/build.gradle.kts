@@ -11,8 +11,24 @@ android {
         applicationId = "com.mallepu.peacefultrading"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.3.0"
+    }
+
+    // Two apps from one project: the client app and the owner's admin app.
+    flavorDimensions += "role"
+    productFlavors {
+        create("client") {
+            dimension = "role"
+            applicationId = "com.mallepu.peacefultrading"
+            buildConfigField("boolean", "IS_ADMIN", "false")
+        }
+        create("admin") {
+            dimension = "role"
+            applicationId = "com.mallepu.peacefultrading.admin"
+            versionNameSuffix = "-admin"
+            buildConfigField("boolean", "IS_ADMIN", "true")
+        }
     }
 
     // Permanent release key (from GitHub secrets). Without it, release falls back to the debug key.

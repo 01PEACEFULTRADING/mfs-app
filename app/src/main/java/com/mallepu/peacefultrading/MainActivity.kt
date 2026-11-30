@@ -42,7 +42,9 @@ import kotlin.math.abs
 class MainActivity : AppCompatActivity() {
 
     companion object {
-        const val BASE = PnlFetcher.BASE
+        const val ADMIN_BASE = "https://mallepu-admin.tradetron.tech"
+        val BASE = if (BuildConfig.IS_ADMIN) ADMIN_BASE else PnlFetcher.BASE
+        const val EXTRA_URL = "open_url"
         const val CONSENT_URL = "https://script.google.com/macros/s/AKfycbycGPDdmtiq6TiHC0WEAecBa-WcZWE-NRG7ThB4izxTNjNdOhPJSJ7dAPwKIgtlxiv5yQ/exec"
         const val WHATSAPP = "https://wa.me/919505789689"
     }
@@ -113,6 +115,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnRetry).setOnClickListener { offline.visibility = View.GONE; web.reload() }
         findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         pnlChip.setOnClickListener { go("$BASE/dashboard") }
+        if (BuildConfig.IS_ADMIN) { nav.menu.clear(); nav.inflateMenu(R.menu.bottom_nav_admin) }
         flashCard.setOnClickListener { hideFlash() }
 
         setupWeb()
@@ -128,9 +131,12 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState) else go("$BASE/dashboard")
-        askNotificationsThenStart()
-        recheckConsent()
+        val startUrl = intent.getStringExtra(EXTRA_URL) ?: "$BASE/dashboard"
+        if (savedInstanceState != null) web.restoreState(savedInstanceState) else go(startUrl)
+        if (!BuildConfig.IS_ADMIN) {
+            askNotificationsThenStart()
+            recheckConsent()
+        }
     }
 
     /** If the terms changed (new version) or acceptance is missing, ask again before using the portal. */
@@ -148,6 +154,11 @@ class MainActivity : AppCompatActivity() {
         finish()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_URL)?.let { go(it) }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
@@ -162,7 +173,7 @@ class MainActivity : AppCompatActivity() {
         web.onResume()
         shownThisResume = false
         ui.removeCallbacks(poll)
-        ui.post(poll)
+        if (!BuildConfig.IS_ADMIN) ui.post(poll)
         ui.removeCallbacks(tickerPoll)
         if (Prefs.ticker(this)) ui.post(tickerPoll) else tickerBar.visibility = View.GONE
         injectMobile()
@@ -216,7 +227,7 @@ class MainActivity : AppCompatActivity() {
                 CookieManager.getInstance().flush()
                 syncNav(url)
                 injectMobile()
-                if (url.contains("/dashboard")) refreshPnl()
+                if (url.contains("/dashboard") && !BuildConfig.IS_ADMIN) refreshPnl()
             }
 
             override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
@@ -266,7 +277,7 @@ class MainActivity : AppCompatActivity() {
     private fun injectMobile() {
         val js = mobileJs ?: return
         val url = web.url ?: return
-        if (!url.contains("mallepufinancialsolutions.com")) return
+        if (!url.contains("mallepufinancialsolutions.com") && !url.contains("mallepu-admin.tradetron.tech")) return
         web.evaluateJavascript("window.__mfsCards=${Prefs.cards(this)};$js", null)
     }
 
@@ -287,6 +298,10 @@ class MainActivity : AppCompatActivity() {
         nav.setOnItemSelectedListener { item ->
             if (navFromCode) return@setOnItemSelectedListener true
             when (item.itemId) {
+                R.id.nav_admin_home -> go("$BASE/dashboard")
+                R.id.nav_admin_today -> { startActivity(Intent(this, AdminTodayActivity::class.java)); return@setOnItemSelectedListener false }
+                R.id.nav_admin_deployed -> go("$BASE/all-deployed/list")
+                R.id.nav_admin_users -> go("$BASE/users")
                 R.id.nav_home -> go("$BASE/dashboard")
                 R.id.nav_strategies -> go("$BASE/strategies")
                 R.id.nav_brokers -> go("$BASE/broker-and-exchanges")
@@ -295,10 +310,26 @@ class MainActivity : AppCompatActivity() {
             }
             true
         }
-        nav.setOnItemReselectedListener { item -> if (item.itemId == R.id.nav_more) showMore() else web.reload() }
+        nav.setOnItemReselectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_more -> showMore()
+                R.id.nav_admin_today -> startActivity(Intent(this, AdminTodayActivity::class.java))
+                else -> web.reload()
+            }
+        }
     }
 
     private fun syncNav(url: String) {
+        if (BuildConfig.IS_ADMIN) {
+            val aid = when {
+                url.contains("/dashboard") -> R.id.nav_admin_home
+                url.contains("/all-deployed") -> R.id.nav_admin_deployed
+                url.contains("/users") -> R.id.nav_admin_users
+                else -> return
+            }
+            if (nav.selectedItemId != aid) { navFromCode = true; nav.selectedItemId = aid; navFromCode = false }
+            return
+        }
         val id = when {
             url.contains("/dashboard") -> R.id.nav_home
             url.contains("/strategies") -> R.id.nav_strategies
@@ -312,6 +343,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showMore() {
+        if (BuildConfig.IS_ADMIN) { showAdminMore(); return }
         val items = arrayOf(
             "📊  Reports", "📜  Terms & Conditions", "📋  Active Subscriptions", "💰  Wallet", "🧾  Invoices",
             "👤  Profile", "🛠  Create Strategy", "📞  Contact Us",
@@ -327,6 +359,31 @@ class MainActivity : AppCompatActivity() {
                 when {
                     i < urls.size -> go(urls[i])
                     i == urls.size -> openExternal(Uri.parse(WHATSAPP))
+                    else -> startActivity(Intent(this, SettingsActivity::class.java))
+                }
+            }
+            .show()
+    }
+
+    private fun showAdminMore() {
+        val items = arrayOf(
+            "📌  Open Positions", "🔁  Trades", "💹  PNLs (users)", "📈  Template PNLs", "🏦  Broker Report",
+            "🟢  Active Users", "🎁  Referrals", "📢  Alert Banner", "🧩  Strategies (active)", "🗂  Subscription Master",
+            "🏷  Coupons", "🧾  Invoices", "💼  Profit Sharing users", "⚠️  Error Monitor", "🌐  IP Monitor",
+            "👮  Admin Management", "💬  WhatsApp", "⚙️  App Settings"
+        )
+        val paths = arrayOf(
+            "/reports/open/positions", "/reports/trades", "/reports/user/pnl", "/reports/template/pnl", "/reports/broker/trades",
+            "/reports/active/users", "/referrals", "/alert-banner", "/templates/active", "/subscriptions",
+            "/coupon", "/invoices/list", "/profit-sharing/invoiceable/users", "/error/monitor", "/ip/monitor",
+            "/management/list"
+        )
+        MaterialAlertDialogBuilder(this, R.style.MFS_MoreDialog)
+            .setTitle(R.string.more)
+            .setItems(items) { _, i ->
+                when {
+                    i < paths.size -> go(BASE + paths[i])
+                    i == paths.size -> openExternal(Uri.parse(WHATSAPP))
                     else -> startActivity(Intent(this, SettingsActivity::class.java))
                 }
             }

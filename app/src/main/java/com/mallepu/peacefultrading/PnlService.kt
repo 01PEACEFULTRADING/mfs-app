@@ -34,6 +34,7 @@ class PnlService : Service() {
 
     companion object {
         fun start(c: Context) {
+            if (BuildConfig.IS_ADMIN) return
             if (!Prefs.liveNotif(c) && !Prefs.tradeAlerts(c)) return
             try {
                 ContextCompat.startForegroundService(c, Intent(c, PnlService::class.java))
