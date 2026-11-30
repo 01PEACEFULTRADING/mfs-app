@@ -73,8 +73,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.${{ github.run_number }}
-          name: Peaceful Trading by MFS v1.1.${{ github.run_number }}
+          tag_name: v1.2.${{ github.run_number }}
+          name: Peaceful Trading by MFS v1.2.${{ github.run_number }}
           body: |
             Download **MFS-Peaceful-Trading.apk** below and open it on your Android phone.
             If asked, allow "Install unknown apps" for your browser.

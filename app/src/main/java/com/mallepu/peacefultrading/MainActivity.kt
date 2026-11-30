@@ -55,6 +55,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var flashCard: MaterialCardView
     private lateinit var flashText: TextView
     private lateinit var offline: View
+    private lateinit var tickerBar: View
+    private lateinit var tickerLine1: TextView
+    private lateinit var tickerLine2: TextView
+    private var mobileJs: String? = null
 
     private val ui = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
@@ -82,6 +86,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val tickerPoll = object : Runnable {
+        override fun run() {
+            refreshTicker()
+            ui.postDelayed(this, if (Market.isOpen()) 60_000L else 10 * 60_000L)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -94,6 +105,10 @@ class MainActivity : AppCompatActivity() {
         flashCard = findViewById(R.id.flashCard)
         flashText = findViewById(R.id.flashText)
         offline = findViewById(R.id.offlineView)
+        tickerBar = findViewById(R.id.tickerBar)
+        tickerLine1 = findViewById(R.id.tickerLine1)
+        tickerLine2 = findViewById(R.id.tickerLine2)
+        mobileJs = try { assets.open("mobile.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
 
         findViewById<View>(R.id.btnRetry).setOnClickListener { offline.visibility = View.GONE; web.reload() }
         findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
@@ -148,11 +163,15 @@ class MainActivity : AppCompatActivity() {
         shownThisResume = false
         ui.removeCallbacks(poll)
         ui.post(poll)
+        ui.removeCallbacks(tickerPoll)
+        if (Prefs.ticker(this)) ui.post(tickerPoll) else tickerBar.visibility = View.GONE
+        injectMobile()
     }
 
     override fun onPause() {
         super.onPause()
         ui.removeCallbacks(poll)
+        ui.removeCallbacks(tickerPoll)
         web.onPause()
         CookieManager.getInstance().flush()
     }
@@ -187,11 +206,16 @@ class MainActivity : AppCompatActivity() {
                 progress.visibility = View.VISIBLE
             }
 
+            override fun onPageCommitVisible(view: WebView, url: String) {
+                injectMobile()
+            }
+
             override fun onPageFinished(view: WebView, url: String) {
                 progress.visibility = View.GONE
                 swipe.isRefreshing = false
                 CookieManager.getInstance().flush()
                 syncNav(url)
+                injectMobile()
                 if (url.contains("/dashboard")) refreshPnl()
             }
 
@@ -238,6 +262,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Phone-friendly layout for the portal (cards instead of wide tables, folded banner). */
+    private fun injectMobile() {
+        val js = mobileJs ?: return
+        val url = web.url ?: return
+        if (!url.contains("mallepufinancialsolutions.com")) return
+        web.evaluateJavascript("window.__mfsCards=${Prefs.cards(this)};$js", null)
+    }
+
     private fun openExternal(uri: Uri): Boolean = try {
         startActivity(Intent(Intent.ACTION_VIEW, uri)); true
     } catch (e: Exception) {
@@ -257,8 +289,8 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_home -> go("$BASE/dashboard")
                 R.id.nav_strategies -> go("$BASE/strategies")
-                R.id.nav_reports -> go("$BASE/reports")
-                R.id.nav_terms -> go(CONSENT_URL)
+                R.id.nav_brokers -> go("$BASE/broker-and-exchanges")
+                R.id.nav_referrals -> go("$BASE/referral")
                 R.id.nav_more -> { showMore(); return@setOnItemSelectedListener false }
             }
             true
@@ -270,8 +302,8 @@ class MainActivity : AppCompatActivity() {
         val id = when {
             url.contains("/dashboard") -> R.id.nav_home
             url.contains("/strategies") -> R.id.nav_strategies
-            url.contains("/reports") -> R.id.nav_reports
-            url.contains("script.google.com") -> R.id.nav_terms
+            url.contains("/broker-and-exchanges") -> R.id.nav_brokers
+            url.contains("/referral") -> R.id.nav_referrals
             else -> return
         }
         if (nav.selectedItemId != id) {
@@ -281,13 +313,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun showMore() {
         val items = arrayOf(
-            "📋  Active Subscriptions", "💰  Wallet", "🔗  Broker & Exchanges", "🧾  Invoices",
-            "👤  Profile", "🎁  Referral", "🛠  Create Strategy", "📞  Contact Us",
+            "📊  Reports", "📜  Terms & Conditions", "📋  Active Subscriptions", "💰  Wallet", "🧾  Invoices",
+            "👤  Profile", "🛠  Create Strategy", "📞  Contact Us",
             "💬  WhatsApp Support", "⚙️  App Settings"
         )
         val urls = arrayOf(
-            "$BASE/subscriptions/active", "$BASE/wallet", "$BASE/broker-and-exchanges", "$BASE/invoices",
-            "$BASE/profile", "$BASE/referral", "$BASE/wizard/create", "$BASE/contact"
+            "$BASE/reports", CONSENT_URL, "$BASE/subscriptions/active", "$BASE/wallet", "$BASE/invoices",
+            "$BASE/profile", "$BASE/wizard/create", "$BASE/contact"
         )
         MaterialAlertDialogBuilder(this, R.style.MFS_MoreDialog)
             .setTitle(R.string.more)
@@ -299,6 +331,29 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .show()
+    }
+
+    /* ---------------- Market ticker ---------------- */
+
+    private fun refreshTicker() {
+        io.execute {
+            val d = Ticker.fetch()
+            ui.post { showTicker(d) }
+        }
+    }
+
+    private fun showTicker(d: TickerData) {
+        if (!Prefs.ticker(this) || d.isEmpty) { tickerBar.visibility = View.GONE; return }
+        tickerBar.visibility = View.VISIBLE
+        val l1 = Ticker.line1(d, ContextCompat.getColor(this, R.color.ticker_up), ContextCompat.getColor(this, R.color.ticker_down))
+        val l2 = Ticker.line2(d)
+        if (tickerLine1.text.toString() != l1.toString()) tickerLine1.text = l1
+        if (tickerLine2.text.toString() != l2.toString()) tickerLine2.text = l2
+        tickerLine1.visibility = if (l1.isEmpty()) View.GONE else View.VISIBLE
+        tickerLine2.visibility = if (l2.isEmpty()) View.GONE else View.VISIBLE
+        // Marquee runs only on "selected" views; the second line scrolls continuously.
+        tickerLine1.isSelected = true
+        tickerLine2.isSelected = true
     }
 
     /* ---------------- Live P&L chip + flash ---------------- */

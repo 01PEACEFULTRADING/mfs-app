@@ -15,4 +15,7 @@
     <color name="loss">#D93025</color>
     <color name="loss_dark">#B3261E</color>
     <color name="loss_bg">#FCE8E6</color>
+    <color name="ticker_soft">#CFE4EF</color>
+    <color name="ticker_up">#7BE495</color>
+    <color name="ticker_down">#FF8A80</color>
 </resources>

@@ -62,6 +62,13 @@
     <string name="nav_reports">Reports</string>
     <string name="nav_terms">Terms</string>
     <string name="nav_more">More</string>
+    <string name="nav_brokers">Broker &amp; Exch.</string>
+    <string name="nav_referrals">Referrals</string>
+    <string name="set_ticker">Market ticker</string>
+    <string name="set_ticker_sub">NIFTY, BANK NIFTY, SENSEX, gold, silver, USD/INR and daily updates at the top</string>
+    <string name="set_cards">Phone-friendly view</string>
+    <string name="set_cards_sub">Shows wide tables as cards so buttons like Exit are visible without sideways scrolling</string>
+    <string name="sec_display">Display</string>
     <string name="consent_title">Accept terms to continue</string>
     <string name="consent_sub">Read the terms below. Tick the box and confirm with an OTP sent to your registered email. This is needed once (and again only if the terms change).</string>
     <string name="loading_terms">Loading terms…</string>

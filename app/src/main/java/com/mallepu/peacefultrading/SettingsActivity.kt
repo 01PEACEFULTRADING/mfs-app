@@ -22,6 +22,8 @@ class SettingsActivity : AppCompatActivity() {
         bind(R.id.swFlash, Prefs.flash(this)) { Prefs.setFlash(this, it) }
         bind(R.id.swLive, Prefs.liveNotif(this)) { Prefs.setLiveNotif(this, it); restartService() }
         bind(R.id.swTrades, Prefs.tradeAlerts(this)) { Prefs.setTradeAlerts(this, it); restartService() }
+        bind(R.id.swTicker, Prefs.ticker(this)) { Prefs.setTicker(this, it) }
+        bind(R.id.swCards, Prefs.cards(this)) { Prefs.setCards(this, it) }
         bind(R.id.swBio, Prefs.biometric(this)) { Prefs.setBiometric(this, it) }
 
         val lockValue = findViewById<TextView>(R.id.lockValue)

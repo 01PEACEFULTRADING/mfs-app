@@ -62,6 +62,12 @@ object Prefs {
     fun tradeAlerts(c: Context) = p(c).getBoolean("trade_alerts", true)
     fun setTradeAlerts(c: Context, v: Boolean) = p(c).edit().putBoolean("trade_alerts", v).apply()
 
+    fun ticker(c: Context) = p(c).getBoolean("ticker", true)
+    fun setTicker(c: Context, v: Boolean) = p(c).edit().putBoolean("ticker", v).apply()
+
+    fun cards(c: Context) = p(c).getBoolean("cards", true)
+    fun setCards(c: Context, v: Boolean) = p(c).edit().putBoolean("cards", v).apply()
+
     fun biometric(c: Context) = p(c).getBoolean("biometric", true)
     fun setBiometric(c: Context, v: Boolean) = p(c).edit().putBoolean("biometric", v).apply()
 
