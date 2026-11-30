@@ -306,8 +306,13 @@ object ReferralEngine {
         return r
     }
 
-    fun last(c: Context): Report? = try {
-        val j = JSONObject(prefs(c).getString("last", null) ?: return null)
+    fun last(c: Context): Report? {
+        val raw = prefs(c).getString("last", null) ?: return null
+        return lastOf(raw)
+    }
+
+    private fun lastOf(raw: String): Report? = try {
+        val j = JSONObject(raw)
         val a = j.optJSONArray("items") ?: JSONArray()
         Report(j.optBoolean("ok"), j.optString("message"), (0 until a.length()).map { k ->
             val o = a.getJSONObject(k)
