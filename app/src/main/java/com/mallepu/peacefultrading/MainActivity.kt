@@ -136,6 +136,11 @@ class MainActivity : AppCompatActivity() {
         if (!BuildConfig.IS_ADMIN) {
             askNotificationsThenStart()
             recheckConsent()
+        } else {
+            ReferralEngine.schedule(this)
+            if (Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
@@ -209,6 +214,11 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val url = req.url
                 val scheme = url.scheme ?: return false
+                if (!BuildConfig.IS_ADMIN && url.path?.startsWith("/referral") == true &&
+                    getSharedPreferences("mfs_prefs", MODE_PRIVATE).getBoolean("ref_hidden", false)
+                ) {
+                    startActivity(Intent(this@MainActivity, ReferralsActivity::class.java)); return true
+                }
                 if (scheme == "http" || scheme == "https") return false
                 return openExternal(url)
             }
@@ -305,7 +315,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_home -> go("$BASE/dashboard")
                 R.id.nav_strategies -> go("$BASE/strategies")
                 R.id.nav_brokers -> go("$BASE/broker-and-exchanges")
-                R.id.nav_referrals -> go("$BASE/referral")
+                R.id.nav_referrals -> { startActivity(Intent(this, ReferralsActivity::class.java)); return@setOnItemSelectedListener false }
                 R.id.nav_more -> { showMore(); return@setOnItemSelectedListener false }
             }
             true
@@ -314,6 +324,7 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_more -> showMore()
                 R.id.nav_admin_today -> startActivity(Intent(this, AdminTodayActivity::class.java))
+                R.id.nav_referrals -> startActivity(Intent(this, ReferralsActivity::class.java))
                 else -> web.reload()
             }
         }
@@ -367,7 +378,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showAdminMore() {
         val items = arrayOf(
-            "📌  Open Positions", "🔁  Trades", "💹  PNLs (users)", "📈  Template PNLs", "🏦  Broker Report",
+            "🎁  Referral rewards (auto)", "📌  Open Positions", "🔁  Trades", "💹  PNLs (users)", "📈  Template PNLs", "🏦  Broker Report",
             "🟢  Active Users", "🎁  Referrals", "📢  Alert Banner", "🧩  Strategies (active)", "🗂  Subscription Master",
             "🏷  Coupons", "🧾  Invoices", "💼  Profit Sharing users", "⚠️  Error Monitor", "🌐  IP Monitor",
             "👮  Admin Management", "💬  WhatsApp", "⚙️  App Settings"
@@ -382,8 +393,9 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.more)
             .setItems(items) { _, i ->
                 when {
-                    i < paths.size -> go(BASE + paths[i])
-                    i == paths.size -> openExternal(Uri.parse(WHATSAPP))
+                    i == 0 -> startActivity(Intent(this, AdminReferralsActivity::class.java))
+                    i - 1 < paths.size -> go(BASE + paths[i - 1])
+                    i - 1 == paths.size -> openExternal(Uri.parse(WHATSAPP))
                     else -> startActivity(Intent(this, SettingsActivity::class.java))
                 }
             }

@@ -48,6 +48,16 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <activity android:name=".AdminReferralsActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ReferralsActivity" android:exported="false" android:screenOrientation="portrait" />
+
+        <receiver android:name=".ReferralAlarm" android:exported="false" />
+
+        <service
+            android:name=".ReferralJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
