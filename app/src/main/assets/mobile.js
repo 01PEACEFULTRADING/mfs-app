@@ -44,7 +44,7 @@
     if (document.getElementById('mfs-mobile-css')) return;
     var s = document.createElement('style');
     s.id = 'mfs-mobile-css';
-    s.textContent = css;
+    s.textContent = css + '\n' + (window.__mfsCss || '');
     (document.head || document.documentElement).appendChild(s);
   }
 
@@ -82,6 +82,9 @@
   }
 
   function cardify(table) {
+    // Dashboard tables are laid out by the shared stylesheet (same look on the website), no per-row work, no flicker.
+    if (window.__mfsCss && location.hostname.indexOf('mallepufinancialsolutions.com') >= 0 &&
+        (table.classList.contains('dashboard-table') || table.classList.contains('nested-table'))) return;
     if (!table.hasAttribute('data-mfs-cards')) {
       var rows = rowsOf(table);
       if (!rows.length) return;
@@ -171,9 +174,12 @@
   }
 
   var timer = null;
+  var queued = false;
   var obs = new MutationObserver(function () {
-    clearTimeout(timer);
-    timer = setTimeout(run, 300);
+    if (queued) return;
+    queued = true;
+    // Before the next paint, so re-drawn rows never show unstyled.
+    requestAnimationFrame(function () { queued = false; run(); });
   });
   obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(run, 300); });

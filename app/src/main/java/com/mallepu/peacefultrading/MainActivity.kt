@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import org.json.JSONObject
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -61,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tickerLine1: TextView
     private lateinit var tickerLine2: TextView
     private var mobileJs: String? = null
+    private var mobileCss: String? = null
 
     private val ui = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
@@ -111,6 +113,7 @@ class MainActivity : AppCompatActivity() {
         tickerLine1 = findViewById(R.id.tickerLine1)
         tickerLine2 = findViewById(R.id.tickerLine2)
         mobileJs = try { assets.open("mobile.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
+        mobileCss = try { assets.open("mfs-mobile.css").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
 
         findViewById<View>(R.id.btnRetry).setOnClickListener { offline.visibility = View.GONE; web.reload() }
         findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
@@ -288,7 +291,8 @@ class MainActivity : AppCompatActivity() {
         val js = mobileJs ?: return
         val url = web.url ?: return
         if (!url.contains("mallepufinancialsolutions.com") && !url.contains("mallepu-admin.tradetron.tech")) return
-        web.evaluateJavascript("window.__mfsCards=${Prefs.cards(this)};$js", null)
+        val css = if (Prefs.cards(this)) (mobileCss ?: "") else ""
+        web.evaluateJavascript("window.__mfsCards=${Prefs.cards(this)};window.__mfsCss=${JSONObject.quote(css)};$js", null)
     }
 
     private fun openExternal(uri: Uri): Boolean = try {
@@ -311,7 +315,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_admin_home -> go("$BASE/dashboard")
                 R.id.nav_admin_today -> { startActivity(Intent(this, AdminTodayActivity::class.java)); return@setOnItemSelectedListener false }
                 R.id.nav_admin_deployed -> go("$BASE/all-deployed/list")
-                R.id.nav_admin_users -> go("$BASE/users")
+                R.id.nav_admin_users -> { startActivity(Intent(this, AdminClientsActivity::class.java)); return@setOnItemSelectedListener false }
                 R.id.nav_home -> go("$BASE/dashboard")
                 R.id.nav_strategies -> go("$BASE/strategies")
                 R.id.nav_brokers -> go("$BASE/broker-and-exchanges")
@@ -324,6 +328,7 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_more -> showMore()
                 R.id.nav_admin_today -> startActivity(Intent(this, AdminTodayActivity::class.java))
+                R.id.nav_admin_users -> startActivity(Intent(this, AdminClientsActivity::class.java))
                 R.id.nav_referrals -> startActivity(Intent(this, ReferralsActivity::class.java))
                 else -> web.reload()
             }
@@ -335,7 +340,6 @@ class MainActivity : AppCompatActivity() {
             val aid = when {
                 url.contains("/dashboard") -> R.id.nav_admin_home
                 url.contains("/all-deployed") -> R.id.nav_admin_deployed
-                url.contains("/users") -> R.id.nav_admin_users
                 else -> return
             }
             if (nav.selectedItemId != aid) { navFromCode = true; nav.selectedItemId = aid; navFromCode = false }
@@ -468,7 +472,9 @@ class MainActivity : AppCompatActivity() {
         pnlChip.setTextColor(ContextCompat.getColor(this, if (up) R.color.profit_dark else R.color.loss_dark))
 
         val prev = lastPnl
-        val changed = prev == null || abs(prev - s.pnl) >= 1.0 || s.open.size != lastOpenCount
+        // Pop-up only when the app opens and when a position is entered or exited (not on every price tick),
+        // so the screen stays calm while monitoring. The live P&L is always on the chip at the top.
+        val changed = lastOpenCount >= 0 && s.open.size != lastOpenCount
         if (Prefs.flash(this) && (!shownThisResume || changed)) {
             val extra = when {
                 lastOpenCount >= 0 && s.open.size > lastOpenCount -> "  ·  📈 New entry"
