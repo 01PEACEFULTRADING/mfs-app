@@ -303,7 +303,7 @@ class MainActivity : AppCompatActivity() {
 
         @android.webkit.JavascriptInterface
         fun myStrategies() {
-            ui.post { go("$CONSENT_URL?page=builder&tab=my") }
+            ui.post { go(MyProfile.myStrategiesUrl(this@MainActivity)) }
         }
     }
 
@@ -385,9 +385,9 @@ class MainActivity : AppCompatActivity() {
             this, getString(R.string.app_name),
             listOf(
                 MoreSheet.Featured("📈", "Create with chart indicators", "EMA, RSI, Supertrend, HH/HL, Doji & more", "#08263A", "#FFFFFF") { startActivity(Intent(this, StrategyBuilderActivity::class.java)) },
-                MoreSheet.Featured("📁", "My Strategies", "Only you can see them · paper trade first", "#E6F4EA", "#0E3B53") { go("$CONSENT_URL?page=builder&tab=my") },
+                MoreSheet.Featured("📁", "My Strategies", "Only you can see them · paper trade first", "#E6F4EA", "#0E3B53") { go(MyProfile.myStrategiesUrl(this)) },
                 MoreSheet.Featured("📜", "Terms & Conditions", "Read & accept in English / తెలుగు / हिंदी", "#137333", "#FFFFFF") { go(CONSENT_URL) },
-                MoreSheet.Featured("💬", "Help on WhatsApp", "Call / WhatsApp 9505 789 689", "#E6F4EA", "#0E3B53") { openExternal(Uri.parse(WHATSAPP)) }
+                MoreSheet.Featured("💬", "Help, feedback & suggestions", "WhatsApp 9505 789 689 · peacefultradingbymfs@gmail.com", "#E6F4EA", "#0E3B53") { helpSheet() }
             ),
             listOf(
                 "My account" to listOf(
@@ -402,12 +402,27 @@ class MainActivity : AppCompatActivity() {
                 ),
                 "App" to listOf(
                     MoreSheet.Tile("📞", "Contact Us", "#137333") { go("$BASE/contact") },
+                    MoreSheet.Tile("✉️", "Feedback", "#E37400") { mailFeedback() },
                     MoreSheet.Tile("⚙️", "App Settings", "#5F7383") { settings() },
                     MoreSheet.Tile("🔒", "Lock now", "#0E3B53") { app.unlocked = false; startActivity(Intent(this, LockActivity::class.java).putExtra("relock", true)) },
                     MoreSheet.Tile("📤", "Share App", "#1E8E3E") { shareApp() }
                 )
             )
         )
+    }
+
+    private fun helpSheet() {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle("Help, feedback & suggestions")
+            .setMessage("We're happy to help.\n\n💬 WhatsApp / call: 9505 789 689\n✉️ Email: peacefultradingbymfs@gmail.com\n\nSend us any feedback or suggestions to make PEACEFUL TRADING BY MFS better.")
+            .setPositiveButton("WhatsApp") { _, _ -> openExternal(Uri.parse(WHATSAPP)) }
+            .setNeutralButton("Email") { _, _ -> mailFeedback() }
+            .setNegativeButton("Close", null).show()
+    }
+
+    private fun mailFeedback() {
+        val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:peacefultradingbymfs@gmail.com"))
+            .putExtra(Intent.EXTRA_SUBJECT, "MFS app feedback / suggestion")
+        try { startActivity(i) } catch (_: Exception) { openExternal(Uri.parse("mailto:peacefultradingbymfs@gmail.com")) }
     }
 
     private fun shareApp() {

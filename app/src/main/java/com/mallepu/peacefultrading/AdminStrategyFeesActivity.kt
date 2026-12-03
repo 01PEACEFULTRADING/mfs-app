@@ -69,6 +69,9 @@ class AdminStrategyFeesActivity : SimpleScreen() {
             b.addView(text(due.first, 12.5f, true, if (due.second) R.color.loss else R.color.profit_dark, top = 2))
             b.addView(text("${o.optString("instrument")} · ${o.optString("timeframe")}\nMain: ${o.optString("main")}" +
                 (if (o.optString("confirms").isNotBlank()) "\nConfirm: ${o.optString("confirms")}" else "") + "\n${o.optString("setup")}", 11.5f, colorId = R.color.muted, top = 4))
+            if (o.optString("notes").isNotBlank()) b.addView(text("Client notes: ${o.optString("notes")}", 12f, colorId = R.color.ink, top = 4))
+            if (o.optString("setup").contains("PYTHON CODE REQUESTED")) b.addView(text("🐍 Client asked for Python code" + (if (o.optString("code").isBlank()) " — not added yet" else " — added"), 12.5f, true, R.color.brand, top = 4))
+            if (o.optBoolean("archived") && o.optString("status") != "DELETED BY CLIENT") b.addView(text("🗄 Archived by the client (hidden from their main list)", 12f, colorId = R.color.muted, top = 2))
             if (o.optString("feeLog").isNotBlank()) b.addView(text("Fee log:\n${o.optString("feeLog")}", 11.5f, colorId = R.color.ink, top = 4))
             b.addView(button("💳 Take monthly fee from wallet (₹${amount(o)})") { checkFee(o) })
             b.addView(button("✏️ Change status", outlined = true) {
@@ -85,10 +88,54 @@ class AdminStrategyFeesActivity : SimpleScreen() {
                     }.setNegativeButton("Cancel", null).show()
             })
             if (o.optString("link").startsWith("https://")) b.addView(button("👁 Open strategy", outlined = true) { openUrl(o.optString("link")) })
+            val cfee = o.optString("codeFee").replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0
+            if (cfee > 0) b.addView(button("💳 Take one-time coding fee (₹$cfee)") { takeCodeFee(o, cfee) })
+            b.addView(button(if (o.optString("code").isBlank()) "🐍 Add Python code / notes for this client" else "🐍 Edit Python code / notes (client sees it)", outlined = true) { codeDialog(o) })
             b.addView(button("📒 Open client's wallet ledger", outlined = true) {
                 busy("Finding client…") { val uid = findUser(o.optString("email")); ui.post { if (uid == null) notFound(o) else openUrl("${MainActivity.ADMIN_BASE}/users/detail/$uid?type=ledger") } }
             })
             body.addView(c)
+        }
+    }
+
+    private fun codeDialog(o: JSONObject) {
+        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(dp(18), dp(6), dp(18), 0) }
+        val code = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setText(o.optString("code")); hint = "Paste the Python code or notes here"; minLines = 6; maxLines = 14
+            typeface = android.graphics.Typeface.MONOSPACE; textSize = 12f
+        }
+        val fee = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; setText(o.optString("codeFee")); hint = "Coding fee ₹ (optional, shown to client)" }
+        box.addView(code); box.addView(fee)
+        MaterialAlertDialogBuilder(this).setTitle("Code for ${o.optString("strategy")}").setView(box)
+            .setPositiveButton("Save") { _, _ -> update(o.optString("rid"), JSONObject().put("code", code.text.toString()).put("codeFee", fee.text.toString().trim())
+                .put("feeLog", "Code/notes " + (if (code.text.isBlank()) "removed" else "added") + (if (fee.text.isNotBlank()) " (coding fee ₹${fee.text.toString().trim()})" else ""))) }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun takeCodeFee(o: JSONObject, fee: Int) {
+        busy("Checking the client's wallet…") {
+            val uid = findUser(o.optString("email"))
+            if (uid == null) { ui.post { notFound(o) }; return@busy }
+            val w = wallet(uid)
+            ui.post {
+                val tag = "[${o.optString("rid")} CODE]"
+                val ref = "Custom Python coding fee - ${o.optString("strategy").take(40)} $tag"
+                when {
+                    w.refs.any { it.contains(tag) } -> MaterialAlertDialogBuilder(this).setTitle("Already taken").setMessage("The coding fee for this strategy is already in the client's wallet ledger.").setPositiveButton("OK", null).show()
+                    w.main + 0.001 < fee -> MaterialAlertDialogBuilder(this).setTitle("Not enough added money").setMessage("Money the client added: ₹${fmt(w.main)}. They need to add ₹${fmt(fee - w.main)} more (bonus/referral credit can't be used).").setPositiveButton("OK", null).show()
+                    else -> MaterialAlertDialogBuilder(this).setTitle("Take ₹$fee coding fee?")
+                        .setMessage("Client: ${o.optString("name")} (user ${w.uid})\nMoney the client added: ₹${fmt(w.main)}\n\nShows in their wallet as:\n\"$ref\"\n\nNon-refundable once paid.")
+                        .setPositiveButton("Debit ₹$fee") { _, _ ->
+                            busy("Debiting…") {
+                                val ok = debit(w.uid, fee, ref)
+                                ConsentApi.call(JSONObject().put("action", "stratUpdate").put("key", ReferralEngine.KEY).put("rid", o.optString("rid"))
+                                    .put("feeLog", if (ok) "Coding fee ₹$fee debited from wallet" else "Coding fee debit FAILED or unconfirmed — check the ledger"))
+                                ui.post { toast(if (ok) "Coding fee ₹$fee taken ✅" else "Could not confirm the debit — check the ledger"); load() }
+                            }
+                        }.setNegativeButton("Cancel", null).show()
+                }
+            }
         }
     }
 
@@ -103,8 +150,9 @@ class AdminStrategyFeesActivity : SimpleScreen() {
     private fun dueText(o: JSONObject, today: String): Pair<String, Boolean> {
         val st = o.optString("status")
         if (st == "TERMINATED") return "Terminated — no fee" to false
+        if (st == "DELETED BY CLIENT") return "🗑 Deleted by the client — stop it on the platform if deployed" to true
         val paid = parseDay(o.optString("paidUntil"))
-        if (paid != null) return if (day(paid) >= today) "✅ Fee paid until ${nice(paid)}" to false else "⚠️ Fee due since ${nice(paid)} — pause the strategy until paid" to true
+        if (paid != null) return if (day(paid) >= today) "✅ Valid until ${nice(paid)} (fee paid)" to false else "⚠️ Validity expired ${nice(paid)} — fee due; pause the strategy until paid" to true
         val req = parseDay(o.optString("date")) ?: return "Fee not yet taken" to false
         val trialEnd = Calendar.getInstance(ist).apply { time = req; add(Calendar.DAY_OF_MONTH, trialDays) }.time
         if (st == "NEW" || st == "BUILDING") return "Not built yet — fee starts after the $trialDays free trading day" to false
@@ -216,7 +264,7 @@ class AdminStrategyFeesActivity : SimpleScreen() {
         rows.forEach { c ->
             val cr = num(c[4]); val dr = num(c[5])
             if (cr > 0) { if (c[1].contains("funds added", true) || c[1].contains("razorpay", true)) added += cr else bonus += cr }
-            if (dr > 0) { if (Regex("Strategy creation fee|Marketplace promotion fee", RegexOption.IGNORE_CASE).containsMatchIn(c[3])) fees += dr else other += dr }
+            if (dr > 0) { if (Regex("Strategy creation fee|Marketplace promotion fee|Custom Python coding fee", RegexOption.IGNORE_CASE).containsMatchIn(c[3])) fees += dr else other += dr }
         }
         val balance = rows.firstOrNull()?.let { num(it[6]) } ?: 0.0
         // Platform charges use bonus credit first; MFS fees may only use the client's own added money.

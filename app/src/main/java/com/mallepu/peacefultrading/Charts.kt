@@ -112,6 +112,10 @@ object ChartData {
             "CRUDEOIL", "CRUDEOILM" -> "CL=F" to "CRUDE OIL (intl, USD)"
             "NATURALGAS", "NATGASMINI", "NATURALGASM" -> "NG=F" to "NATURAL GAS (intl, USD)"
             "COPPER" -> "HG=F" to "COPPER (intl, USD)"
+            "USDINR" -> "USDINR=X" to "USD/INR"
+            "EURINR" -> "EURINR=X" to "EUR/INR"
+            "GBPINR" -> "GBPINR=X" to "GBP/INR"
+            "JPYINR" -> "JPYINR=X" to "JPY/INR"
             else -> "$u.NS" to u
         }
     }

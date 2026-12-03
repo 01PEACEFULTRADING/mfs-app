@@ -52,9 +52,18 @@ object Indicators {
         Ind("engulf", "Engulfing candle", "Price action", emptyList(), "Bullish engulfing (buy) / bearish engulfing (sell)."),
         Ind("star", "Morning / Evening star", "Price action", emptyList(), "Three-candle reversal patterns."),
         Ind("inside", "Inside bar breakout", "Price action", emptyList(), "After an inside bar, close above the mother bar high (buy) or below its low (sell)."),
-        Ind("orb", "Opening range breakout", "Price action", listOf(p("min", "Opening range minutes", 15.0, 5.0, 60.0)), "Break of the first N minutes' high (buy) or low (sell)."),
+        Ind("orb", "Opening range breakout (5 / 15 / 30 min…)", "Price action", listOf(p("min", "Opening range minutes", 15.0, 1.0, 120.0)), "Break of the first N minutes' high (buy) or low (sell). Use 5 for the first 5-minute candle."),
         Ind("pdhl", "Previous day high / low break", "Price action", emptyList(), "Close above yesterday's high (buy) or below yesterday's low (sell)."),
         Ind("cpr", "CPR / Pivot break", "Price action", emptyList(), "Close above the day's top CPR (buy) or below the bottom CPR (sell)."),
+        Ind("pdoc", "Previous day open / close range", "Price action", emptyList(), "Close above the higher of yesterday's open and close (buy) or below the lower (sell)."),
+        Ind("pdc", "Previous day close cross", "Price action", emptyList(), "Price crosses yesterday's closing price: above = buy, below = sell."),
+        Ind("nday_hl", "Last N days high / low breakout", "Price action", listOf(p("days", "Days", 5.0, 1.0, 30.0)), "Close above the highest high (buy) or below the lowest low (sell) of the last N days."),
+        Ind("nday_oc", "Last N days opening / closing range", "Price action", listOf(p("days", "Days", 5.0, 1.0, 30.0)), "The range made by the last N days' opening and closing prices; close above = buy, below = sell."),
+        Ind("day_hl", "Today's high / low break (highest / lowest price)", "Price action", listOf(p("min", "Start after minutes", 15.0, 0.0, 240.0)), "After the first N minutes, a new high of the day = buy; a new low of the day = sell."),
+        Ind("ol_day", "Open = Low / Open = High (day)", "Price action", listOf(p("min", "Check after minutes", 15.0, 0.0, 240.0), p("tol", "Tolerance %", 0.05, 0.0, 2.0)), "Day's open is still the day's low and price above it = buy; open is the day's high and price below it = sell."),
+        Ind("ol_bar", "Open = Low / Open = High (candle)", "Price action", listOf(p("tol", "Tolerance %", 0.02, 0.0, 2.0)), "A candle opening at its low and closing green = buy; opening at its high and closing red = sell. Choose 5 min, 15 min or 1 hour."),
+        Ind("fvg", "Fair Value Gap (FVG)", "Price action", listOf(p("gap", "Minimum gap %", 0.05, 0.0, 5.0)), "Bullish FVG (candle 3 low above candle 1 high) = buy; bearish FVG (candle 3 high below candle 1 low) = sell."),
+        Ind("atp", "ATP — day's average price", "Trend", emptyList(), "Price crosses the day's average traded price (average of every candle so far today). For volume-weighted ATP use VWAP."),
         // Volume
         Ind("vol_spike", "Volume spike", "Volume", listOf(p("len", "Average of last N candles", 20.0, 5.0, 100.0), p("mult", "Times the average", 2.0, 1.0, 10.0)), "Volume is N× its average: green candle = buy, red candle = sell. Indices have no volume, so the preview can't show it on index charts; live, futures volume is used."),
         Ind("vol_avg", "Volume above average (filter)", "Volume", listOf(p("len", "Average of last N candles", 20.0, 5.0, 100.0)), "Only trade when volume is above its average."),
@@ -350,6 +359,76 @@ object Indicators {
                 }
                 lines += Line(if (id == "cpr") "Top CPR" else "High", GREEN, pts(c, hiL), dashed = true)
                 lines += Line(if (id == "cpr") "Bottom CPR" else "Low", RED, pts(c, loL), dashed = true)
+            }
+            "atp" -> {
+                val av = DoubleArray(n) { Double.NaN }; var day = -1; var sm = 0.0; var k = 0
+                for (i in 0 until n) {
+                    val d = dayOf(c[i].t); if (d != day) { day = d; sm = 0.0; k = 0 }
+                    sm += (c[i].h + c[i].l + c[i].c) / 3; k++; av[i] = sm / k
+                    st[i] = if (close[i] > av[i]) 1 else -1
+                    tg[i] = if (i > 0 && dayOf(c[i - 1].t) == d) cross(close, av, i) else 0
+                }
+                lines += Line("ATP", ORANGE, pts(c, av))
+            }
+            "fvg" -> {
+                val gp = P("gap") / 100
+                for (i in 2 until n) {
+                    if (c[i].l - c[i - 2].h > c[i].c * gp && c[i].c > c[i].o) tg[i] = 1
+                    else if (c[i - 2].l - c[i].h > c[i].c * gp && c[i].c < c[i].o) tg[i] = -1
+                    st[i] = if (c[i].c >= c[i].o) 1 else -1
+                }
+            }
+            "ol_bar" -> {
+                val tl = P("tol") / 100
+                for (i in 0 until n) {
+                    if (c[i].h - c[i].l <= 0) continue
+                    if (c[i].o - c[i].l <= c[i].o * tl && c[i].c > c[i].o) tg[i] = 1
+                    else if (c[i].h - c[i].o <= c[i].o * tl && c[i].c < c[i].o) tg[i] = -1
+                    st[i] = tg[i]
+                }
+            }
+            "pdoc", "pdc", "nday_hl", "nday_oc", "day_hl", "ol_day" -> {
+                val byDay = c.indices.groupBy { dayOf(c[it].t) }
+                val days = byDay.keys.sorted()
+                data class D(val o: Double, val c: Double, val h: Double, val l: Double)
+                val dd = days.map { d -> val ix = byDay[d]!!; D(c[ix.first()].o, c[ix.last()].c, ix.maxOf { c[it].h }, ix.minOf { c[it].l }) }
+                val hiL = DoubleArray(n) { Double.NaN }; val loL = DoubleArray(n) { Double.NaN }; val opL = DoubleArray(n) { Double.NaN }
+                val nd = if (id == "nday_hl" || id == "nday_oc") I("days") else 1
+                days.forEachIndexed { di, d ->
+                    val idx = byDay[d]!!
+                    var hi = Double.NaN; var lo = Double.NaN; var fired = 0
+                    if (id == "pdoc" && di > 0) { hi = max(dd[di - 1].o, dd[di - 1].c); lo = min(dd[di - 1].o, dd[di - 1].c) }
+                    if (id == "pdc" && di > 0) { hi = dd[di - 1].c; lo = dd[di - 1].c }
+                    if ((id == "nday_hl" || id == "nday_oc") && di >= nd) {
+                        val pv = dd.subList(di - nd, di)
+                        if (id == "nday_hl") { hi = pv.maxOf { it.h }; lo = pv.minOf { it.l } }
+                        else { hi = pv.maxOf { max(it.o, it.c) }; lo = pv.minOf { min(it.o, it.c) } }
+                    }
+                    val s0 = minuteOfDay(c[idx.first()].t); val wait = if (id == "day_hl" || id == "ol_day") P("min").toInt() else 0
+                    var dh = -1e18; var dl = 1e18; val dO = c[idx.first()].o
+                    idx.forEachIndexed { j, x ->
+                        if (id == "day_hl" || id == "ol_day") {
+                            val ready = j > 0 && minuteOfDay(c[x].t) >= s0 + wait
+                            if (id == "ol_day") {
+                                val tl = P("tol") / 100 * dO; val lw = min(dl, c[x].l); val hg = max(dh, c[x].h)
+                                opL[x] = dO
+                                st[x] = if (dO - lw <= tl) 1 else if (hg - dO <= tl) -1 else 0
+                                if (ready && fired == 0) { if (dO - lw <= tl && c[x].c > dO) { tg[x] = 1; fired = 1 } else if (hg - dO <= tl && c[x].c < dO) { tg[x] = -1; fired = -1 } }
+                                dh = hg; dl = lw
+                                return@forEachIndexed
+                            }
+                            if (ready) { hi = dh; lo = dl }
+                            dh = max(dh, c[x].h); dl = min(dl, c[x].l)
+                            if (!ready) return@forEachIndexed
+                        }
+                        if (hi.isNaN()) return@forEachIndexed
+                        hiL[x] = hi; loL[x] = lo
+                        st[x] = if (c[x].c > hi) 1 else if (c[x].c < lo) -1 else 0
+                        if (fired != 1 && c[x].c > hi) { tg[x] = 1; fired = 1 } else if (fired != -1 && c[x].c < lo) { tg[x] = -1; fired = -1 }
+                    }
+                }
+                if (id == "ol_day") lines += Line("Day open", ORANGE, pts(c, opL), dashed = true)
+                else { lines += Line("High", GREEN, pts(c, hiL), dashed = true); lines += Line("Low", RED, pts(c, loL), dashed = true) }
             }
         }
         if (id == "vol_spike" || id == "vol_avg") {

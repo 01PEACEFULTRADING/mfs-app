@@ -23,10 +23,11 @@ class StrategyBuilderActivity : SimpleScreen() {
 
     data class Pick(val id: String, val params: MutableMap<String, Double> = mutableMapOf(), var tf: Int = 0)
 
-    private val instruments = listOf(
+    private val instruments = mutableListOf(
         "NIFTY 50" to "OPTIDX_NIFTY", "BANK NIFTY" to "OPTIDX_BANKNIFTY", "SENSEX" to "OPTIDX_SENSEX",
         "FIN NIFTY" to "OPTIDX_FINNIFTY", "MIDCAP NIFTY" to "OPTIDX_MIDCPNIFTY",
-        "GOLD (MCX)" to "FUTCOM_GOLD", "SILVER (MCX)" to "FUTCOM_SILVER", "CRUDE OIL (MCX)" to "FUTCOM_CRUDEOIL", "NATURAL GAS (MCX)" to "FUTCOM_NATURALGAS"
+        "GOLD (MCX)" to "FUTCOM_GOLD", "SILVER (MCX)" to "FUTCOM_SILVER", "CRUDE OIL (MCX)" to "FUTCOM_CRUDEOIL", "NATURAL GAS (MCX)" to "FUTCOM_NATURALGAS",
+        "COPPER (MCX)" to "FUTCOM_COPPER", "USD/INR" to "FUTCUR_USDINR", "EUR/INR" to "FUTCUR_EURINR", "GBP/INR" to "FUTCUR_GBPINR", "JPY/INR" to "FUTCUR_JPYINR"
     )
     private val tfs = listOf(1 to "1 min", 3 to "3 min", 5 to "5 min", 15 to "15 min", 30 to "30 min", 60 to "1 hour", 1440 to "1 day")
 
@@ -48,6 +49,17 @@ class StrategyBuilderActivity : SimpleScreen() {
     private var maxTrades = 3
     private var clientName = ""
     private var phone = ""
+    private var email = ""
+    private var capital = 0.0
+    private var orderValue = 0.0
+    private var strikeVal = 0.0
+    private var tslMove = 10.0
+    private var tslBy = 5.0
+    private var reentries = 2
+    private var tslAll = "Yes"
+    private var notes = ""
+    private var python = false
+    private var codeFee = 0
     private var market = false
     private var agreed = false
     private var createFee = 975
@@ -67,6 +79,17 @@ class StrategyBuilderActivity : SimpleScreen() {
         build("📈 Create with chart indicators")
         clientName = getSharedPreferences("mfs_prefs", MODE_PRIVATE).getString("builder_name", "") ?: ""
         phone = getSharedPreferences("mfs_prefs", MODE_PRIVATE).getString("builder_phone", "") ?: ""
+        email = getSharedPreferences("mfs_prefs", MODE_PRIVATE).getString("builder_email", "") ?: ""
+        if (email.isBlank()) email = Prefs.consentEmail(this)
+        if (!BuildConfig.IS_ADMIN) io.execute {
+            val me = MyProfile.fetch()
+            if (me != null) ui.post {
+                if (clientName.isBlank()) clientName = me.name
+                if (phone.isBlank()) phone = me.mobile
+                if (email.isBlank()) email = me.email
+                save(); renderForm()
+            }
+        }
         body.addView(button("📁 My Strategies — only you can see them", outlined = true) { openMyStrategies() })
         body.addView(text("Choose what your strategy should look for on the chart. You'll see the signals on the chart before you send it. MFS then creates the strategy in your name, and you deploy it with your connected broker as usual.", 12.5f, colorId = R.color.muted))
 
@@ -84,7 +107,7 @@ class StrategyBuilderActivity : SimpleScreen() {
             val r = ConsentApi.call(JSONObject().put("action", "builderConfig"))
             if (r.optBoolean("ok")) ui.post {
                 createFee = r.optInt("createFee", createFee); marketFee = r.optInt("marketFee", marketFee)
-                trialDays = r.optInt("trialDays", trialDays); feeTerms = r.optString("terms", feeTerms).ifBlank { feeTerms }
+                trialDays = r.optInt("trialDays", trialDays); codeFee = r.optInt("codeFee", 0); feeTerms = r.optString("terms", feeTerms).ifBlank { feeTerms }
                 renderForm()
             }
         }
@@ -111,7 +134,20 @@ class StrategyBuilderActivity : SimpleScreen() {
     private fun renderForm() {
         form.removeAllViews()
         section("1. Chart").apply {
-            addView(row("Instrument", instruments[inst].first) { choose("Instrument", instruments.map { it.first }) { inst = it; loadCandles(); renderForm() } })
+            addView(row("Instrument", instruments[inst].first) {
+                choose("Instrument", instruments.map { it.first } + "🔎 Any NSE stock…") { k ->
+                    if (k == instruments.size) {
+                        textInput("NSE stock symbol (e.g. RELIANCE, TCS, SBIN)", "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS) { v ->
+                            val sym = v.uppercase(Locale.US).replace(Regex("[^A-Z0-9&-]"), "").take(20)
+                            if (sym.isNotEmpty()) {
+                                var ix = instruments.indexOfFirst { it.second == "OPTSTK_$sym" }
+                                if (ix < 0) { instruments += sym to "OPTSTK_$sym"; ix = instruments.size - 1 }
+                                inst = ix; loadCandles(); renderForm()
+                            }
+                        }
+                    } else { inst = k; loadCandles(); renderForm() }
+                }
+            })
             addView(row("Candle timeframe", tfs.first { it.first == tf }.second) { choose("Timeframe", tfs.map { it.second }) { tf = tfs[it].first; loadCandles(); renderForm() } })
         }
         section("2. Main signal (when to enter)").apply {
@@ -132,21 +168,35 @@ class StrategyBuilderActivity : SimpleScreen() {
             }
             addView(button("+ Add indicator", outlined = true) { chooseIndicator { confirms += Pick(it, tf = tf); renderForm(); redraw() } })
         }
-        val fut = instruments[inst].second.startsWith("FUT")
+        val code = instruments[inst].second
+        val fut = code.startsWith("FUT")
+        val fx = code.startsWith("FUTCUR")
+        val stk = code.startsWith("OPTSTK")
         section("4. Trade setup").apply {
-            val buyOpts = if (fut) listOf("Buy Futures") else listOf("Buy CE", "Sell PE")
-            val sellOpts = if (fut) listOf("Sell Futures") else listOf("Buy PE", "Sell CE")
-            if (onBuy !in buyOpts) onBuy = buyOpts[0]; if (onSell !in sellOpts) onSell = sellOpts[0]
+            val buyOpts = when { stk -> listOf("Buy CE", "Sell PE", "Buy shares (cash)", "Buy Futures"); fx -> listOf("Buy Futures", "Buy CE", "Sell PE"); fut -> listOf("Buy Futures"); else -> listOf("Buy CE", "Sell PE") }
+            val sellOpts = when { stk -> listOf("Buy PE", "Sell CE", "Sell shares (intraday)", "Sell Futures"); fx -> listOf("Sell Futures", "Buy PE", "Sell CE"); fut -> listOf("Sell Futures"); else -> listOf("Buy PE", "Sell CE") }
+            if (onBuy !in buyOpts) onBuy = buyOpts[0]; if (onSell !in sellOpts + "No trade") onSell = sellOpts[0]
             addView(row("On BUY signal", onBuy) { choose("On BUY signal", buyOpts) { onBuy = buyOpts[it]; renderForm() } })
             addView(row("On SELL signal", onSell) { choose("On SELL signal", sellOpts + "No trade") { onSell = (sellOpts + "No trade")[it]; renderForm() } })
-            if (!fut) {
-                addView(row("Strike", strike) { val o = listOf("ITM 1", "ATM", "OTM 1", "OTM 2"); choose("Strike", o) { strike = o[it]; renderForm() } })
+            if (usesOptions()) {
+                addView(row("Strike selection", strike + if (strike.contains("closest")) " ${fmt(strikeVal)}" else "") {
+                    val o = listOf("ITM 3", "ITM 2", "ITM 1", "ATM", "OTM 1", "OTM 2", "OTM 3", "Premium closest to ₹", "Delta closest to")
+                    choose("Strike selection", o) { k -> strike = o[k]; if (strike.contains("closest")) number(if (k == 7) "Premium ₹" else "Delta", if (strikeVal > 0) strikeVal else if (k == 7) 100.0 else 0.5, 0.01, 100000.0) { strikeVal = it; renderForm() } else renderForm() }
+                })
                 addView(row("Expiry", expiry) { val o = listOf("Weekly", "Next weekly", "Monthly"); choose("Expiry", o) { expiry = o[it]; renderForm() } })
             }
-            addView(row("Lots (at 1x)", lots.toString()) { number("Lots", lots.toDouble(), 1.0, 50.0) { lots = it.toInt(); renderForm() } })
+            addView(row("Invested capital (₹)", if (capital > 0) fmt(capital) else "Tap to enter") { number("Invested capital ₹", capital, 0.0, 1e9) { capital = it; renderForm() } })
+            addView(row("Order value per trade (₹, optional)", if (orderValue > 0) fmt(orderValue) else "Tap to enter") { number("Order value per trade ₹", orderValue, 0.0, 1e9) { orderValue = it; renderForm() } })
+            addView(row("Lots / quantity (at 1x)", lots.toString()) { number("Lots / quantity", lots.toDouble(), 1.0, 500.0) { lots = it.toInt(); renderForm() } })
             addView(row("Stop-loss (% of entry price)", fmt(slPct)) { number("Stop-loss %", slPct, 1.0, 100.0) { slPct = it; renderForm() } })
             addView(row("Target (% of entry price)", fmt(tgtPct)) { number("Target %", tgtPct, 1.0, 500.0) { tgtPct = it; renderForm() } })
-            addView(row("Trail stop-loss", trail) { val o = listOf("Yes", "No"); choose("Trail stop-loss", o) { trail = o[it]; renderForm() } })
+            addView(row("Trailing stop-loss (TSL)", trail) { val o = listOf("Yes", "No"); choose("Trailing stop-loss", o) { trail = o[it]; renderForm() } })
+            if (trail == "Yes") {
+                addView(row("  • TSL: every move of %", fmt(tslMove)) { number("Every move of %", tslMove, 0.1, 500.0) { tslMove = it; renderForm() } })
+                addView(row("  • …trail the SL by %", fmt(tslBy)) { number("Trail SL by %", tslBy, 0.1, 500.0) { tslBy = it; renderForm() } })
+                addView(row("  • TSL on every order and re-entry", tslAll) { val o = listOf("Yes", "No"); choose("TSL on every order", o) { tslAll = o[it]; renderForm() } })
+            }
+            addView(row("Re-entries per day (continued orders)", reentries.toString()) { number("Re-entries per day", reentries.toDouble(), 0.0, 50.0) { reentries = it.toInt(); renderForm() } })
             addView(row("Max trades per day", maxTrades.toString()) { number("Max trades per day", maxTrades.toDouble(), 1.0, 20.0) { maxTrades = it.toInt(); renderForm() } })
             addView(row("Start entries at", start) { time("Start", start) { start = it; renderForm() } })
             addView(row("No new entries after", stop) { time("Stop", stop) { stop = it; renderForm() } })
@@ -165,6 +215,12 @@ class StrategyBuilderActivity : SimpleScreen() {
         section("6. Your details").apply {
             addView(row("Your name (strategy will carry it)", clientName.ifBlank { "Tap to enter" }) { textInput("Your name", clientName) { clientName = it.trim(); save(); renderForm() } })
             addView(row("Mobile / WhatsApp", phone.ifBlank { "Tap to enter" }) { textInput("Mobile / WhatsApp", phone, InputType.TYPE_CLASS_PHONE) { phone = it.trim(); save(); renderForm() } })
+            addView(row("Registered email", email.ifBlank { "Tap to enter" }) { textInput("Registered email", email, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS) { email = it.trim(); save(); renderForm() } })
+            addView(row("Notes for MFS (optional)", notes.ifBlank { "Tap to add" }.take(40)) { textInput("Notes for MFS (special rules, questions)", notes, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) { notes = it.trim(); renderForm() } })
+            addView(com.google.android.material.checkbox.MaterialCheckBox(this@StrategyBuilderActivity).apply {
+                text = "Also write this strategy in Python code for me (one-time coding fee" + (if (codeFee > 0) ": ₹$codeFee" else ", price on request") + "; the code is added to My Strategies)"
+                isChecked = python; setOnCheckedChangeListener { _, b -> python = b }
+            })
             addView(text("Strategy name: ${strategyName()}", 12.5f, true, R.color.brand, 6))
         }
         form.addView(button("Request my strategy") { submit() })
@@ -183,7 +239,12 @@ class StrategyBuilderActivity : SimpleScreen() {
         return "$who - MFS ${Indicators.byId(main.id).name.uppercase(Locale.US)} ${instruments[inst].first.substringBefore(" (")} ${tfs.first { it.first == tf }.second.uppercase(Locale.US)}"
     }
 
-    private fun save() = getSharedPreferences("mfs_prefs", MODE_PRIVATE).edit().putString("builder_name", clientName).putString("builder_phone", phone).apply()
+    private fun save() = getSharedPreferences("mfs_prefs", MODE_PRIVATE).edit().putString("builder_name", clientName).putString("builder_phone", phone).putString("builder_email", email).apply()
+
+    private fun usesOptions(): Boolean {
+        val c = instruments[inst].second
+        return !c.startsWith("FUTCOM") && (listOf(onBuy, onSell).any { it.contains("CE") || it.contains("PE") } || !c.startsWith("FUT"))
+    }
 
     /* ---------------- pickers ---------------- */
 
@@ -210,7 +271,7 @@ class StrategyBuilderActivity : SimpleScreen() {
     private fun textInput(title: String, cur: String, type: Int = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS, done: (String) -> Unit) {
         val e = EditText(this).apply { inputType = type; setText(cur); setPadding(dp(20), dp(12), dp(20), dp(12)) }
         MaterialAlertDialogBuilder(this).setTitle(title).setView(e)
-            .setPositiveButton("OK") { _, _ -> done(e.text.toString().take(60)) }.setNegativeButton("Cancel", null).show()
+            .setPositiveButton("OK") { _, _ -> done(e.text.toString().take(if (title.startsWith("Notes")) 1500 else 120)) }.setNegativeButton("Cancel", null).show()
     }
 
     private fun time(title: String, cur: String, done: (String) -> Unit) {
@@ -318,7 +379,7 @@ class StrategyBuilderActivity : SimpleScreen() {
 
     private fun openMyStrategies() {
         startActivity(Intent(this, MainActivity::class.java)
-            .putExtra(MainActivity.EXTRA_URL, MainActivity.CONSENT_URL + "?page=builder&tab=my")
+            .putExtra(MainActivity.EXTRA_URL, MyProfile.myStrategiesUrl(this))
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
     }
 
@@ -331,11 +392,16 @@ class StrategyBuilderActivity : SimpleScreen() {
     private fun submit() {
         if (!agreed) { termsPopup(); return }
         if (clientName.length < 2) { textInput("Your name", clientName) { clientName = it.trim(); save(); renderForm(); if (clientName.length >= 2) submit() }; return }
-        val fut = instruments[inst].second.startsWith("FUT")
+        if (!email.contains("@")) { textInput("Registered email", email, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS) { email = it.trim(); save(); renderForm(); if (email.contains("@")) submit() }; return }
         val setup = buildString {
             append("On BUY signal: $onBuy; on SELL signal: $onSell")
-            if (!fut) append("; strike $strike; expiry $expiry")
-            append("; lots $lots; SL ${fmt(slPct)}%; target ${fmt(tgtPct)}%; trail SL $trail; max $maxTrades trades/day; entries $start–$stop; square off $squareOff")
+            if (usesOptions()) append("; strike $strike" + (if (strike.contains("closest")) " ${fmt(strikeVal)}" else "") + "; expiry $expiry")
+            if (capital > 0) append("; capital ₹${fmt(capital)}")
+            if (orderValue > 0) append("; order value ₹${fmt(orderValue)} per trade")
+            append("; lots/qty $lots; SL ${fmt(slPct)}%; target ${fmt(tgtPct)}%; trail SL $trail")
+            if (trail == "Yes") append(" (every ${fmt(tslMove)}% move trail by ${fmt(tslBy)}%; on every order: $tslAll)")
+            append("; re-entries/day $reentries; max $maxTrades trades/day; entries $start–$stop; square off $squareOff")
+            if (python) append("; PYTHON CODE REQUESTED")
         }
         val summary = "Instrument: ${instruments[inst].first}\nTimeframe: ${tfs.first { it.first == tf }.second}\nMain signal: ${pickText(main)}\n" +
             (if (confirms.isEmpty()) "" else "Confirm with: ${confirms.joinToString(" + ") { pickText(it) }}\n") + "Trade: $setup"
@@ -345,7 +411,7 @@ class StrategyBuilderActivity : SimpleScreen() {
                 val agreedNow = agreed
                 agreed = false
                 val body = JSONObject().put("action", "stratRequest")
-                    .put("name", clientName).put("phone", phone).put("email", Prefs.consentEmail(this))
+                    .put("name", clientName).put("phone", phone).put("email", email.ifBlank { Prefs.consentEmail(this) }).put("notes", notes)
                     .put("strategyName", strategyName()).put("instrument", instruments[inst].first)
                     .put("timeframe", tfs.first { it.first == tf }.second).put("main", pickText(main))
                     .put("confirms", JSONArray(confirms.map { pickText(it) })).put("setup", setup)
