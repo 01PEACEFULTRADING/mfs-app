@@ -48,6 +48,7 @@ select,input{width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:
 <div>
   <div class="card"><h2>1. Chart</h2>
     <div class="chips" id="insChips"></div>
+    <div id="stkRow" style="display:none;gap:6px;margin:0 0 8px"><input id="stk" maxlength="20" placeholder="NSE stock symbol, e.g. RELIANCE, TCS, SBIN" style="text-transform:uppercase"><button class="chip on" id="stkGo" type="button">Show</button></div>
     <div class="chips" id="tfChips"></div>
     <div id="tv"></div><div id="osc"></div>
     <div class="stat" id="stat">Loading chart…</div>
@@ -63,10 +64,13 @@ select,input{width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:
     <p class="help">Add as many as you like. Each one can use its own timeframe (multi-timeframe), e.g. main signal on 5 min, trend filter EMA 50 on 15 min, RSI on 1 hour. Entry happens only when the main signal fires and all of these agree.</p></div>
   <div class="card"><h2>4. Trade setup</h2>
     <div class="row2"><div><label>On BUY signal</label><select id="onBuy"></select></div><div><label>On SELL signal</label><select id="onSell"></select></div></div>
-    <div class="row2" id="optRow"><div><label>Strike</label><select id="strike"><option>ITM 1</option><option selected>ATM</option><option>OTM 1</option><option>OTM 2</option></select></div>
+    <div class="row2" id="optRow"><div><label>Strike selection</label><select id="strike"><option>ITM 3</option><option>ITM 2</option><option>ITM 1</option><option selected>ATM</option><option>OTM 1</option><option>OTM 2</option><option>OTM 3</option><option>Premium closest to ₹</option><option>Delta closest to</option></select><input id="strikeVal" type="number" min="0" step="any" placeholder="₹ premium or delta" style="display:none;margin-top:6px"></div>
       <div><label>Expiry</label><select id="expiry"><option>Weekly</option><option>Next weekly</option><option>Monthly</option></select></div></div>
-    <div class="row2"><div><label>Lots (at 1x)</label><input id="lots" type="number" min="1" max="50" value="1"></div><div><label>Max trades per day</label><input id="maxT" type="number" min="1" max="20" value="3"></div></div>
+    <div class="row2"><div><label>Invested capital (₹)</label><input id="cap" type="number" min="0" step="1000" placeholder="e.g. 100000"></div><div><label>Order value per trade (₹, optional)</label><input id="ordv" type="number" min="0" step="500" placeholder="e.g. 25000"></div></div>
+    <div class="row2"><div><label>Lots / quantity (at 1x)</label><input id="lots" type="number" min="1" max="500" value="1"></div><div><label>Max trades per day</label><input id="maxT" type="number" min="1" max="20" value="3"></div></div>
     <div class="row2"><div><label>Stop-loss % of entry price</label><input id="sl" type="number" min="1" max="100" value="30"></div><div><label>Target % of entry price</label><input id="tgt" type="number" min="1" max="500" value="60"></div></div>
+    <div class="row2"><div><label>Trailing stop-loss (TSL): every move of %</label><input id="tslMove" type="number" min="0" step="any" value="10"></div><div><label>…trail the SL by %</label><input id="tslBy" type="number" min="0" step="any" value="5"></div></div>
+    <div class="row2"><div><label>Re-entries per day (continued orders)</label><input id="reent" type="number" min="0" max="50" value="2"></div><div><label>TSL on every order and re-entry</label><select id="tslAll"><option>Yes</option><option>No</option></select></div></div>
     <div class="row2"><div><label>Trail stop-loss</label><select id="trail"><option>Yes</option><option>No</option></select></div><div><label>Square off all at</label><input id="sq" type="time" value="15:15"></div></div>
     <div class="row2"><div><label>Start entries at</label><input id="st" type="time" value="09:20"></div><div><label>No new entries after</label><input id="en" type="time" value="15:00"></div></div>
   </div>
@@ -80,6 +84,9 @@ select,input{width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:
   <div class="card"><h2>6. Your details</h2>
     <label>Your name (the strategy will carry it)</label><input id="nm" maxlength="60" placeholder="e.g. Ravi Kumar">
     <div class="row2"><div><label>Mobile / WhatsApp</label><input id="ph" maxlength="20" inputmode="tel"></div><div><label>Registered email</label><input id="em" maxlength="120" type="email"></div></div>
+    <label>Notes for MFS (optional — special rules, changes, questions)</label><textarea id="notes" maxlength="1500" rows="3" style="width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:10px;font-size:14px;font-family:inherit"></textarea>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;color:#14212B;margin-top:8px"><input type="checkbox" id="pyReq" style="width:auto;margin-top:2px"><span>Also write this strategy in Python code for me <span id="pyFee" style="font-weight:400;color:#5F7383"></span></span></label>
+    <div id="editBar" class="ok" style="display:block;display:none;background:#FEF7E0;border-color:#E37400;color:#8a4b00"></div>
     <div class="name" id="sname"></div>
     <button class="btn" id="send">Request my strategy</button>
     <div class="err" id="err"></div>
@@ -92,7 +99,8 @@ select,input{width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 var INS=[["NIFTY 50","^NSEI",false],["BANK NIFTY","^NSEBANK",false],["SENSEX","^BSESN",false],["FIN NIFTY","NIFTY_FIN_SERVICE.NS",false],["MIDCAP NIFTY","NIFTY_MID_SELECT.NS",false],
- ["GOLD (MCX)","GC=F",true],["SILVER (MCX)","SI=F",true],["CRUDE OIL (MCX)","CL=F",true],["NATURAL GAS (MCX)","NG=F",true]];
+ ["GOLD (MCX)","GC=F",true],["SILVER (MCX)","SI=F",true],["CRUDE OIL (MCX)","CL=F",true],["NATURAL GAS (MCX)","NG=F",true],["COPPER (MCX)","HG=F",true],
+ ["USD/INR","USDINR=X",true,"fx"],["EUR/INR","EURINR=X",true,"fx"],["GBP/INR","GBPINR=X",true,"fx"],["JPY/INR","JPYINR=X",true,"fx"]];
 var TFS=[["1 min",1],["3 min",3],["5 min",5],["15 min",15],["30 min",30],["1 hour",60],["1 day",1440]];
 var IND=[
  ["ema_x","Trend","EMA crossover",[["fast","Fast EMA",9],["slow","Slow EMA",21]],"Buy when fast EMA crosses above slow EMA; sell when it crosses below."],
@@ -120,9 +128,18 @@ var IND=[
  ["engulf","Price action","Engulfing candle",[],"Bullish engulfing (buy) / bearish engulfing (sell)."],
  ["star","Price action","Morning / Evening star",[],"Three-candle reversal patterns."],
  ["inside","Price action","Inside bar breakout",[],"After an inside bar, close above the mother bar high (buy) or below its low (sell)."],
- ["orb","Price action","Opening range breakout",[["min","Opening range minutes",15]],"Break of the first N minutes' high (buy) or low (sell)."],
+ ["orb","Price action","Opening range breakout (5 / 15 / 30 min…)",[["min","Opening range minutes",15]],"Break of the first N minutes' high (buy) or low (sell). Use 5 for the first 5-minute candle."],
  ["pdhl","Price action","Previous day high / low break",[],"Close above yesterday's high (buy) or below yesterday's low (sell)."],
  ["cpr","Price action","CPR / Pivot break",[],"Close above the day's top CPR (buy) or below the bottom CPR (sell)."],
+ ["pdoc","Price action","Previous day open / close range",[],"Close above the higher of yesterday's open and close (buy) or below the lower (sell)."],
+ ["pdc","Price action","Previous day close cross",[],"Price crosses yesterday's closing price: above = buy, below = sell."],
+ ["nday_hl","Price action","Last N days high / low breakout",[["days","Days",5]],"Close above the highest high (buy) or below the lowest low (sell) of the last N days."],
+ ["nday_oc","Price action","Last N days opening / closing range",[["days","Days",5]],"The range made by the last N days' opening and closing prices; close above it = buy, below it = sell."],
+ ["day_hl","Price action","Today's high / low break (highest / lowest price)",[["min","Start after minutes",15]],"After the first N minutes, a new high of the day = buy; a new low of the day = sell."],
+ ["ol_day","Price action","Open = Low / Open = High (day)",[["min","Check after minutes",15],["tol","Tolerance %",0.05]],"The day's open is still the day's low and price is above it = buy; open is the day's high and price is below it = sell."],
+ ["ol_bar","Price action","Open = Low / Open = High (candle)",[["tol","Tolerance %",0.02]],"A candle opening at its low and closing green = buy; opening at its high and closing red = sell. Choose 5 min, 15 min or 1 hour as the timeframe."],
+ ["fvg","Price action","Fair Value Gap (FVG)",[["gap","Minimum gap %",0.05]],"Bullish FVG (candle 3 low above candle 1 high) = buy; bearish FVG (candle 3 high below candle 1 low) = sell."],
+ ["atp","Trend","ATP — day's average price",[],"Price crosses the day's average traded price (average of every candle so far today). For volume-weighted ATP use VWAP."],
  ["vol_spike","Volume","Volume spike",[["len","Average of last N candles",20],["mult","Times the average",2]],"Volume is N× its average: a green candle gives buy, a red candle gives sell. Indices have no volume, so on index charts the preview cannot show it; live, it uses futures volume."],
  ["vol_avg","Volume","Volume above average (filter)",[["len","Average of last N candles",20]],"Only trade when volume is above its average."],
  ["obv","Volume","OBV trend",[["len","OBV EMA length",20]],"On-Balance Volume crosses above its EMA (buy) or below (sell)."]
@@ -167,6 +184,24 @@ function evalInd(id,c,P){
  else if(id==="engulf"){for(i=1;i<n;i++){var A=c[i-1],B=c[i];if(A.c<A.o&&B.c>B.o&&B.c>=A.o&&B.o<=A.c)tg[i]=1;if(A.c>A.o&&B.c<B.o&&B.c<=A.o&&B.o>=A.c)tg[i]=-1;st[i]=B.c>=B.o?1:-1}}
  else if(id==="star"){for(i=2;i<n;i++){var a3=c[i-2],b3=c[i-1],d3=c[i],small=Math.abs(b3.c-b3.o)<=0.3*Math.abs(a3.c-a3.o);if(a3.c<a3.o&&small&&d3.c>d3.o&&d3.c>(a3.o+a3.c)/2)tg[i]=1;if(a3.c>a3.o&&small&&d3.c<d3.o&&d3.c<(a3.o+a3.c)/2)tg[i]=-1;st[i]=d3.c>=d3.o?1:-1}}
  else if(id==="inside"){for(i=2;i<n;i++){var mb=c[i-2],ib=c[i-1];if(ib.h<=mb.h&&ib.l>=mb.l){if(c[i].c>mb.h)tg[i]=1;else if(c[i].c<mb.l)tg[i]=-1}st[i]=c[i].c>=c[i].o?1:-1}}
+ else if(id==="atp"){var av=NaNs(n),day=-1,sm=0,kk2=0;for(i=0;i<n;i++){var dy2=dayOf(c[i].t);if(dy2!==day){day=dy2;sm=0;kk2=0}sm+=(c[i].h+c[i].l+c[i].c)/3;kk2++;av[i]=sm/kk2;st[i]=close[i]>av[i]?1:-1;tg[i]=(i>0&&dayOf(c[i-1].t)===dy2)?cross(close,av,i):0}lines.push({name:"ATP",color:ORANGE,pts:pts(c,av)})}
+ else if(id==="fvg"){var gp=(P.gap==null?0.05:P.gap)/100;for(i=2;i<n;i++){if(c[i].l-c[i-2].h>c[i].c*gp&&c[i].c>c[i].o)tg[i]=1;else if(c[i-2].l-c[i].h>c[i].c*gp&&c[i].c<c[i].o)tg[i]=-1;st[i]=c[i].c>=c[i].o?1:-1}}
+ else if(id==="ol_bar"){var tlb=(P.tol||0.02)/100;for(i=0;i<n;i++){if(c[i].h-c[i].l<=0)continue;if(c[i].o-c[i].l<=c[i].o*tlb&&c[i].c>c[i].o)tg[i]=1;else if(c[i].h-c[i].o<=c[i].o*tlb&&c[i].c<c[i].o)tg[i]=-1;st[i]=tg[i]}}
+ else if(["pdoc","pdc","nday_hl","nday_oc","day_hl","ol_day"].indexOf(id)>=0){var by2={},dl2=[];c.forEach(function(k,x){var dy=dayOf(k.t);if(!by2[dy]){by2[dy]=[];dl2.push(dy)}by2[dy].push(x)});
+  var D=dl2.map(function(dy){var ix=by2[dy];return{o:c[ix[0]].o,c:c[ix[ix.length-1]].c,h:Math.max.apply(null,ix.map(function(x){return c[x].h})),l:Math.min.apply(null,ix.map(function(x){return c[x].l}))}});
+  var H2=NaNs(n),L2=NaNs(n),M2=NaNs(n),ND=Math.max(1,Math.round(P.days||5));
+  dl2.forEach(function(dy,di){var idx=by2[dy],hi=NaN,lo=NaN,fired=0;
+   if(id==="pdoc"&&di>0){hi=Math.max(D[di-1].o,D[di-1].c);lo=Math.min(D[di-1].o,D[di-1].c)}
+   if(id==="pdc"&&di>0){hi=D[di-1].c;lo=D[di-1].c}
+   if((id==="nday_hl"||id==="nday_oc")&&di>=ND){var pv=D.slice(di-ND,di);if(id==="nday_hl"){hi=Math.max.apply(null,pv.map(function(d){return d.h}));lo=Math.min.apply(null,pv.map(function(d){return d.l}))}else{var oc=[];pv.forEach(function(d){oc.push(d.o,d.c)});hi=Math.max.apply(null,oc);lo=Math.min.apply(null,oc)}}
+   var s0=mod(c[idx[0]].t),dh=-1e18,dlw=1e18,dO=c[idx[0]].o,wt=Math.max(0,Math.round(P.min||0));
+   idx.forEach(function(x,j){
+    if(id==="day_hl"||id==="ol_day"){var ready=j>0&&mod(c[x].t)>=s0+wt;
+     if(id==="ol_day"){var tl=(P.tol||0.05)/100*dO,lw=Math.min(dlw,c[x].l),hg=Math.max(dh,c[x].h);M2[x]=dO;st[x]=dO-lw<=tl?1:(hg-dO<=tl?-1:0);if(ready&&fired===0){if(dO-lw<=tl&&c[x].c>dO){tg[x]=1;fired=1}else if(hg-dO<=tl&&c[x].c<dO){tg[x]=-1;fired=-1}}dh=hg;dlw=lw;return}
+     if(ready){hi=dh;lo=dlw}dh=Math.max(dh,c[x].h);dlw=Math.min(dlw,c[x].l);if(!ready)return}
+    if(isNaN(hi))return;H2[x]=hi;L2[x]=lo;st[x]=c[x].c>hi?1:(c[x].c<lo?-1:0);
+    if(fired!==1&&c[x].c>hi){tg[x]=1;fired=1}else if(fired!==-1&&c[x].c<lo){tg[x]=-1;fired=-1}})});
+  if(id==="ol_day")lines.push({name:"Day open",color:ORANGE,pts:pts(c,M2),dashed:true});else lines.push({name:"High",color:GREEN,pts:pts(c,H2),dashed:true},{name:"Low",color:RED,pts:pts(c,L2),dashed:true})}
  else if(id==="orb"||id==="pdhl"||id==="cpr"){var by={},days=[];c.forEach(function(k,x){var dy=dayOf(k.t);if(!by[dy]){by[dy]=[];days.push(dy)}by[dy].push(x)});var HL=NaNs(n),LL=NaNs(n);days.forEach(function(dy,di){var idx=by[dy],hi=NaN,lo=NaN;if(id==="orb"){var s0=mod(c[idx[0]].t),inR=idx.filter(function(x){return mod(c[x].t)<s0+I("min")});if(inR.length&&inR.length<idx.length){hi=Math.max.apply(null,inR.map(function(x){return c[x].h}));lo=Math.min.apply(null,inR.map(function(x){return c[x].l}))}}else if(di>0){var pr=by[days[di-1]],ph=Math.max.apply(null,pr.map(function(x){return c[x].h})),pl=Math.min.apply(null,pr.map(function(x){return c[x].l})),pc=c[pr[pr.length-1]].c;if(id==="pdhl"){hi=ph;lo=pl}else{var piv=(ph+pl+pc)/3,bc=(ph+pl)/2,tc=2*piv-bc;hi=Math.max(tc,bc);lo=Math.min(tc,bc)}}var fired=0;idx.forEach(function(x){if(isNaN(hi))return;if(id==="orb"&&mod(c[x].t)<mod(c[idx[0]].t)+I("min"))return;HL[x]=hi;LL[x]=lo;st[x]=c[x].c>hi?1:(c[x].c<lo?-1:0);if(fired!==1&&c[x].c>hi){tg[x]=1;fired=1}else if(fired!==-1&&c[x].c<lo){tg[x]=-1;fired=-1}})});lines.push({name:id==="cpr"?"Top CPR":"High",color:GREEN,pts:pts(c,HL),dashed:true},{name:id==="cpr"?"Bottom CPR":"Low",color:RED,pts:pts(c,LL),dashed:true})}
  else if(id==="vol_spike"||id==="vol_avg"){var vv=c.map(function(k){return k.v||0}),va=sma(vv,I("len"));for(i=0;i<n;i++){if(isNaN(va[i])||va[i]<=0)continue;var dirc=c[i].c>=c[i].o?1:-1;if(id==="vol_spike"){if(vv[i]>=P.mult*va[i])tg[i]=dirc;st[i]=vv[i]>=va[i]?dirc:0}else{st[i]=vv[i]>va[i]?dirc:0;tg[i]=0}}lines.push({name:"Volume",color:GREY,pts:pts(c,vv),osc:true},{name:"Avg",color:ORANGE,pts:pts(c,va),osc:true})}
  else if(id==="obv"){var ob=new Array(n).fill(0);for(i=1;i<n;i++)ob[i]=ob[i-1]+(c[i].c>c[i-1].c?(c[i].v||0):(c[i].c<c[i-1].c?-(c[i].v||0):0));var oe=ema(ob,I("len"));for(i=0;i<n;i++){st[i]=isNaN(oe[i])?0:(ob[i]>oe[i]?1:-1);tg[i]=cross(ob,oe,i)}lines.push({name:"OBV",color:BLUE,pts:pts(c,ob),osc:true},{name:"OBV EMA",color:ORANGE,pts:pts(c,oe),osc:true})}
@@ -188,7 +223,7 @@ function mapState(cf,c){if(cf.tf===S.tf){return evalInd(cf.id,c,confP(cf)).st}va
  for(var i=0;i<c.length;i++){var tEnd=c[i].t+cs;while(j+1<src.length&&src[j+1].t+span<=tEnd)j++;out[i]=j>=0?r.st[j]:0}return out}
 function showFees(){var mk=document.querySelector("input[name=plan]:checked").value==="market";var total=CFG.createFee+(mk?CFG.marketFee:0);
  el("fees").innerHTML="<b>Strategy creation:</b> ₹"+CFG.createFee+" per strategy per month"+(mk?"<br><b>Marketplace promotion:</b> ₹"+CFG.marketFee+" per month":"")+"<br><b>Total: ₹"+total+" per month</b><br>First "+CFG.trialDays+" trading day"+(CFG.trialDays>1?"s":"")+" free to try. After that the strategy is paused until the fee is paid, then it runs for the month.";
- el("feeTerms").textContent=CFG.terms}
+ el("feeTerms").textContent=CFG.terms;el("pyFee").textContent="(one-time coding fee"+(CFG.codeFee?": ₹"+CFG.codeFee:", price on request")+"; the code is added to your My Strategies)"}
 function loadCfg(){showFees();google.script.run.withSuccessHandler(function(r){if(r&&r.ok){CFG=r;showFees()}}).getBuilderConfig()}
 /* ---------- form ---------- */
 function chips(box,list,cur,cb){box.innerHTML="";list.forEach(function(x,i){var b=document.createElement("span");b.className="chip"+(cur(i)?" on":"");b.textContent=x[0];b.onclick=function(){cb(i)};box.appendChild(b)})}
@@ -197,10 +232,16 @@ function params(box,id){box.innerHTML="";var d=byId(id);if(!d)return;d[3].forEac
 function readP(boxId){var o={};[].slice.call(el(boxId).querySelectorAll("input")).forEach(function(i){var v=parseFloat(i.value);if(!isNaN(v))o[i.dataset.k]=v});return o}
 function pickText(selId,boxId){var id=el(selId).value;if(!id)return"";var d=byId(id);var vals=[].slice.call(el(boxId).querySelectorAll("input")).map(function(i,k){return d[3][k][1]+" "+i.value});return d[2]+(vals.length?" ("+vals.join(", ")+")":"")}
 function tfName(){return TFS.filter(function(t){return t[1]===S.tf})[0][0]}
-function trade(){var fut=INS[S.ins][2];el("optRow").style.display=fut?"none":"grid";el("onBuy").innerHTML=fut?"<option>Buy Futures</option>":"<option>Buy CE</option><option>Sell PE</option>";el("onSell").innerHTML=(fut?"<option>Sell Futures</option>":"<option>Buy PE</option><option>Sell CE</option>")+"<option>No trade</option>"}
+function trade(){var I0=INS[S.ins],fut=I0[2],ty=I0[3]||"";el("optRow").style.display=(fut&&ty!=="fx")?"none":"grid";el("onBuy").innerHTML=ty==="stk"?"<option>Buy CE</option><option>Sell PE</option><option>Buy shares (cash)</option><option>Buy Futures</option>":(ty==="fx"?"<option>Buy Futures</option><option>Buy CE</option><option>Sell PE</option>":(fut?"<option>Buy Futures</option>":"<option>Buy CE</option><option>Sell PE</option>"));el("onSell").innerHTML=(ty==="stk"?"<option>Buy PE</option><option>Sell CE</option><option>Sell shares (intraday)</option><option>Sell Futures</option>":(ty==="fx"?"<option>Sell Futures</option><option>Buy PE</option><option>Sell CE</option>":(fut?"<option>Sell Futures</option>":"<option>Buy PE</option><option>Sell CE</option>")))+"<option>No trade</option>"}
+el("strike").onchange=function(){var v=el("strike").value;el("strikeVal").style.display=/closest/.test(v)?"block":"none"};
+function setupText(){var opt=el("optRow").style.display!=="none";var sv=el("strike").value+(/closest/.test(el("strike").value)?" "+(el("strikeVal").value||"?"):"");return "On BUY signal: "+el("onBuy").value+"; on SELL signal: "+el("onSell").value+(opt?"; strike "+sv+"; expiry "+el("expiry").value:"")+(el("cap").value?"; capital ₹"+el("cap").value:"")+(el("ordv").value?"; order value ₹"+el("ordv").value+" per trade":"")+"; lots/qty "+el("lots").value+"; SL "+el("sl").value+"%; target "+el("tgt").value+"%"+"; trail SL "+el("trail").value+(el("trail").value==="Yes"?" (every "+el("tslMove").value+"% move trail by "+el("tslBy").value+"%; on every order: "+el("tslAll").value+")":"")+"; re-entries/day "+el("reent").value+"; max "+el("maxT").value+" trades/day; entries "+el("st").value+"–"+el("en").value+"; square off "+el("sq").value+(el("pyReq").checked?"; PYTHON CODE REQUESTED":"")}
+var FIELDS=["onBuy","onSell","strike","strikeVal","expiry","cap","ordv","lots","maxT","sl","tgt","tslMove","tslBy","reent","tslAll","trail","sq","st","en"];
+function getState(){var f={};FIELDS.forEach(function(k){f[k]=el(k).value});return JSON.stringify({v:1,ins:INS[S.ins],tf:S.tf,main:el("main").value,mainP:readP("mainParams"),confs:CONFS.map(function(cf){return{id:cf.id,tf:cf.tf,p:confP(cf)}}),f:f,plan:document.querySelector("input[name=plan]:checked").value,py:el("pyReq").checked})}
+function setP(box,vals){[].slice.call(box.querySelectorAll("input")).forEach(function(i){if(vals&&vals[i.dataset.k]!=null)i.value=vals[i.dataset.k]})}
+function setState(js){try{var o=JSON.parse(js);var ix=-1;INS.forEach(function(x,i){if(x[1]===o.ins[1])ix=i});if(ix<0){INS.push(o.ins);ix=INS.length-1}S.ins=ix;S.tf=o.tf||5;trade();el("main").value=o.main;params(el("mainParams"),o.main);setP(el("mainParams"),o.mainP);el("mainHelp").textContent=byId(o.main)[4];CONFS=[];(o.confs||[]).forEach(function(q){CONFS.push({key:Date.now()+Math.random(),id:q.id,tf:q.tf,_p:q.p})});renderConfs();CONFS.forEach(function(cf){var b=el("cp_"+String(cf.key).replace(".","_"));if(b)setP(b,cf._p)});FIELDS.forEach(function(k){if(o.f&&o.f[k]!=null){if(k==="onBuy"||k==="onSell"){var sel=el(k);if(![].some.call(sel.options,function(op){return op.value===o.f[k]})){var op=document.createElement("option");op.textContent=o.f[k];sel.appendChild(op)}}el(k).value=o.f[k]}});el("strike").onchange();var pr=document.querySelector("input[name=plan][value="+(o.plan==="market"?"market":"private")+"]");if(pr)pr.checked=true;showFees();el("pyReq").checked=!!o.py;render();load();return true}catch(e){return false}}
 function sName(){var who=(el("nm").value.trim()||"YOUR NAME").toUpperCase();var d=byId(el("main").value);return who+" - MFS "+d[2].toUpperCase()+" "+INS[S.ins][0].split(" (")[0]+" "+tfName().toUpperCase()}
 function updName(){el("sname").textContent="Strategy name: "+sName()}
-function render(){chips(el("insChips"),INS,function(i){return i===S.ins},function(i){S.ins=i;render();trade();load()});chips(el("tfChips"),TFS,function(i){return TFS[i][1]===S.tf},function(i){S.tf=TFS[i][1];render();load()});updName()}
+function render(){chips(el("insChips"),INS.concat([["🔎 Any stock…"]]),function(i){return i===S.ins},function(i){if(i===INS.length){el("stkRow").style.display="flex";el("stk").focus();return}S.ins=i;render();trade();load()});chips(el("tfChips"),TFS,function(i){return TFS[i][1]===S.tf},function(i){S.tf=TFS[i][1];render();load()});updName()}
 /* ---------- chart ---------- */
 function mkChart(box,h){return LightweightCharts.createChart(box,{height:h,layout:{background:{color:"#ffffff"},textColor:"#5F7383",fontSize:11},grid:{vertLines:{color:"#F1F5F8"},horzLines:{color:"#F1F5F8"}},rightPriceScale:{borderColor:"#E1E9EF"},timeScale:{borderColor:"#E1E9EF",timeVisible:true,secondsVisible:false},crosshair:{mode:0}})}
 function resetCharts(){if(chart){chart.remove();chart=null}if(oscChart){oscChart.remove();oscChart=null}el("tv").innerHTML="";el("osc").innerHTML=""}
@@ -228,10 +269,11 @@ el("send").onclick=function(){
   el("err").textContent="";var nm=el("nm").value.trim();if(nm.length<2){el("err").textContent="Please enter your name.";el("nm").focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el("em").value.trim())){el("err").textContent="Please enter your registered email.";el("em").focus();return}
   if(!window.__agreed){openTerms();return}window.__agreed=false;
-  var fut=INS[S.ins][2];var setup="On BUY signal: "+el("onBuy").value+"; on SELL signal: "+el("onSell").value+(fut?"":"; strike "+el("strike").value+"; expiry "+el("expiry").value)+"; lots "+el("lots").value+"; SL "+el("sl").value+"%; target "+el("tgt").value+"%; trail SL "+el("trail").value+"; max "+el("maxT").value+" trades/day; entries "+el("st").value+"–"+el("en").value+"; square off "+el("sq").value;
-  var req={name:nm,phone:el("ph").value.trim(),email:el("em").value.trim(),strategyName:sName(),instrument:INS[S.ins][0],timeframe:tfName(),main:pickText("main","mainParams"),confirms:CONFS.map(confText),setup:setup,plan:(document.querySelector("input[name=plan]:checked").value==="market"?"Private + marketplace":"Private"),fees:el("fees").innerText.replace(/\n/g," | "),agreed:true};
+  var setup=setupText();
+  var req={name:nm,phone:el("ph").value.trim(),email:el("em").value.trim(),strategyName:sName(),instrument:INS[S.ins][0],timeframe:tfName(),main:pickText("main","mainParams"),confirms:CONFS.map(confText),setup:setup,plan:(document.querySelector("input[name=plan]:checked").value==="market"?"Private + marketplace":"Private"),fees:el("fees").innerText.replace(/\n/g," | "),agreed:true,config:getState(),notes:el("notes").value.trim(),editOf:window.__editOf||"",token:window.__editOf?ls("mfs_my_tok"):""};
+  ls("mfs_bld_me",JSON.stringify({nm:nm,ph:req.phone,em:req.email}));
   var b=el("send");b.disabled=true;b.textContent="Sending…";
-  google.script.run.withSuccessHandler(function(r){b.disabled=false;b.textContent="Request my strategy";if(r&&r.ok){el("ok").style.display="block";el("ok").textContent="✅ Request sent (ID "+(r.rid||"-")+")! MFS will create \""+req.strategyName+"\" for you and let you know on WhatsApp. Track it any time under 📁 My Strategies — paper trade it first, then use it live."}else{el("err").textContent=(r&&r.error)||"Could not send. Please try again or WhatsApp 9505 789 689."}})
+  google.script.run.withSuccessHandler(function(r){b.disabled=false;b.textContent="Request my strategy";if(r&&r.ok&&r.edited){window.__editOf="";el("editBar").style.display="none";el("ok").style.display="block";el("ok").textContent="✅ Changes sent for "+req.strategyName+". MFS will update your strategy and tell you on WhatsApp. Status: EDIT REQUESTED in 📁 My Strategies.";return}if(r&&r.ok){el("ok").style.display="block";el("ok").textContent="✅ Request sent (ID "+(r.rid||"-")+")! MFS will create \""+req.strategyName+"\" for you and let you know on WhatsApp. Track it any time under 📁 My Strategies — paper trade it first, then use it live."}else{el("err").textContent=(r&&r.error)||"Could not send. Please try again or WhatsApp 9505 789 689."}})
    .withFailureHandler(function(){b.disabled=false;b.textContent="Request my strategy";el("err").textContent="Could not send. Please try again or WhatsApp 9505 789 689."}).submitStrategyRequest(req);
 };
 
@@ -241,15 +283,29 @@ el("mok").onclick=function(){if(!el("magree").checked){el("merr").textContent="P
 function tab(my){el("viewMy").style.display=my?"block":"none";el("viewNew").style.display=my?"none":"block";el("tabMy").className="tab"+(my?" on":"");el("tabNew").className="tab"+(my?"":" on");if(my)myStart();if(!my&&chart)setTimeout(function(){try{redraw()}catch(e){}},50)}
 el("tabNew").onclick=function(){tab(false)};el("tabMy").onclick=function(){tab(true)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
-var ST={"NEW":["#E8F0FE","#1A56A8","Received — MFS is reviewing your request."],"BUILDING":["#FEF7E0","#B06000","MFS is building your strategy."],"PAPER TESTING":["#E6F4EA","#137333","Ready for paper trading — test it before using it live."],"READY":["#E6F4EA","#137333","Ready — deploy it with your broker when you are happy with the paper results."],"LIVE":["#0E3B53","#FFFFFF","Running live."],"PAUSED - FEE DUE":["#FCE8E6","#C5221F","Paused — the monthly fee is due. It restarts once the fee is taken from your wallet."],"TERMINATED":["#F1F3F4","#5F6368","Stopped by MFS management."]};
+var ST={"NEW":["#E8F0FE","#1A56A8","Received — MFS is reviewing your request."],"BUILDING":["#FEF7E0","#B06000","MFS is building your strategy."],"PAPER TESTING":["#E6F4EA","#137333","Ready for paper trading — test it before using it live."],"READY":["#E6F4EA","#137333","Ready — deploy it with your broker when you are happy with the paper results."],"LIVE":["#0E3B53","#FFFFFF","Running live."],"PAUSED - FEE DUE":["#FCE8E6","#C5221F","Paused — the monthly fee is due. It restarts once the fee is taken from your wallet."],"TERMINATED":["#F1F3F4","#5F6368","Stopped by MFS management."],"EDIT REQUESTED":["#FEF7E0","#B06000","Your changes were sent — MFS is updating the strategy."]};
 function escH(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function myShow(r){el("myLogin").style.display="none";el("myOut").style.display="block";var L=r.list||[];
- if(!L.length){el("myList").innerHTML='<p class="help">No strategies yet for '+escH(r.email)+'. Use <b>Create new</b> to request one.</p>';return}
- el("myList").innerHTML='<p class="help">Signed in as '+escH(r.email)+' · '+L.length+' strateg'+(L.length>1?'ies':'y')+'</p>'+L.map(function(s){var st=ST[s.status]||["#E8F0FE","#1A56A8",""];
+var MYR=null,SHOWARCH=false;
+function myShow(r){MYR=r;el("myLogin").style.display="none";el("myOut").style.display="block";var all=r.list||[],L=all.filter(function(x){return SHOWARCH?x.archived:!x.archived}),na=all.filter(function(x){return x.archived}).length;
+ var head='<p class="help">Signed in as '+escH(r.email)+' · '+all.length+' strateg'+(all.length===1?'y':'ies')+'</p><div class="chips"><span class="chip'+(SHOWARCH?'':' on')+'" data-a="act">Active</span><span class="chip'+(SHOWARCH?' on':'')+'" data-a="arc">Archived ('+na+')</span></div>';
+ if(!L.length){el("myList").innerHTML=head+'<p class="help">'+(SHOWARCH?'No archived strategies.':'No strategies yet. Use <b>Create new</b> to request one.')+'</p>';bindMy();return}
+ el("myList").innerHTML=head+L.map(function(s){var st=ST[s.status]||["#E8F0FE","#1A56A8",""];
+  var val=s.paidUntil?(s.expired?'<b style="color:#C5221F">Validity expired on '+escH(s.paidUntil)+'</b> — renew to keep it running':'<b style="color:#137333">Valid until '+escH(s.paidUntil)+'</b>'):'Validity starts once the first fee is paid';
   return '<div class="sc"><h4>'+escH(s.strategy)+'</h4><span class="badge" style="background:'+st[0]+';color:'+st[1]+'">'+escH(s.status)+'</span>'+
-  '<div class="meta">'+escH(st[2])+'<br>Requested '+escH(s.date)+' · '+escH(s.plan)+(s.paidUntil?' · Fee paid until '+escH(s.paidUntil):'')+' · ID '+escH(s.rid)+'</div>'+
-  '<details><summary>Rules</summary>'+escH(s.instrument)+' · '+escH(s.timeframe)+'<br>Main signal: '+escH(s.main)+(s.confirms?'<br>Confirm with: '+escH(s.confirms):'')+'<br>'+escH(s.setup)+'</details>'+
-  (s.link?'<a class="btn" href="'+escH(s.link)+'" target="_top">Open strategy (paper trade / deploy) ↗</a>':'')+'</div>'}).join("")}
+  '<div class="meta">'+escH(st[2])+'<br>'+val+'<br>Requested '+escH(s.date)+' · '+escH(s.plan)+' · ID '+escH(s.rid)+'</div>'+
+  '<details><summary>Rules</summary>'+escH(s.instrument)+' · '+escH(s.timeframe)+'<br>Main signal: '+escH(s.main)+(s.confirms?'<br>Confirm with: '+escH(s.confirms):'')+'<br>'+escH(s.setup)+(s.notes?'<br>Notes: '+escH(s.notes):'')+'</details>'+
+  (s.code?'<details open><summary>🐍 Code / notes from MFS'+(s.codeFee?' (fee ₹'+escH(s.codeFee)+')':'')+'</summary><pre style="white-space:pre-wrap;background:#0E1A24;color:#E6F1F8;border-radius:10px;padding:10px;font-size:11.5px;max-height:320px;overflow:auto">'+escH(s.code)+'</pre><a href="javascript:void(0)" class="btn alt" data-a="copy" data-r="'+escH(s.rid)+'">Copy code</a></details>':'')+
+  (s.link?'<a class="btn" href="'+escH(s.link)+'" target="_top">Open strategy (paper trade / deploy) ↗</a>':'')+
+  '<div class="row2" style="margin-top:6px"><a href="javascript:void(0)" class="btn alt" data-a="edit" data-r="'+escH(s.rid)+'">✏️ Edit</a><a href="javascript:void(0)" class="btn alt" data-a="'+(s.archived?'unarchive':'archive')+'" data-r="'+escH(s.rid)+'">'+(s.archived?'↩️ Unarchive':'🗄 Archive')+'</a></div>'+
+  '<a href="javascript:void(0)" class="btn alt" data-a="delete" data-r="'+escH(s.rid)+'" style="color:#C5221F;border-color:#C5221F">🗑 Delete</a></div>'}).join("");bindMy()}
+function myFind(rid){return(MYR&&MYR.list||[]).filter(function(x){return x.rid===rid})[0]}
+function myDo(op,rid,btn){btn.textContent="Please wait…";google.script.run.withSuccessHandler(function(r){if(r&&r.ok)myShow(r);else{el("myList").insertAdjacentHTML("afterbegin",'<p class="err">'+escH((r&&r.error)||"Could not update.")+'</p>')}}).withFailureHandler(function(){btn.textContent="Try again"}).myStratActionWeb({token:ls("mfs_my_tok"),rid:rid,op:op})}
+function bindMy(){[].forEach.call(el("myList").querySelectorAll("[data-a]"),function(b){b.onclick=function(){var a=b.getAttribute("data-a"),rid=b.getAttribute("data-r");
+ if(a==="act"||a==="arc"){SHOWARCH=a==="arc";myShow(MYR);return}
+ if(a==="copy"){var s=myFind(rid);try{navigator.clipboard.writeText(s.code);b.textContent="Copied ✓"}catch(e){b.textContent="Select the code above and copy"}return}
+ if(a==="edit"){var s2=myFind(rid);tab(false);window.__editOf=rid;var ok2=s2.config?setState(s2.config):false;el("editBar").style.display="block";el("editBar").textContent="✏️ Editing \""+s2.strategy+"\" (ID "+rid+"). "+(ok2?"Your saved settings are loaded — change what you need and press Request my strategy to send the changes.":"Describe the changes in Notes, or set the new rules above, then press Request my strategy.")+" Fees already paid stay valid.";el("notes").value=s2.notes||"";el("editBar").scrollIntoView();return}
+ if(a==="delete"){if(b.getAttribute("data-sure")!=="1"){b.setAttribute("data-sure","1");b.textContent="Tap again to delete for good (fees paid are not refunded)";return}myDo("delete",rid,b);return}
+ myDo(a,rid,b)}})}
 function myStart(){var t=ls("mfs_my_tok");if(!t){el("myLogin").style.display="block";return}el("myList").innerHTML='<p class="help">Loading…</p>';
  google.script.run.withSuccessHandler(function(r){if(r&&r.ok)myShow(r);else{ls("mfs_my_tok",null);el("myList").innerHTML="";el("myLogin").style.display="block"}}).withFailureHandler(function(){el("myList").innerHTML='<p class="err">Could not load. Please try again.</p>'}).myStratListWeb({token:t})}
 el("myCode").onclick=function(){var e=el("myEm").value.trim();el("myErr").textContent="";if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){el("myErr").textContent="Please enter your registered email.";return}var b=el("myCode");b.disabled=true;b.textContent="Sending…";
@@ -257,5 +313,8 @@ el("myCode").onclick=function(){var e=el("myEm").value.trim();el("myErr").textCo
 el("myOpen").onclick=function(){el("myErr").textContent="";var b=el("myOpen");b.disabled=true;
  google.script.run.withSuccessHandler(function(r){b.disabled=false;if(r&&r.ok){if(r.token)ls("mfs_my_tok",r.token);myShow(r)}else el("myErr").textContent=(r&&r.error)||"Wrong code."}).withFailureHandler(function(){b.disabled=false;el("myErr").textContent="Could not check the code. Please try again."}).myStratListWeb({email:el("myEm").value.trim(),otp:el("myOtp").value})};
 el("myOut").onclick=function(){ls("mfs_my_tok",null);el("myList").innerHTML="";el("myOut").style.display="none";el("myOtpBox").style.display="none";el("myLogin").style.display="block"};
-try{google.script.url.getLocation(function(l){if(l&&l.parameter&&l.parameter.tab==="my")tab(true)})}catch(e){}
+function fillMe(nm,ph,em){if(nm&&!el("nm").value)el("nm").value=nm;if(ph&&!el("ph").value)el("ph").value=ph;if(em&&!el("em").value){el("em").value=em}if(em&&!el("myEm").value)el("myEm").value=em;updName()}
+try{var me=JSON.parse(ls("mfs_bld_me")||"null");if(me)fillMe(me.nm,me.ph,me.em)}catch(e){}
+el("stkGo").onclick=function(){var v=el("stk").value.trim().toUpperCase().replace(/[^A-Z0-9&\-]/g,"");if(!v)return;var sym=v+".NS",ix=-1;INS.forEach(function(x,i){if(x[1]===sym)ix=i});if(ix<0){INS.push([v,sym,false,"stk"]);ix=INS.length-1}S.ins=ix;el("stkRow").style.display="none";render();trade();load()};
+try{google.script.url.getLocation(function(l){var q=(l&&l.parameter)||{};fillMe(q.name,q.phone,q.email);if(q.tab==="my")tab(true)})}catch(e){}
 </script></body></html>
