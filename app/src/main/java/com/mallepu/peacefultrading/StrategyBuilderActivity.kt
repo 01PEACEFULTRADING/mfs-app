@@ -19,7 +19,7 @@ import java.util.Locale
  */
 class StrategyBuilderActivity : SimpleScreen() {
 
-    data class Pick(val id: String, val params: MutableMap<String, Double> = mutableMapOf())
+    data class Pick(val id: String, val params: MutableMap<String, Double> = mutableMapOf(), var tf: Int = 0)
 
     private val instruments = listOf(
         "NIFTY 50" to "OPTIDX_NIFTY", "BANK NIFTY" to "OPTIDX_BANKNIFTY", "SENSEX" to "OPTIDX_SENSEX",
@@ -46,6 +46,13 @@ class StrategyBuilderActivity : SimpleScreen() {
     private var maxTrades = 3
     private var clientName = ""
     private var phone = ""
+    private var market = false
+    private var agreed = false
+    private var createFee = 975
+    private var marketFee = 975
+    private var trialDays = 1
+    private var feeTerms = "All fees are non-refundable once paid."
+    private val tfCandles = HashMap<String, List<Candle>>()
 
     private var candles: List<Candle> = emptyList()
     private lateinit var chart: MiniChart
@@ -70,6 +77,14 @@ class StrategyBuilderActivity : SimpleScreen() {
         body.addView(form)
         renderForm()
         loadCandles()
+        io.execute {
+            val r = ConsentApi.call(JSONObject().put("action", "builderConfig"))
+            if (r.optBoolean("ok")) ui.post {
+                createFee = r.optInt("createFee", createFee); marketFee = r.optInt("marketFee", marketFee)
+                trialDays = r.optInt("trialDays", trialDays); feeTerms = r.optString("terms", feeTerms).ifBlank { feeTerms }
+                renderForm()
+            }
+        }
     }
 
     /* ---------------- form ---------------- */
@@ -101,16 +116,18 @@ class StrategyBuilderActivity : SimpleScreen() {
             addView(text(Indicators.byId(main.id).help, 12f, colorId = R.color.muted, top = 2))
             paramRows(this, main)
         }
-        section("3. Confirm with (optional, max 2)").apply {
-            if (confirms.isEmpty()) addView(text("No confirmation. The main signal alone decides the entry.", 12f, colorId = R.color.muted, top = 4))
+        section("3. Confirm with more indicators (optional)").apply {
+            addView(text("Add as many as you like (EMA, RSI, ADX, MACD, Volume…). Each can use its own timeframe, e.g. main signal on 5 min, EMA 50 trend on 15 min, RSI on 1 hour.", 12f, colorId = R.color.muted, top = 2))
             confirms.forEachIndexed { i, p ->
-                addView(row("Confirmation ${i + 1}", Indicators.byId(p.id).name) {
+                if (p.tf == 0) p.tf = tf
+                addView(row("Indicator ${i + 1}", Indicators.byId(p.id).name) {
                     MaterialAlertDialogBuilder(this@StrategyBuilderActivity).setTitle(Indicators.byId(p.id).name)
-                        .setItems(arrayOf("Change", "Remove")) { _, w -> if (w == 0) chooseIndicator { confirms[i] = Pick(it); renderForm(); redraw() } else { confirms.removeAt(i); renderForm(); redraw() } }.show()
+                        .setItems(arrayOf("Change", "Remove")) { _, w -> if (w == 0) chooseIndicator { confirms[i] = Pick(it, tf = p.tf); renderForm(); redraw() } else { confirms.removeAt(i); renderForm(); redraw() } }.show()
                 })
+                addView(row("  • Timeframe", tfs.first { it.first == p.tf }.second) { choose("Timeframe", tfs.map { it.second }) { k -> p.tf = tfs[k].first; renderForm(); loadTf(p.tf) } })
                 paramRows(this, p)
             }
-            if (confirms.size < 2) addView(button("+ Add confirmation", outlined = true) { chooseIndicator { confirms += Pick(it); renderForm(); redraw() } })
+            addView(button("+ Add indicator", outlined = true) { chooseIndicator { confirms += Pick(it, tf = tf); renderForm(); redraw() } })
         }
         val fut = instruments[inst].second.startsWith("FUT")
         section("4. Trade setup").apply {
@@ -132,7 +149,21 @@ class StrategyBuilderActivity : SimpleScreen() {
             addView(row("No new entries after", stop) { time("Stop", stop) { stop = it; renderForm() } })
             addView(row("Square off all at", squareOff) { time("Square off", squareOff) { squareOff = it; renderForm() } })
         }
-        section("5. Your details").apply {
+        section("5. Plan & fees").apply {
+            addView(row("Plan", if (market) "Private + marketplace" else "Private (only me)") {
+                choose("Plan", listOf("Private (only me)", "Private + promote on the MFS marketplace")) { market = it == 1; renderForm() }
+            })
+            val total = createFee + if (market) marketFee else 0
+            addView(text("Strategy creation: ₹$createFee per strategy per month" + (if (market) "\nMarketplace promotion: ₹$marketFee per month" else "") +
+                "\nTotal: ₹$total per month\nFirst $trialDays trading day${if (trialDays > 1) "s" else ""} free. After that the strategy is paused until the fee is paid.", 13f, true, top = 6))
+            addView(text(feeTerms, 11.5f, colorId = R.color.muted, top = 6))
+            addView(com.google.android.material.checkbox.MaterialCheckBox(this@StrategyBuilderActivity).apply {
+                text = "I agree to the strategy fee terms (fees are non-refundable once paid)."
+                isChecked = agreed
+                setOnCheckedChangeListener { _, b -> agreed = b }
+            })
+        }
+        section("6. Your details").apply {
             addView(row("Your name (strategy will carry it)", clientName.ifBlank { "Tap to enter" }) { textInput("Your name", clientName) { clientName = it.trim(); save(); renderForm() } })
             addView(row("Mobile / WhatsApp", phone.ifBlank { "Tap to enter" }) { textInput("Mobile / WhatsApp", phone, InputType.TYPE_CLASS_PHONE) { phone = it.trim(); save(); renderForm() } })
             addView(text("Strategy name: ${strategyName()}", 12.5f, true, R.color.brand, 6))
@@ -198,8 +229,34 @@ class StrategyBuilderActivity : SimpleScreen() {
         val t = tf
         io.execute {
             val c = try { ChartData.candlesTf(sym, t) } catch (_: Exception) { emptyList() }
-            ui.post { if (t == tf) { candles = c; redraw() } }
+            ui.post { if (t == tf) { candles = c; tfCandles.clear(); confirms.map { it.tf }.distinct().forEach { loadTf(it) }; redraw() } }
         }
+    }
+
+    private fun loadTf(t: Int) {
+        val key = "$inst-$t"
+        if (t == tf || tfCandles.containsKey(key)) { redraw(); return }
+        val sym = ChartData.underlyingSymbol(instruments[inst].second + "_X").first
+        io.execute {
+            val c = try { ChartData.candlesTf(sym, t) } catch (_: Exception) { emptyList() }
+            ui.post { tfCandles[key] = c; redraw() }
+        }
+    }
+
+    /** Confirmation state at each chart candle, using only completed candles of its own timeframe (no look-ahead). */
+    private fun stateOn(p: Pick, c: List<Candle>): IntArray? {
+        if (p.tf == 0 || p.tf == tf) return Indicators.eval(p.id, c, p.params).state
+        val src = tfCandles["$inst-${p.tf}"] ?: return null
+        if (src.size < 10) return null
+        val r = Indicators.eval(p.id, src, p.params)
+        val out = IntArray(c.size); var j = -1
+        val span = p.tf * 60_000L; val cs = tf * 60_000L
+        for (i in c.indices) {
+            val end = c[i].t + cs
+            while (j + 1 < src.size && src[j + 1].t + span <= end) j++
+            out[i] = if (j >= 0) r.state[j] else 0
+        }
+        return out
     }
 
     private fun redraw() {
@@ -211,20 +268,22 @@ class StrategyBuilderActivity : SimpleScreen() {
         }
         val c = candles.takeLast(400)
         val m = Indicators.eval(main.id, c, main.params)
-        val fs = confirms.map { Indicators.eval(it.id, c, it.params) }
+        var waiting = 0
+        val sameTf = confirms.filter { it.tf == 0 || it.tf == tf }.map { Indicators.eval(it.id, c, it.params) }
+        val states = confirms.mapNotNull { p -> stateOn(p, c).also { if (it == null) waiting++ } }
         val marks = ArrayList<Mark>(m.marks)
         var buys = 0; var sells = 0; var good = 0; var total = 0
         val look = 5
         for (i in c.indices) {
-            val b = m.trig[i] == 1 && fs.all { it.state[i] == 1 }
-            val s = m.trig[i] == -1 && fs.all { it.state[i] == -1 } && onSell != "No trade"
+            val b = m.trig[i] == 1 && states.all { it[i] == 1 }
+            val s = m.trig[i] == -1 && states.all { it[i] == -1 } && onSell != "No trade"
             if (b || s) {
                 if (b) buys++ else sells++
                 marks += Mark(c[i].t, if (b) c[i].l else c[i].h, b, if (b) "BUY" else "SELL")
                 if (i + look < c.size) { total++; val mv = c[i + look].c - c[i].c; if ((b && mv > 0) || (s && mv < 0)) good++ }
             }
         }
-        val all = listOf(m) + fs
+        val all = listOf(m) + sameTf
         chart.title = "${instruments[inst].first.substringBefore(" (")} · ${tfs.first { it.first == tf }.second}"
         chart.candles = c
         chart.overlays = all.flatMap { r -> r.lines.filter { !it.osc } }
@@ -236,7 +295,7 @@ class StrategyBuilderActivity : SimpleScreen() {
         osc.overlays = oscLines
         osc.refLines = all.flatMap { it.oscRefs }.map { it to fmt(it) }
         osc.invalidate()
-        stats.text = "On this chart: $buys BUY and $sells SELL signals." +
+        stats.text = "On this chart${if (confirms.isNotEmpty()) " (+${confirms.size} confirmations)" else ""}: $buys BUY and $sells SELL signals." + (if (waiting > 0) " Loading other timeframes…" else "") +
             (if (total > 0) "  Price moved the signal's way $good of $total times after $look candles (rough idea only)." else "")
     }
 
@@ -245,10 +304,15 @@ class StrategyBuilderActivity : SimpleScreen() {
     private fun pickText(p: Pick): String {
         val ind = Indicators.byId(p.id)
         val ps = ind.params.joinToString(", ") { "${it.label} ${fmt(p.params[it.key] ?: it.def)}" }
-        return ind.name + if (ps.isNotBlank()) " ($ps)" else ""
+        return ind.name + (if (ps.isNotBlank()) " ($ps)" else "") + (if (p.tf > 0) " on " + tfs.first { it.first == p.tf }.second else "")
     }
 
     private fun submit() {
+        if (!agreed) {
+            MaterialAlertDialogBuilder(this).setTitle("Please agree to the fee terms").setMessage(feeTerms)
+                .setPositiveButton("I agree") { _, _ -> agreed = true; renderForm(); submit() }.setNegativeButton("Cancel", null).show()
+            return
+        }
         if (clientName.length < 2) { textInput("Your name", clientName) { clientName = it.trim(); save(); renderForm(); if (clientName.length >= 2) submit() }; return }
         val fut = instruments[inst].second.startsWith("FUT")
         val setup = buildString {
@@ -266,6 +330,9 @@ class StrategyBuilderActivity : SimpleScreen() {
                     .put("strategyName", strategyName()).put("instrument", instruments[inst].first)
                     .put("timeframe", tfs.first { it.first == tf }.second).put("main", pickText(main))
                     .put("confirms", JSONArray(confirms.map { pickText(it) })).put("setup", setup)
+                    .put("plan", if (market) "Private + marketplace" else "Private")
+                    .put("fees", "Creation ₹$createFee/month" + (if (market) " + marketplace ₹$marketFee/month" else "") + "; first $trialDays trading day(s) free")
+                    .put("agreed", agreed)
                 stats.text = "Sending…"
                 io.execute {
                     val r = ConsentApi.call(body)

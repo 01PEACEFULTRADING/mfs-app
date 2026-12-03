@@ -54,7 +54,11 @@ object Indicators {
         Ind("inside", "Inside bar breakout", "Price action", emptyList(), "After an inside bar, close above the mother bar high (buy) or below its low (sell)."),
         Ind("orb", "Opening range breakout", "Price action", listOf(p("min", "Opening range minutes", 15.0, 5.0, 60.0)), "Break of the first N minutes' high (buy) or low (sell)."),
         Ind("pdhl", "Previous day high / low break", "Price action", emptyList(), "Close above yesterday's high (buy) or below yesterday's low (sell)."),
-        Ind("cpr", "CPR / Pivot break", "Price action", emptyList(), "Close above the day's top CPR (buy) or below the bottom CPR (sell).")
+        Ind("cpr", "CPR / Pivot break", "Price action", emptyList(), "Close above the day's top CPR (buy) or below the bottom CPR (sell)."),
+        // Volume
+        Ind("vol_spike", "Volume spike", "Volume", listOf(p("len", "Average of last N candles", 20.0, 5.0, 100.0), p("mult", "Times the average", 2.0, 1.0, 10.0)), "Volume is N× its average: green candle = buy, red candle = sell. Indices have no volume, so the preview can't show it on index charts; live, futures volume is used."),
+        Ind("vol_avg", "Volume above average (filter)", "Volume", listOf(p("len", "Average of last N candles", 20.0, 5.0, 100.0)), "Only trade when volume is above its average."),
+        Ind("obv", "OBV trend", "Volume", listOf(p("len", "OBV EMA length", 20.0, 5.0, 100.0)), "On-Balance Volume crosses above its EMA (buy) or below (sell).")
     )
 
     fun byId(id: String) = ALL.first { it.id == id }
@@ -347,6 +351,22 @@ object Indicators {
                 lines += Line(if (id == "cpr") "Top CPR" else "High", GREEN, pts(c, hiL), dashed = true)
                 lines += Line(if (id == "cpr") "Bottom CPR" else "Low", RED, pts(c, loL), dashed = true)
             }
+        }
+        if (id == "vol_spike" || id == "vol_avg") {
+            val vv = DoubleArray(n) { c[it].v }; val va = sma(vv, I("len"))
+            for (i in 0 until n) {
+                if (va[i].isNaN() || va[i] <= 0) continue
+                val dir = if (c[i].c >= c[i].o) 1 else -1
+                if (id == "vol_spike") { if (vv[i] >= P("mult") * va[i]) tg[i] = dir; st[i] = if (vv[i] >= va[i]) dir else 0 }
+                else st[i] = if (vv[i] > va[i]) dir else 0
+            }
+            lines += Line("Volume", GREY, pts(c, vv), osc = true); lines += Line("Avg", ORANGE, pts(c, va), osc = true)
+        } else if (id == "obv") {
+            val ob = DoubleArray(n)
+            for (i in 1 until n) ob[i] = ob[i - 1] + if (c[i].c > c[i - 1].c) c[i].v else if (c[i].c < c[i - 1].c) -c[i].v else 0.0
+            val oe = ema(ob, I("len"))
+            for (i in 0 until n) { st[i] = if (oe[i].isNaN()) 0 else if (ob[i] > oe[i]) 1 else -1; tg[i] = cross(ob, oe, i) }
+            lines += Line("OBV", BLUE, pts(c, ob), osc = true); lines += Line("OBV EMA", ORANGE, pts(c, oe), osc = true)
         }
         return Res(st, tg, lines, marks, refs)
     }
