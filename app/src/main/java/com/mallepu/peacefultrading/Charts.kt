@@ -107,6 +107,11 @@ object ChartData {
             "FINNIFTY" -> "NIFTY_FIN_SERVICE.NS" to "FIN NIFTY"
             "MIDCPNIFTY" -> "NIFTY_MID_SELECT.NS" to "MIDCAP NIFTY"
             "BANKEX" -> "BSE-BANK.BO" to "BANKEX"
+            "GOLD", "GOLDM", "GOLDMINI", "GOLDPETAL", "GOLDGUINEA" -> "GC=F" to "GOLD (intl, USD)"
+            "SILVER", "SILVERM", "SILVERMIC", "SILVERMINI" -> "SI=F" to "SILVER (intl, USD)"
+            "CRUDEOIL", "CRUDEOILM" -> "CL=F" to "CRUDE OIL (intl, USD)"
+            "NATURALGAS", "NATGASMINI", "NATURALGASM" -> "NG=F" to "NATURAL GAS (intl, USD)"
+            "COPPER" -> "HG=F" to "COPPER (intl, USD)"
             else -> "$u.NS" to u
         }
     }
@@ -345,7 +350,7 @@ class ChartActivity : SimpleScreen() {
     }
 
     private fun draw() {
-        val (_, uname) = ChartData.underlyingSymbol(ins)
+        val (usym, uname) = ChartData.underlyingSymbol(ins)
         val net = legs.sumOf { val q = abs(it.optDouble("quantity", 0.0)); if (it.optString("txn_type").equals("S", true)) -q else q }
         val pnl = legs.sumOf { it.optDouble("pnl", 0.0) }
         val ltp = legs.lastOrNull()?.optDouble("ltp", 0.0) ?: 0.0
@@ -362,7 +367,8 @@ class ChartActivity : SimpleScreen() {
         }
         under.title = "$uname · ${tf}m candles"
         under.candles = ChartData.group(candles, tf)
-        under.marks = marksU
+        // Commodity charts are international (USD) prices: rupee order points would not line up, so they show only on the option/futures line.
+        under.marks = if (usym.endsWith("=F")) emptyList() else marksU
         under.refLines = emptyList()
         under.invalidate()
 
