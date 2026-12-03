@@ -77,8 +77,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.6.${{ github.run_number }}
-          name: Peaceful Trading by MFS v1.6.${{ github.run_number }}
+          tag_name: v1.7.${{ github.run_number }}
+          name: Peaceful Trading by MFS v1.7.${{ github.run_number }}
           body: |
             Download **MFS-Peaceful-Trading.apk** below and open it on your Android phone.
             If asked, allow "Install unknown apps" for your browser.
@@ -89,8 +89,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: admin-v1.6.${{ github.run_number }}
-          name: MFS ADMIN v1.6.${{ github.run_number }} (owner only)
+          tag_name: admin-v1.7.${{ github.run_number }}
+          name: MFS ADMIN v1.7.${{ github.run_number }} (owner only)
           body: |
             Owner's admin app. It works only with the admin portal login.
           files: MFS-Admin.apk

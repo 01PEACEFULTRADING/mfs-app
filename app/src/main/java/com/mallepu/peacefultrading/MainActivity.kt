@@ -113,6 +113,7 @@ class MainActivity : AppCompatActivity() {
         tickerLine1 = findViewById(R.id.tickerLine1)
         tickerLine2 = findViewById(R.id.tickerLine2)
         mobileJs = try { assets.open("mobile.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
+        web.addJavascriptInterface(ChartBridge(), "MFSApp")
         mobileCss = try { assets.open("mfs-mobile.css").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
 
         findViewById<View>(R.id.btnRetry).setOnClickListener { offline.visibility = View.GONE; web.reload() }
@@ -283,6 +284,16 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 openExternal(Uri.parse(url))
             }
+        }
+    }
+
+    /** Lets the positions list open a native chart when the instrument name is tapped. */
+    inner class ChartBridge {
+        @android.webkit.JavascriptInterface
+        fun chart(text: String?) {
+            val t = (text ?: "").substringBefore("IV:").trim().take(80)
+            if (!t.matches(Regex("[A-Za-z0-9 _.\\-]{3,80}"))) return
+            ui.post { ChartActivity.open(this@MainActivity, t.replace(Regex("\\s+"), "_")) }
         }
     }
 

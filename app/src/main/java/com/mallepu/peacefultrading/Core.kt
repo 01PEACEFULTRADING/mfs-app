@@ -32,6 +32,7 @@ class MfsApp : Application(), DefaultLifecycleObserver {
         super<Application>.onCreate()
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
         Notif.createChannels(this)
+        TickStore.dir = filesDir
     }
 
     override fun onStop(owner: LifecycleOwner) {
@@ -231,6 +232,7 @@ object PnlFetcher {
             a.qty += q
             a.pnl += p.optDouble("pnl", 0.0).let { if (it.isNaN()) 0.0 else it }
             a.ltp = p.optDouble("ltp", a.ltp)
+            TickStore.add(instrument, p.optDouble("ltp", 0.0))
         }
         val open = acc.filter { abs(it.value.qty) > 1e-9 }.map { (k, a) ->
             Position(

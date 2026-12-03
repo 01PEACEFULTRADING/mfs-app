@@ -39,7 +39,7 @@ import kotlin.math.abs
  */
 class AdminTodayActivity : AppCompatActivity() {
 
-    data class Leg(val instrument: String, val netQty: Double, val entry: Double, val ltp: Double, val pnl: Double, val lastTime: String)
+    data class Leg(val raw: String, val instrument: String, val netQty: Double, val entry: Double, val ltp: Double, val pnl: Double, val lastTime: String)
     data class Row(
         val strategyId: Long, val user: String, val email: String, val strategy: String, val status: String,
         val execution: String, val pnl: Double, val legs: List<Leg>, val profileUrl: String
@@ -211,8 +211,9 @@ class AdminTodayActivity : AppCompatActivity() {
                 val net = list.sumOf { p -> signedQty(p) }
                 val entryRow = list.firstOrNull { it.optString("condition_type").equals("Entry", true) } ?: list.first()
                 val latest = list.maxByOrNull { it.optString("entry_date") } ?: list.first()
+                TickStore.add(ins, latest.optDouble("ltp", 0.0))
                 Leg(
-                    pretty(ins), net, entryRow.optDouble("entry_price", entryRow.optDouble("price", 0.0)),
+                    ins, pretty(ins), net, entryRow.optDouble("entry_price", entryRow.optDouble("price", 0.0)),
                     latest.optDouble("ltp", 0.0), list.sumOf { it.optDouble("pnl", 0.0) }, time(latest.optString("entry_date"))
                 )
             }
@@ -337,10 +338,17 @@ class AdminTodayActivity : AppCompatActivity() {
                 text = "$qty   ·   Entry ${num(l.entry)}   ·   LTP ${num(l.ltp)}" + (if (l.lastTime.isNotBlank()) "   ·   ${l.lastTime}" else "")
                 textSize = 12f; setTextColor(color(R.color.muted))
             })
-            row.addView(TextView(this).apply {
+            val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            bottom.addView(TextView(this).apply {
                 text = "P&L ${Fmt.inr(l.pnl)}"; textSize = 12.5f
                 setTextColor(color(if (l.pnl >= 0) R.color.profit_dark else R.color.loss_dark))
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            bottom.addView(TextView(this).apply {
+                text = "📈 Chart"; textSize = 13f; setTypeface(typeface, Typeface.BOLD)
+                setTextColor(color(R.color.brand)); setPadding(dp(10), dp(4), dp(4), dp(4))
+                setOnClickListener { ChartActivity.open(this@AdminTodayActivity, l.raw, true, r.strategyId, "${r.user} · ${r.strategy}") }
             })
+            row.addView(bottom)
             box.addView(row)
         }
         box.addView(TextView(this).apply {

@@ -37,7 +37,9 @@
     '[data-mfs-banner="1"],[data-mfs-banner=open]{max-height:38px!important;overflow:hidden!important;position:relative;cursor:pointer;padding-right:70px!important}',
     '[data-mfs-banner="1"]::after{content:"\\25BC  more";position:absolute;right:34px;top:9px;font-size:11px;font-weight:600}',
     '[data-mfs-banner=open]{max-height:none!important}',
-    '[data-mfs-banner=open]::after{content:"\\25B2  less"}'
+    '[data-mfs-banner=open]::after{content:"\\25B2  less"}',
+    'table.nested-table>tbody>tr:not(:first-child)>td:nth-child(2){cursor:pointer}',
+    'table.nested-table>tbody>tr:not(:first-child)>td:nth-child(2)::after{content:"📈 Chart";display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#E3F1F8;color:#0E5A80;font-size:10.5px;font-weight:700}'
   ].join('\n');
 
   function addStyle() {
@@ -174,6 +176,15 @@
   }
 
   var timer = null;
+  // Tap an instrument in the positions list to open its chart (app only).
+  if (window.MFSApp && !window.__mfsChartHook) {
+    window.__mfsChartHook = true;
+    document.addEventListener('click', function (e) {
+      var cell = e.target.closest && e.target.closest('table.nested-table > tbody > tr:not(:first-child) > td:nth-child(2)');
+      if (cell) { e.preventDefault(); e.stopPropagation(); window.MFSApp.chart(txt(cell)); }
+    }, true);
+  }
+
   var queued = false;
   var obs = new MutationObserver(function () {
     if (queued) return;
