@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F4F8FB;color:#14212B}
+.top{background:linear-gradient(135deg,#08263A,#0E3B53);color:#fff;padding:16px 18px}
+.top h1{margin:0;font-size:19px;letter-spacing:.5px}.top small{opacity:.8;font-size:11.5px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid #E1E9EF;border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:0 1px 3px rgba(8,38,58,.05)}
+.card h2{font-size:15.5px;margin:0 0 10px;color:#0E3B53}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:900px){.grid{grid-template-columns:1.35fr 1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chip{border:1px solid #CFDCE5;background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#0E3B53}
+.chip.on{background:#0E3B53;color:#fff;border-color:#0E3B53}
+#tv{height:420px;border-radius:12px;overflow:hidden;border:1px solid #E1E9EF}#osc{height:150px;border-radius:12px;overflow:hidden;border:1px solid #E1E9EF;margin-top:6px;display:none}.stat{font-size:13px;font-weight:600;margin-top:8px;color:#0E3B53}
+label{display:block;font-size:12px;font-weight:600;color:#5F7383;margin:10px 0 4px}
+select,input{width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:10px;font-size:14px;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.help{font-size:12px;color:#5F7383;margin:6px 0 0;line-height:1.4}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;background:#137333;color:#fff;cursor:pointer;margin-top:12px}
+.btn.alt{background:#fff;color:#0E3B53;border:1px solid #0E3B53;font-weight:600;padding:9px;font-size:13px}
+.name{font-weight:700;color:#2B8FBF;font-size:13px;margin-top:10px;word-break:break-word}
+.note{font-size:11.5px;color:#5F7383;line-height:1.45}
+.ok{background:#E6F4EA;border:1px solid #1E8E3E;color:#137333;padding:12px;border-radius:12px;display:none;margin-top:10px;font-size:13.5px}
+.err{color:#D93025;font-size:13px;margin-top:8px}
+</style></head><body>
+<div class="top"><h1>📈 PEACEFUL TRADING BY MFS — Strategy Builder</h1><small>(mallepufinancialsolutions.com) · Create your strategy from chart indicators</small></div>
+<div class="wrap"><div class="grid">
+<div>
+  <div class="card"><h2>1. Chart</h2>
+    <div class="chips" id="insChips"></div>
+    <div class="chips" id="tfChips"></div>
+    <div id="tv"></div><div id="osc"></div>
+    <div class="stat" id="stat">Loading chart…</div>
+    <p class="help">Candles with your chosen indicators drawn, and every <b style="color:#1E8E3E">BUY ▲</b> / <b style="color:#D93025">SELL ▼</b> signal marked. Change the indicator or its numbers on the right and the chart updates. Prices are public market data and may be a few minutes late; MCX shows international prices.</p>
+  </div>
+</div>
+<div>
+  <div class="card"><h2>2. Main signal (when to enter)</h2>
+    <select id="main"></select><div id="mainParams" class="params"></div><p class="help" id="mainHelp"></p></div>
+  <div class="card"><h2>3. Confirm with (optional)</h2>
+    <select id="c1"></select><div id="c1Params" class="params"></div>
+    <select id="c2" style="margin-top:8px"></select><div id="c2Params" class="params"></div>
+    <p class="help">Entry happens only when the main signal fires and the confirmations agree.</p></div>
+  <div class="card"><h2>4. Trade setup</h2>
+    <div class="row2"><div><label>On BUY signal</label><select id="onBuy"></select></div><div><label>On SELL signal</label><select id="onSell"></select></div></div>
+    <div class="row2" id="optRow"><div><label>Strike</label><select id="strike"><option>ITM 1</option><option selected>ATM</option><option>OTM 1</option><option>OTM 2</option></select></div>
+      <div><label>Expiry</label><select id="expiry"><option>Weekly</option><option>Next weekly</option><option>Monthly</option></select></div></div>
+    <div class="row2"><div><label>Lots (at 1x)</label><input id="lots" type="number" min="1" max="50" value="1"></div><div><label>Max trades per day</label><input id="maxT" type="number" min="1" max="20" value="3"></div></div>
+    <div class="row2"><div><label>Stop-loss % of entry price</label><input id="sl" type="number" min="1" max="100" value="30"></div><div><label>Target % of entry price</label><input id="tgt" type="number" min="1" max="500" value="60"></div></div>
+    <div class="row2"><div><label>Trail stop-loss</label><select id="trail"><option>Yes</option><option>No</option></select></div><div><label>Square off all at</label><input id="sq" type="time" value="15:15"></div></div>
+    <div class="row2"><div><label>Start entries at</label><input id="st" type="time" value="09:20"></div><div><label>No new entries after</label><input id="en" type="time" value="15:00"></div></div>
+  </div>
+  <div class="card"><h2>5. Your details</h2>
+    <label>Your name (the strategy will carry it)</label><input id="nm" maxlength="60" placeholder="e.g. Ravi Kumar">
+    <div class="row2"><div><label>Mobile / WhatsApp</label><input id="ph" maxlength="20" inputmode="tel"></div><div><label>Registered email</label><input id="em" maxlength="120" type="email"></div></div>
+    <div class="name" id="sname"></div>
+    <button class="btn" id="send">Request my strategy</button>
+    <div class="err" id="err"></div>
+    <div class="ok" id="ok"></div>
+    <p class="note" style="margin-top:10px">MFS creates the strategy in your name and tells you on WhatsApp. Then open <b>Strategies</b> on the website or app, deploy it and choose your connected broker (Zebu). Charts are for studying the idea; past signals do not promise future results. Trading in options involves risk of loss.</p>
+    <a class="btn alt" href="https://mallepufinancialsolutions.com/dashboard" style="text-align:center;text-decoration:none">← Back to MFS dashboard</a>
+  </div>
+</div>
+</div></div>
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+var INS=[["NIFTY 50","^NSEI",false],["BANK NIFTY","^NSEBANK",false],["SENSEX","^BSESN",false],["FIN NIFTY","NIFTY_FIN_SERVICE.NS",false],["MIDCAP NIFTY","NIFTY_MID_SELECT.NS",false],
+ ["GOLD (MCX)","GC=F",true],["SILVER (MCX)","SI=F",true],["CRUDE OIL (MCX)","CL=F",true],["NATURAL GAS (MCX)","NG=F",true]];
+var TFS=[["1 min",1],["3 min",3],["5 min",5],["15 min",15],["30 min",30],["1 hour",60],["1 day",1440]];
+var IND=[
+ ["ema_x","Trend","EMA crossover",[["fast","Fast EMA",9],["slow","Slow EMA",21]],"Buy when fast EMA crosses above slow EMA; sell when it crosses below."],
+ ["sma_x","Trend","SMA crossover",[["fast","Fast SMA",20],["slow","Slow SMA",50]],"Simple moving averages crossing."],
+ ["price_ema","Trend","Price vs EMA",[["len","EMA length",50]],"Buy when price closes above the EMA; sell when it closes below."],
+ ["supertrend","Trend","Supertrend",[["len","ATR length",10],["mult","Multiplier",3]],"Trend flips green (buy) or red (sell)."],
+ ["psar","Trend","Parabolic SAR",[["step","Step",0.02],["maxs","Max",0.2]],"Dots flip below price (buy) or above price (sell)."],
+ ["adx","Trend","ADX + DI",[["len","Length",14],["lvl","Strong trend above",25]],"+DI crosses above −DI with ADX above the level (buy), and the reverse (sell)."],
+ ["ichimoku","Trend","Ichimoku (Tenkan/Kijun)",[["t","Tenkan",9],["k","Kijun",26]],"Tenkan crosses Kijun."],
+ ["vwap","Trend","VWAP",[],"Price crosses the day's VWAP (indices have no volume, so equal weights are used)."],
+ ["donchian","Trend","Donchian breakout",[["len","Channel length",20]],"Close breaks the highest high (buy) / lowest low (sell) of the last N candles."],
+ ["rsi","Momentum","RSI",[["len","Length",14],["lo","Oversold",30],["hi","Overbought",70]],"RSI crosses up from oversold (buy) or down from overbought (sell)."],
+ ["rsi50","Momentum","RSI 50 cross",[["len","Length",14]],"RSI crosses above 50 (buy) or below 50 (sell)."],
+ ["macd","Momentum","MACD",[["f","Fast",12],["s","Slow",26],["sig","Signal",9]],"MACD line crosses its signal line."],
+ ["stoch","Momentum","Stochastic",[["k","%K",14],["d","%D",3],["lo","Oversold",20],["hi","Overbought",80]],"%K crosses %D in the oversold zone (buy) or overbought zone (sell)."],
+ ["cci","Momentum","CCI",[["len","Length",20],["lvl","Level",100]],"CCI crosses above +level (buy) or below −level (sell)."],
+ ["willr","Momentum","Williams %R",[["len","Length",14]],"%R crosses up through −80 (buy) or down through −20 (sell)."],
+ ["bb_break","Volatility","Bollinger breakout",[["len","Length",20],["dev","Std dev",2]],"Close above the upper band (buy) or below the lower band (sell)."],
+ ["bb_rev","Volatility","Bollinger reversal",[["len","Length",20],["dev","Std dev",2]],"Close comes back inside from below the lower band (buy) or above the upper band (sell)."],
+ ["keltner","Volatility","Keltner / ATR breakout",[["len","EMA length",20],["mult","ATR ×",1.5]],"Close beyond EMA ± ATR × multiplier."],
+ ["structure","Price action","HH / HL / LH / LL structure",[["sw","Swing strength (bars each side)",3]],"Swings are labelled HH, HL, LH, LL. Buy when price breaks the last swing high after a Higher Low; sell when it breaks the last swing low after a Lower High."],
+ ["swing_break","Price action","Swing high / low break",[["sw","Swing strength",3]],"Close breaks the latest swing high (buy) or swing low (sell)."],
+ ["doji","Price action","Doji + confirmation",[["body","Max body % of range",10]],"A doji, then the next candle closes above the doji high (buy) or below its low (sell)."],
+ ["hammer","Price action","Hammer / Shooting star",[],"Long lower wick (hammer, buy) or long upper wick (shooting star, sell)."],
+ ["engulf","Price action","Engulfing candle",[],"Bullish engulfing (buy) / bearish engulfing (sell)."],
+ ["star","Price action","Morning / Evening star",[],"Three-candle reversal patterns."],
+ ["inside","Price action","Inside bar breakout",[],"After an inside bar, close above the mother bar high (buy) or below its low (sell)."],
+ ["orb","Price action","Opening range breakout",[["min","Opening range minutes",15]],"Break of the first N minutes' high (buy) or low (sell)."],
+ ["pdhl","Price action","Previous day high / low break",[],"Close above yesterday's high (buy) or below yesterday's low (sell)."],
+ ["cpr","Price action","CPR / Pivot break",[],"Close above the day's top CPR (buy) or below the bottom CPR (sell)."]
+];
+var GREEN="#1E8E3E",RED="#D93025",BLUE="#2B8FBF",ORANGE="#E37400",PURPLE="#7B61FF",GREY="#9AA9B4";
+var S={ins:0,tf:5},C=[],chart=null,oscChart=null;
+function el(id){return document.getElementById(id)}
+function byId(id){for(var i=0;i<IND.length;i++)if(IND[i][0]===id)return IND[i];return null}
+function NaNs(n){var a=new Array(n);for(var i=0;i<n;i++)a[i]=NaN;return a}
+function ema(x,n){var o=NaNs(x.length),k=2/(n+1),e=x[0];for(var i=0;i<x.length;i++){e=i?x[i]*k+e*(1-k):x[0];if(i>=n-1)o[i]=e}return o}
+function sma(x,n){var o=NaNs(x.length),s=0;for(var i=0;i<x.length;i++){s+=x[i];if(i>=n)s-=x[i-n];if(i>=n-1)o[i]=s/n}return o}
+function rma(x,n){var o=NaNs(x.length),r=NaN,s=0;for(var i=0;i<x.length;i++){if(i<n){s+=x[i];if(i===n-1){r=s/n;o[i]=r}}else{r=(r*(n-1)+x[i])/n;o[i]=r}}return o}
+function trr(c){return c.map(function(k,i){return i?Math.max(k.h-k.l,Math.abs(k.h-c[i-1].c),Math.abs(k.l-c[i-1].c)):k.h-k.l})}
+function hh(c,i,n){var m=-1e18;for(var j=Math.max(0,i-n+1);j<=i;j++)m=Math.max(m,c[j].h);return m}
+function ll(c,i,n){var m=1e18;for(var j=Math.max(0,i-n+1);j<=i;j++)m=Math.min(m,c[j].l);return m}
+function cross(a,b,i){if(i<1||isNaN(a[i])||isNaN(b[i])||isNaN(a[i-1])||isNaN(b[i-1]))return 0;return a[i-1]<=b[i-1]&&a[i]>b[i]?1:(a[i-1]>=b[i-1]&&a[i]<b[i]?-1:0)}
+function crossL(a,l,i){if(i<1||isNaN(a[i])||isNaN(a[i-1]))return 0;return a[i-1]<=l&&a[i]>l?1:(a[i-1]>=l&&a[i]<l?-1:0)}
+function pts(c,v){var o=[];for(var i=0;i<c.length;i++)if(!isNaN(v[i])&&isFinite(v[i]))o.push([c[i].t,v[i]]);return o}
+function dayOf(t){return Math.floor((t+19800)/86400)}
+function mod(t){return Math.floor(((t+19800)%86400)/60)}
+function evalInd(id,c,P){
+ var n=c.length,st=new Array(n).fill(0),tg=new Array(n).fill(0),lines=[],marks=[],refs=[],close=c.map(function(k){return k.c});
+ function I(k){return Math.max(1,Math.round(P[k]))}
+ var i,j;
+ if(id==="ema_x"||id==="sma_x"){var f=id==="ema_x"?ema(close,I("fast")):sma(close,I("fast")),s=id==="ema_x"?ema(close,I("slow")):sma(close,I("slow"));for(i=0;i<n;i++){st[i]=isNaN(f[i])||isNaN(s[i])?0:(f[i]>s[i]?1:-1);tg[i]=cross(f,s,i)}lines.push({name:"Fast",color:BLUE,pts:pts(c,f)},{name:"Slow",color:ORANGE,pts:pts(c,s)})}
+ else if(id==="price_ema"){var e=ema(close,I("len"));for(i=0;i<n;i++){st[i]=isNaN(e[i])?0:(close[i]>e[i]?1:-1);tg[i]=cross(close,e,i)}lines.push({name:"EMA",color:ORANGE,pts:pts(c,e)})}
+ else if(id==="supertrend"){var atr=rma(trr(c),I("len")),m=P.mult,up=NaNs(n),dn=NaNs(n),dir=1,ln=NaNs(n);for(i=0;i<n;i++){if(isNaN(atr[i]))continue;var hl2=(c[i].h+c[i].l)/2,u=hl2-m*atr[i],d=hl2+m*atr[i];if(i>0&&!isNaN(up[i-1])){if(c[i-1].c>up[i-1])u=Math.max(u,up[i-1]);if(c[i-1].c<dn[i-1])d=Math.min(d,dn[i-1])}up[i]=u;dn[i]=d;var pv=dir;if(i>0&&!isNaN(dn[i-1]))dir=(dir===-1&&c[i].c>dn[i-1])?1:((dir===1&&c[i].c<up[i-1])?-1:dir);ln[i]=dir===1?u:d;st[i]=dir;tg[i]=dir!==pv?dir:0}lines.push({name:"Supertrend",color:PURPLE,pts:pts(c,ln)})}
+ else if(id==="psar"&&n>2){var bull=c[1].c>=c[0].c,sar=bull?c[0].l:c[0].h,ep=bull?c[1].h:c[1].l,af=P.step,ln2=NaNs(n);for(i=2;i<n;i++){sar+=af*(ep-sar);var pb=bull;if(bull){sar=Math.min(sar,c[i-1].l,c[i-2].l);if(c[i].l<sar){bull=false;sar=ep;ep=c[i].l;af=P.step}else if(c[i].h>ep){ep=c[i].h;af=Math.min(af+P.step,P.maxs)}}else{sar=Math.max(sar,c[i-1].h,c[i-2].h);if(c[i].h>sar){bull=true;sar=ep;ep=c[i].h;af=P.step}else if(c[i].l<ep){ep=c[i].l;af=Math.min(af+P.step,P.maxs)}}ln2[i]=sar;st[i]=bull?1:-1;tg[i]=bull!==pb?st[i]:0}lines.push({name:"SAR",color:GREY,pts:pts(c,ln2),dashed:true})}
+ else if(id==="adx"){var L=I("len"),pdm=new Array(n).fill(0),mdm=new Array(n).fill(0);for(i=1;i<n;i++){var uu=c[i].h-c[i-1].h,dd=c[i-1].l-c[i].l;pdm[i]=uu>dd&&uu>0?uu:0;mdm[i]=dd>uu&&dd>0?dd:0}var at=rma(trr(c),L),sp=rma(pdm,L),sm=rma(mdm,L),pdi=NaNs(n),mdi=NaNs(n);for(i=0;i<n;i++){if(at[i]>0){pdi[i]=100*sp[i]/at[i];mdi[i]=100*sm[i]/at[i]}}var dx=pdi.map(function(v,k){return isNaN(v)||isNaN(mdi[k])||v+mdi[k]===0?0:100*Math.abs(v-mdi[k])/(v+mdi[k])}),adx=rma(dx,L);for(i=0;i<n;i++){var strong=!isNaN(adx[i])&&adx[i]>=P.lvl;st[i]=!strong||isNaN(pdi[i])?0:(pdi[i]>mdi[i]?1:-1);tg[i]=strong?cross(pdi,mdi,i):0}lines.push({name:"ADX",color:PURPLE,pts:pts(c,adx),osc:true},{name:"+DI",color:GREEN,pts:pts(c,pdi),osc:true},{name:"−DI",color:RED,pts:pts(c,mdi),osc:true});refs=[P.lvl]}
+ else if(id==="ichimoku"){var T=c.map(function(k,x){return x<I("t")-1?NaN:(hh(c,x,I("t"))+ll(c,x,I("t")))/2}),K=c.map(function(k,x){return x<I("k")-1?NaN:(hh(c,x,I("k"))+ll(c,x,I("k")))/2});for(i=0;i<n;i++){st[i]=isNaN(T[i])||isNaN(K[i])?0:(T[i]>K[i]?1:-1);tg[i]=cross(T,K,i)}lines.push({name:"Tenkan",color:BLUE,pts:pts(c,T)},{name:"Kijun",color:RED,pts:pts(c,K)})}
+ else if(id==="vwap"){var vw=NaNs(n),day=-1,pv2=0,vol=0;for(i=0;i<n;i++){var dy=dayOf(c[i].t);if(dy!==day){day=dy;pv2=0;vol=0}var w=c[i].v>0?c[i].v:1;pv2+=(c[i].h+c[i].l+c[i].c)/3*w;vol+=w;vw[i]=pv2/vol;st[i]=close[i]>vw[i]?1:-1;tg[i]=(i>0&&dayOf(c[i-1].t)===dy)?cross(close,vw,i):0}lines.push({name:"VWAP",color:ORANGE,pts:pts(c,vw)})}
+ else if(id==="donchian"){var Ln=I("len"),H=NaNs(n),Lo=NaNs(n);for(i=Ln;i<n;i++){H[i]=hh(c,i-1,Ln);Lo[i]=ll(c,i-1,Ln);tg[i]=close[i]>H[i]?1:(close[i]<Lo[i]?-1:0);st[i]=close[i]>(H[i]+Lo[i])/2?1:-1}lines.push({name:"Upper",color:GREEN,pts:pts(c,H),dashed:true},{name:"Lower",color:RED,pts:pts(c,Lo),dashed:true})}
+ else if(id==="rsi"||id==="rsi50"){var g=new Array(n).fill(0),l=new Array(n).fill(0);for(i=1;i<n;i++){var df=close[i]-close[i-1];g[i]=Math.max(df,0);l[i]=Math.max(-df,0)}var ag=rma(g,I("len")),al=rma(l,I("len")),r=ag.map(function(v,k){return isNaN(v)?NaN:(al[k]===0?100:100-100/(1+v/al[k]))});for(i=0;i<n;i++){st[i]=isNaN(r[i])?0:(r[i]>50?1:-1);tg[i]=id==="rsi"?(crossL(r,P.lo,i)===1?1:(crossL(r,P.hi,i)===-1?-1:0)):crossL(r,50,i)}refs=id==="rsi"?[P.lo,P.hi]:[50];lines.push({name:"RSI",color:PURPLE,pts:pts(c,r),osc:true})}
+ else if(id==="macd"){var f2=ema(close,I("f")),s2=ema(close,I("s")),mc=f2.map(function(v,k){return isNaN(v)||isNaN(s2[k])?NaN:v-s2[k]}),fo=mc.findIndex(function(v){return!isNaN(v)}),sg=NaNs(n);if(fo>=0){var ee=ema(mc.slice(fo),I("sig"));for(i=0;i<ee.length;i++)sg[fo+i]=ee[i]}for(i=0;i<n;i++){st[i]=isNaN(mc[i])||isNaN(sg[i])?0:(mc[i]>sg[i]?1:-1);tg[i]=cross(mc,sg,i)}lines.push({name:"MACD",color:BLUE,pts:pts(c,mc),osc:true},{name:"Signal",color:ORANGE,pts:pts(c,sg),osc:true});refs=[0]}
+ else if(id==="stoch"){var kk=c.map(function(q,x){if(x<I("k")-1)return NaN;var a=hh(c,x,I("k")),b=ll(c,x,I("k"));return a===b?50:100*(close[x]-b)/(a-b)}),dd2=sma(kk.map(function(v){return isNaN(v)?50:v}),I("d"));for(i=0;i<n;i++){st[i]=isNaN(kk[i])||isNaN(dd2[i])?0:(kk[i]>dd2[i]?1:-1);var x2=cross(kk,dd2,i);tg[i]=x2===1&&kk[i]<P.lo+10?1:(x2===-1&&kk[i]>P.hi-10?-1:0)}lines.push({name:"%K",color:BLUE,pts:pts(c,kk),osc:true},{name:"%D",color:ORANGE,pts:pts(c,dd2),osc:true});refs=[P.lo,P.hi]}
+ else if(id==="cci"){var Lc=I("len"),tp=c.map(function(k){return(k.h+k.l+k.c)/3}),mm=sma(tp,Lc),cc=tp.map(function(v,x){if(isNaN(mm[x]))return NaN;var md=0;for(var q=x-Lc+1;q<=x;q++)md+=Math.abs(tp[q]-mm[x]);md/=Lc;return md===0?0:(v-mm[x])/(0.015*md)});for(i=0;i<n;i++){st[i]=isNaN(cc[i])?0:(cc[i]>0?1:-1);tg[i]=crossL(cc,P.lvl,i)===1?1:(crossL(cc,-P.lvl,i)===-1?-1:0)}lines.push({name:"CCI",color:PURPLE,pts:pts(c,cc),osc:true});refs=[-P.lvl,P.lvl]}
+ else if(id==="willr"){var Lw=I("len"),wr=c.map(function(q,x){if(x<Lw-1)return NaN;var a=hh(c,x,Lw),b=ll(c,x,Lw);return a===b?-50:-100*(a-close[x])/(a-b)});for(i=0;i<n;i++){st[i]=isNaN(wr[i])?0:(wr[i]>-50?1:-1);tg[i]=crossL(wr,-80,i)===1?1:(crossL(wr,-20,i)===-1?-1:0)}lines.push({name:"%R",color:PURPLE,pts:pts(c,wr),osc:true});refs=[-80,-20]}
+ else if(id==="bb_break"||id==="bb_rev"||id==="keltner"){var mid,U,D;if(id==="keltner"){mid=ema(close,I("len"));var a2=rma(trr(c),I("len"));U=mid.map(function(v,k){return v+P.mult*a2[k]});D=mid.map(function(v,k){return v-P.mult*a2[k]})}else{mid=sma(close,I("len"));var sd=mid.map(function(v,k){if(isNaN(v))return NaN;var s3=0;for(var q=k-I("len")+1;q<=k;q++)s3+=(close[q]-v)*(close[q]-v);return Math.sqrt(s3/I("len"))});U=mid.map(function(v,k){return v+P.dev*sd[k]});D=mid.map(function(v,k){return v-P.dev*sd[k]})}for(i=0;i<n;i++){if(isNaN(U[i]))continue;st[i]=close[i]>mid[i]?1:-1;if(id==="bb_rev")tg[i]=(cross(close,D,i)===1?1:0)+(cross(close,U,i)===-1?-1:0);else tg[i]=(cross(close,U,i)===1?1:0)+(cross(close,D,i)===-1?-1:0)}lines.push({name:"Upper",color:GREY,pts:pts(c,U),dashed:true},{name:"Middle",color:ORANGE,pts:pts(c,mid)},{name:"Lower",color:GREY,pts:pts(c,D),dashed:true})}
+ else if(id==="structure"||id==="swing_break"){var sw=I("sw"),lH=NaN,lL=NaN,pH=NaN,pL=NaN,hlOk=false,lhOk=false,tr2=0;for(i=0;i<n;i++){j=i-sw;if(j>=sw){var isH=true,isL=true;for(var q2=j-sw;q2<=j+sw;q2++){if(c[q2].h>c[j].h)isH=false;if(c[q2].l<c[j].l)isL=false}if(isH){pH=lH;lH=c[j].h;var lb=isNaN(pH)?"H":(lH>pH?"HH":"LH");lhOk=lb==="LH";if(id==="structure")marks.push({t:c[j].t,price:c[j].h,buy:false,label:lb,color:lb==="HH"?GREEN:RED})}if(isL){pL=lL;lL=c[j].l;var lb2=isNaN(pL)?"L":(lL>pL?"HL":"LL");hlOk=lb2==="HL";if(id==="structure")marks.push({t:c[j].t,price:c[j].l,buy:true,label:lb2,color:lb2==="HL"?GREEN:RED})}}if(!isNaN(lH)&&i>0&&c[i-1].c<=lH&&c[i].c>lH){if(id==="swing_break"||hlOk)tg[i]=1;tr2=1}else if(!isNaN(lL)&&i>0&&c[i-1].c>=lL&&c[i].c<lL){if(id==="swing_break"||lhOk)tg[i]=-1;tr2=-1}st[i]=tr2}}
+ else if(id==="doji"){for(i=1;i<n;i++){var dj=c[i-1],rg=dj.h-dj.l,isD=rg>0&&Math.abs(dj.c-dj.o)<=P.body/100*rg;if(isD){if(c[i].c>dj.h)tg[i]=1;else if(c[i].c<dj.l)tg[i]=-1}if(isD&&tg[i])marks.push({t:dj.t,price:tg[i]===1?dj.l:dj.h,buy:tg[i]===1,label:"Doji",color:"#5F7383"});st[i]=c[i].c>=c[i].o?1:-1}}
+ else if(id==="hammer"){for(i=0;i<n;i++){var k3=c[i],rr=k3.h-k3.l;if(rr<=0)continue;var bd=Math.abs(k3.c-k3.o),lw=Math.min(k3.o,k3.c)-k3.l,uw=k3.h-Math.max(k3.o,k3.c);if(lw>=2*bd&&uw<=0.3*rr&&bd>0.05*rr)tg[i]=1;if(uw>=2*bd&&lw<=0.3*rr&&bd>0.05*rr)tg[i]=-1;st[i]=tg[i]}}
+ else if(id==="engulf"){for(i=1;i<n;i++){var A=c[i-1],B=c[i];if(A.c<A.o&&B.c>B.o&&B.c>=A.o&&B.o<=A.c)tg[i]=1;if(A.c>A.o&&B.c<B.o&&B.c<=A.o&&B.o>=A.c)tg[i]=-1;st[i]=B.c>=B.o?1:-1}}
+ else if(id==="star"){for(i=2;i<n;i++){var a3=c[i-2],b3=c[i-1],d3=c[i],small=Math.abs(b3.c-b3.o)<=0.3*Math.abs(a3.c-a3.o);if(a3.c<a3.o&&small&&d3.c>d3.o&&d3.c>(a3.o+a3.c)/2)tg[i]=1;if(a3.c>a3.o&&small&&d3.c<d3.o&&d3.c<(a3.o+a3.c)/2)tg[i]=-1;st[i]=d3.c>=d3.o?1:-1}}
+ else if(id==="inside"){for(i=2;i<n;i++){var mb=c[i-2],ib=c[i-1];if(ib.h<=mb.h&&ib.l>=mb.l){if(c[i].c>mb.h)tg[i]=1;else if(c[i].c<mb.l)tg[i]=-1}st[i]=c[i].c>=c[i].o?1:-1}}
+ else if(id==="orb"||id==="pdhl"||id==="cpr"){var by={},days=[];c.forEach(function(k,x){var dy=dayOf(k.t);if(!by[dy]){by[dy]=[];days.push(dy)}by[dy].push(x)});var HL=NaNs(n),LL=NaNs(n);days.forEach(function(dy,di){var idx=by[dy],hi=NaN,lo=NaN;if(id==="orb"){var s0=mod(c[idx[0]].t),inR=idx.filter(function(x){return mod(c[x].t)<s0+I("min")});if(inR.length&&inR.length<idx.length){hi=Math.max.apply(null,inR.map(function(x){return c[x].h}));lo=Math.min.apply(null,inR.map(function(x){return c[x].l}))}}else if(di>0){var pr=by[days[di-1]],ph=Math.max.apply(null,pr.map(function(x){return c[x].h})),pl=Math.min.apply(null,pr.map(function(x){return c[x].l})),pc=c[pr[pr.length-1]].c;if(id==="pdhl"){hi=ph;lo=pl}else{var piv=(ph+pl+pc)/3,bc=(ph+pl)/2,tc=2*piv-bc;hi=Math.max(tc,bc);lo=Math.min(tc,bc)}}var fired=0;idx.forEach(function(x){if(isNaN(hi))return;if(id==="orb"&&mod(c[x].t)<mod(c[idx[0]].t)+I("min"))return;HL[x]=hi;LL[x]=lo;st[x]=c[x].c>hi?1:(c[x].c<lo?-1:0);if(fired!==1&&c[x].c>hi){tg[x]=1;fired=1}else if(fired!==-1&&c[x].c<lo){tg[x]=-1;fired=-1}})});lines.push({name:id==="cpr"?"Top CPR":"High",color:GREEN,pts:pts(c,HL),dashed:true},{name:id==="cpr"?"Bottom CPR":"Low",color:RED,pts:pts(c,LL),dashed:true})}
+ return {st:st,tg:tg,lines:lines,marks:marks,refs:refs};
+}
+/* ---------- form ---------- */
+function chips(box,list,cur,cb){box.innerHTML="";list.forEach(function(x,i){var b=document.createElement("span");b.className="chip"+(cur(i)?" on":"");b.textContent=x[0];b.onclick=function(){cb(i)};box.appendChild(b)})}
+function fillSel(sel,withNone){sel.innerHTML=(withNone?'<option value="">— none —</option>':"");var cat="",g=null;IND.forEach(function(x){if(x[1]!==cat){cat=x[1];g=document.createElement("optgroup");g.label=cat;sel.appendChild(g)}var o=document.createElement("option");o.value=x[0];o.textContent=x[2];g.appendChild(o)})}
+function params(box,id){box.innerHTML="";var d=byId(id);if(!d)return;d[3].forEach(function(p){var w=document.createElement("div");w.innerHTML='<label></label><input type="number" step="any">';w.querySelector("label").textContent=p[1];var inp=w.querySelector("input");inp.value=p[2];inp.dataset.k=p[0];inp.oninput=function(){updName();redraw()};box.appendChild(w)})}
+function readP(boxId){var o={};[].slice.call(el(boxId).querySelectorAll("input")).forEach(function(i){var v=parseFloat(i.value);if(!isNaN(v))o[i.dataset.k]=v});return o}
+function pickText(selId,boxId){var id=el(selId).value;if(!id)return"";var d=byId(id);var vals=[].slice.call(el(boxId).querySelectorAll("input")).map(function(i,k){return d[3][k][1]+" "+i.value});return d[2]+(vals.length?" ("+vals.join(", ")+")":"")}
+function tfName(){return TFS.filter(function(t){return t[1]===S.tf})[0][0]}
+function trade(){var fut=INS[S.ins][2];el("optRow").style.display=fut?"none":"grid";el("onBuy").innerHTML=fut?"<option>Buy Futures</option>":"<option>Buy CE</option><option>Sell PE</option>";el("onSell").innerHTML=(fut?"<option>Sell Futures</option>":"<option>Buy PE</option><option>Sell CE</option>")+"<option>No trade</option>"}
+function sName(){var who=(el("nm").value.trim()||"YOUR NAME").toUpperCase();var d=byId(el("main").value);return who+" - MFS "+d[2].toUpperCase()+" "+INS[S.ins][0].split(" (")[0]+" "+tfName().toUpperCase()}
+function updName(){el("sname").textContent="Strategy name: "+sName()}
+function render(){chips(el("insChips"),INS,function(i){return i===S.ins},function(i){S.ins=i;render();trade();load()});chips(el("tfChips"),TFS,function(i){return TFS[i][1]===S.tf},function(i){S.tf=TFS[i][1];render();load()});updName()}
+/* ---------- chart ---------- */
+function mkChart(box,h){return LightweightCharts.createChart(box,{height:h,layout:{background:{color:"#ffffff"},textColor:"#5F7383",fontSize:11},grid:{vertLines:{color:"#F1F5F8"},horzLines:{color:"#F1F5F8"}},rightPriceScale:{borderColor:"#E1E9EF"},timeScale:{borderColor:"#E1E9EF",timeVisible:true,secondsVisible:false},crosshair:{mode:0}})}
+function resetCharts(){if(chart){chart.remove();chart=null}if(oscChart){oscChart.remove();oscChart=null}el("tv").innerHTML="";el("osc").innerHTML=""}
+function load(){el("stat").textContent="Loading chart…";resetCharts();var ins=S.ins,tf=S.tf;
+ google.script.run.withSuccessHandler(function(r){if(ins!==S.ins||tf!==S.tf)return;if(!r||!r.ok){C=[];el("stat").textContent=(r&&r.error)||"Chart data is not available right now. You can still send your request.";return}C=r.c.map(function(a){return{t:a[0]+19800,o:a[1],h:a[2],l:a[3],c:a[4],v:a[5]||0}});redraw()})
+ .withFailureHandler(function(){el("stat").textContent="Chart data is not available right now. You can still send your request."}).getCandles(INS[ins][1],tf)}
+function redraw(){if(C.length<30){if(C.length)el("stat").textContent="Not enough candles for this timeframe yet.";return}resetCharts();var c=C.slice(-400);
+ var main=evalInd(el("main").value,c,readP("mainParams")),fs=[];["c1","c2"].forEach(function(k){if(el(k).value)fs.push(evalInd(el(k).value,c,readP(k+"Params")))});
+ chart=mkChart(el("tv"),420);var cs=chart.addCandlestickSeries({upColor:GREEN,downColor:RED,borderVisible:false,wickUpColor:GREEN,wickDownColor:RED});cs.setData(c.map(function(k){return{time:k.t,open:k.o,high:k.h,low:k.l,close:k.c}}));
+ var all=[main].concat(fs),osc=[];all.forEach(function(r){r.lines.forEach(function(L){if(L.osc){osc.push(L);return}var s=chart.addLineSeries({color:L.color,lineWidth:2,lineStyle:L.dashed?2:0,priceLineVisible:false,lastValueVisible:false});s.setData(L.pts.map(function(p){return{time:p[0],value:p[1]}}))})});
+ var mk=[],buys=0,sells=0,good=0,tot=0,look=5,noSell=el("onSell").value==="No trade";
+ main.marks.forEach(function(m){mk.push({time:m.t,position:m.buy?"belowBar":"aboveBar",color:m.color||(m.buy?GREEN:RED),shape:"circle",text:m.label})});
+ for(var i=0;i<c.length;i++){var b=main.tg[i]===1&&fs.every(function(f){return f.st[i]===1}),s=!noSell&&main.tg[i]===-1&&fs.every(function(f){return f.st[i]===-1});if(b||s){if(b)buys++;else sells++;mk.push({time:c[i].t,position:b?"belowBar":"aboveBar",color:b?GREEN:RED,shape:b?"arrowUp":"arrowDown",text:b?"BUY":"SELL"});if(i+look<c.length){tot++;var mv=c[i+look].c-c[i].c;if((b&&mv>0)||(s&&mv<0))good++}}}
+ mk.sort(function(a,b){return a.time-b.time});cs.setMarkers(mk);chart.timeScale().fitContent();
+ if(osc.length){el("osc").style.display="block";oscChart=mkChart(el("osc"),150);osc.forEach(function(L,k){var s2=oscChart.addLineSeries({color:L.color,lineWidth:2,priceLineVisible:false,lastValueVisible:false});s2.setData(L.pts.map(function(p){return{time:p[0],value:p[1]}}));if(k===0)all.forEach(function(r){r.refs.forEach(function(v){s2.createPriceLine({price:v,color:"#E37400",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:""})})})});oscChart.timeScale().fitContent();
+  chart.timeScale().subscribeVisibleLogicalRangeChange(function(r){if(r&&oscChart)oscChart.timeScale().setVisibleLogicalRange(r)})}else el("osc").style.display="none";
+ el("stat").textContent=INS[S.ins][0]+" · "+tfName()+":  "+buys+" BUY and "+sells+" SELL signals on this chart."+(tot?"  Price moved the signal's way "+good+" of "+tot+" times after "+look+" candles (rough idea only).":"")}
+fillSel(el("main"),false);fillSel(el("c1"),true);fillSel(el("c2"),true);
+el("main").onchange=function(){params(el("mainParams"),this.value);el("mainHelp").textContent=byId(this.value)[4];updName();redraw()};
+el("c1").onchange=function(){params(el("c1Params"),this.value);redraw()};el("c2").onchange=function(){params(el("c2Params"),this.value);redraw()};
+el("onSell").onchange=redraw;el("nm").oninput=updName;
+params(el("mainParams"),"ema_x");el("mainHelp").textContent=byId("ema_x")[4];trade();render();load();
+el("send").onclick=function(){
+  el("err").textContent="";var nm=el("nm").value.trim();if(nm.length<2){el("err").textContent="Please enter your name.";el("nm").focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el("em").value.trim())){el("err").textContent="Please enter your registered email.";el("em").focus();return}
+  var fut=INS[S.ins][2];var setup="On BUY signal: "+el("onBuy").value+"; on SELL signal: "+el("onSell").value+(fut?"":"; strike "+el("strike").value+"; expiry "+el("expiry").value)+"; lots "+el("lots").value+"; SL "+el("sl").value+"%; target "+el("tgt").value+"%; trail SL "+el("trail").value+"; max "+el("maxT").value+" trades/day; entries "+el("st").value+"–"+el("en").value+"; square off "+el("sq").value;
+  var req={name:nm,phone:el("ph").value.trim(),email:el("em").value.trim(),strategyName:sName(),instrument:INS[S.ins][0],timeframe:tfName(),main:pickText("main","mainParams"),confirms:[pickText("c1","c1Params"),pickText("c2","c2Params")].filter(Boolean),setup:setup};
+  var b=el("send");b.disabled=true;b.textContent="Sending…";
+  google.script.run.withSuccessHandler(function(r){b.disabled=false;b.textContent="Request my strategy";if(r&&r.ok){el("ok").style.display="block";el("ok").textContent="✅ Request sent! MFS will create \""+req.strategyName+"\" for you and let you know on WhatsApp."}else{el("err").textContent=(r&&r.error)||"Could not send. Please try again or WhatsApp 9505 789 689."}})
+   .withFailureHandler(function(){b.disabled=false;b.textContent="Request my strategy";el("err").textContent="Could not send. Please try again or WhatsApp 9505 789 689."}).submitStrategyRequest(req);
+};
+</script></body></html>
