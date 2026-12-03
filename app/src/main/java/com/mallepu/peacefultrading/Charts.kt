@@ -74,8 +74,8 @@ object TickStore {
 
 /* ======================= Chart data ======================= */
 
-data class Candle(val t: Long, val o: Double, val h: Double, val l: Double, val c: Double)
-data class Mark(val t: Long, val price: Double, val buy: Boolean, val label: String)
+data class Candle(val t: Long, val o: Double, val h: Double, val l: Double, val c: Double, val v: Double = 0.0)
+data class Mark(val t: Long, val price: Double, val buy: Boolean, val label: String, val color: Int? = null)
 
 object ChartData {
     private fun http(url: String, cookieBase: String? = null): String {
@@ -117,17 +117,17 @@ object ChartData {
     }
 
     /** Today's 1-minute candles of the underlying (delayed public market data). */
-    fun candles(symbol: String): List<Candle> {
-        val j = JSONObject(http("https://query1.finance.yahoo.com/v8/finance/chart/" + URLEncoder.encode(symbol, "UTF-8") + "?interval=1m&range=1d"))
+    fun candles(symbol: String, interval: String = "1m", range: String = "1d"): List<Candle> {
+        val j = JSONObject(http("https://query1.finance.yahoo.com/v8/finance/chart/" + URLEncoder.encode(symbol, "UTF-8") + "?interval=$interval&range=$range"))
         val r = j.optJSONObject("chart")?.optJSONArray("result")?.optJSONObject(0) ?: return emptyList()
         val ts = r.optJSONArray("timestamp") ?: return emptyList()
         val q = r.optJSONObject("indicators")?.optJSONArray("quote")?.optJSONObject(0) ?: return emptyList()
-        val o = q.optJSONArray("open"); val h = q.optJSONArray("high"); val l = q.optJSONArray("low"); val c = q.optJSONArray("close")
+        val o = q.optJSONArray("open"); val h = q.optJSONArray("high"); val l = q.optJSONArray("low"); val c = q.optJSONArray("close"); val vol = q.optJSONArray("volume")
         val out = ArrayList<Candle>()
         for (i in 0 until ts.length()) {
             val cc = c?.optDouble(i, Double.NaN) ?: Double.NaN
             if (cc.isNaN()) continue
-            out += Candle(ts.getLong(i) * 1000, o!!.optDouble(i, cc), h!!.optDouble(i, cc), l!!.optDouble(i, cc), cc)
+            out += Candle(ts.getLong(i) * 1000, o!!.optDouble(i, cc), h!!.optDouble(i, cc), l!!.optDouble(i, cc), cc, vol?.optDouble(i, 0.0)?.takeIf { !it.isNaN() } ?: 0.0)
         }
         return out
     }
@@ -135,7 +135,18 @@ object ChartData {
     fun group(c: List<Candle>, minutes: Int): List<Candle> {
         if (minutes <= 1) return c
         val step = minutes * 60_000L
-        return c.groupBy { it.t / step }.map { (k, g) -> Candle(k * step, g.first().o, g.maxOf { it.h }, g.minOf { it.l }, g.last().c) }
+        return c.groupBy { it.t / step }.map { (k, g) -> Candle(k * step, g.first().o, g.maxOf { it.h }, g.minOf { it.l }, g.last().c, g.sumOf { it.v }) }
+    }
+
+    /** Candles for the strategy builder preview: a few days of the chosen timeframe. */
+    fun candlesTf(symbol: String, tfMin: Int): List<Candle> = when (tfMin) {
+        1 -> candles(symbol, "1m", "2d")
+        3 -> group(candles(symbol, "1m", "5d"), 3)
+        5 -> candles(symbol, "5m", "5d")
+        15 -> candles(symbol, "15m", "1mo")
+        30 -> candles(symbol, "30m", "1mo")
+        60 -> candles(symbol, "60m", "3mo")
+        else -> candles(symbol, "1d", "1y")
     }
 
     /** Today's legs of this instrument: from the client's own dashboard, or (admin) from all clients. */
@@ -172,6 +183,7 @@ class MiniChart @JvmOverloads constructor(c: Context, a: AttributeSet? = null) :
     var line: List<Pair<Long, Double>> = emptyList()
     var marks: List<Mark> = emptyList()
     var refLines: List<Pair<Double, String>> = emptyList()
+    var overlays: List<Indicators.Line> = emptyList()
     var title = ""
     private var touchX = -1f
     private val d = resources.displayMetrics.density
@@ -200,8 +212,9 @@ class MiniChart @JvmOverloads constructor(c: Context, a: AttributeSet? = null) :
         val w = width.toFloat(); val h = height.toFloat()
         val left = 6 * d; val right = w - 58 * d; val top = 24 * d; val bottom = h - 18 * d
         cv.drawText(title, left, 15 * d, ttl)
-        val times = candles.map { it.t } + line.map { it.first } + marks.map { it.t }
-        val prices = candles.flatMap { listOf(it.h, it.l) } + line.map { it.second } + marks.map { it.price } + refLines.map { it.first }
+        val times = candles.map { it.t } + line.map { it.first } + marks.map { it.t } + overlays.flatMap { o -> o.pts.map { it.first } }
+        val prices = candles.flatMap { listOf(it.h, it.l) } + line.map { it.second } + marks.map { it.price } + refLines.map { it.first } +
+            overlays.flatMap { o -> o.pts.map { it.second } }.filter { !it.isNaN() && !it.isInfinite() }
         if (times.isEmpty() || prices.isEmpty()) {
             cv.drawText("Chart appears after the first price updates…", left, h / 2, axis); return
         }
@@ -235,12 +248,26 @@ class MiniChart @JvmOverloads constructor(c: Context, a: AttributeSet? = null) :
                 cv.drawRect(xx - cw / 2, yt, xx + cw / 2, max(yb, yt + d), body)
             }
         }
+        overlays.forEach { o ->
+            if (o.pts.size < 2) return@forEach
+            val pp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = o.color; strokeWidth = 1.6f * d; style = Paint.Style.STROKE
+                if (o.dashed) pathEffect = DashPathEffect(floatArrayOf(6 * d, 5 * d), 0f)
+            }
+            val path = Path(); var started = false; var lastT = 0L
+            o.pts.forEach { (t, p) ->
+                // break the line across day gaps
+                if (!started || t - lastT > 6 * 3600_000L) { path.moveTo(x(t), y(p)); started = true } else path.lineTo(x(t), y(p))
+                lastT = t
+            }
+            cv.drawPath(path, pp)
+        }
         if (line.size >= 2) {
             val path = Path(); line.forEachIndexed { i, (t, p) -> if (i == 0) path.moveTo(x(t), y(p)) else path.lineTo(x(t), y(p)) }
             cv.drawPath(path, ln)
         } else if (line.size == 1) cv.drawCircle(x(line[0].first), y(line[0].second), 3 * d, ln)
         marks.forEach { m ->
-            body.color = if (m.buy) up else dn
+            body.color = m.color ?: (if (m.buy) up else dn)
             val xx = x(m.t); val yy = y(m.price); val s = 7 * d
             val tri = Path().apply {
                 if (m.buy) { moveTo(xx, yy + 2 * d); lineTo(xx - s, yy + s * 1.6f); lineTo(xx + s, yy + s * 1.6f) }

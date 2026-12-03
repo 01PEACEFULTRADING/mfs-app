@@ -49,6 +49,7 @@
             android:screenOrientation="portrait" />
 
         <activity android:name=".AdminReferralsActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".StrategyBuilderActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ChartActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".AdminClientsActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ReferralsActivity" android:exported="false" android:screenOrientation="portrait" />

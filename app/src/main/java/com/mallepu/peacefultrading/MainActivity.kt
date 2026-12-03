@@ -295,6 +295,11 @@ class MainActivity : AppCompatActivity() {
             if (!t.matches(Regex("[A-Za-z0-9 _.\\-]{3,80}"))) return
             ui.post { ChartActivity.open(this@MainActivity, t.replace(Regex("\\s+"), "_")) }
         }
+
+        @android.webkit.JavascriptInterface
+        fun builder() {
+            ui.post { startActivity(Intent(this@MainActivity, StrategyBuilderActivity::class.java)) }
+        }
     }
 
     /** Phone-friendly layout for the portal (cards instead of wide tables, folded banner). */
@@ -374,6 +379,7 @@ class MainActivity : AppCompatActivity() {
         MoreSheet.show(
             this, getString(R.string.app_name),
             listOf(
+                MoreSheet.Featured("📈", "Create with chart indicators", "EMA, RSI, Supertrend, HH/HL, Doji & more", "#08263A", "#FFFFFF") { startActivity(Intent(this, StrategyBuilderActivity::class.java)) },
                 MoreSheet.Featured("📜", "Terms & Conditions", "Read & accept in English / తెలుగు / हिंदी", "#137333", "#FFFFFF") { go(CONSENT_URL) },
                 MoreSheet.Featured("💬", "Help on WhatsApp", "Call / WhatsApp 9505 789 689", "#E6F4EA", "#0E3B53") { openExternal(Uri.parse(WHATSAPP)) }
             ),
@@ -386,7 +392,7 @@ class MainActivity : AppCompatActivity() {
                     MoreSheet.Tile("👤", "Profile", "#0E3B53") { go("$BASE/profile") },
                     MoreSheet.Tile("🎁", "Referrals", "#D93025") { startActivity(Intent(this, ReferralsActivity::class.java)) },
                     MoreSheet.Tile("🔗", "Broker", "#2B8FBF") { go("$BASE/broker-and-exchanges") },
-                    MoreSheet.Tile("🛠", "Create Strategy", "#5F7383") { go("$BASE/wizard/create") }
+                    MoreSheet.Tile("🛠", "Strategy Builder", "#5F7383") { go("$BASE/wizard/create") }
                 ),
                 "App" to listOf(
                     MoreSheet.Tile("📞", "Contact Us", "#137333") { go("$BASE/contact") },
@@ -432,6 +438,7 @@ class MainActivity : AppCompatActivity() {
                     MoreSheet.Tile("⚠️", "Error Monitor", "#D93025", p("/error/monitor")),
                     MoreSheet.Tile("🌐", "IP Monitor", "#5F7383", p("/ip/monitor")),
                     MoreSheet.Tile("👮", "Admins", "#0E3B53", p("/management/list")),
+                    MoreSheet.Tile("📈", "Indicator Builder", "#2B8FBF") { startActivity(Intent(this, StrategyBuilderActivity::class.java)) },
                     MoreSheet.Tile("💬", "WhatsApp", "#137333") { openExternal(Uri.parse(WHATSAPP)) },
                     MoreSheet.Tile("⚙️", "Settings", "#5F7383") { startActivity(Intent(this, SettingsActivity::class.java)) }
                 )

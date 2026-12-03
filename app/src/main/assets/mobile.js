@@ -168,6 +168,7 @@
     try {
       addStyle();
       foldBanner();
+      builderButton();
       if (window.__mfsCards !== false) {
         var ts = document.querySelectorAll('table');
         for (var i = 0; i < ts.length; i++) cardify(ts[i]);
@@ -183,6 +184,20 @@
       var cell = e.target.closest && e.target.closest('table.nested-table > tbody > tr:not(:first-child) > td:nth-child(2)');
       if (cell) { e.preventDefault(); e.stopPropagation(); window.MFSApp.chart(txt(cell)); }
     }, true);
+  }
+
+  // On the website's Create Strategy page, offer the app's indicator builder at the top.
+  function builderButton() {
+    if (!window.MFSApp || !window.MFSApp.builder || location.pathname.indexOf('/wizard/create') !== 0) return;
+    if (document.getElementById('mfs-builder-btn')) return;
+    var host = document.querySelector('.sos-alert-wrap') || document.querySelector('.page-content, main, .main-content');
+    if (!host) return;
+    var a = document.createElement('a');
+    a.id = 'mfs-builder-btn'; a.href = 'javascript:void(0)';
+    a.innerHTML = '📈 <b>Create with chart indicators</b><br><span style="font-size:12px;opacity:.85">EMA, RSI, MACD, Supertrend, HH/HL/LH/LL, Doji, Engulfing, ORB &amp; more</span>';
+    a.setAttribute('style', 'display:block;margin:10px 12px;padding:14px 16px;border-radius:16px;background:#08263A;color:#fff;text-decoration:none;box-shadow:0 3px 10px rgba(8,38,58,.25);font-size:15px');
+    a.addEventListener('click', function (e) { e.preventDefault(); window.MFSApp.builder(); });
+    host.parentNode.insertBefore(a, host.nextSibling);
   }
 
   var queued = false;
