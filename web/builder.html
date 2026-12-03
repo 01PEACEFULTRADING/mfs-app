@@ -23,9 +23,28 @@ select,input{width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:
 .note{font-size:11.5px;color:#5F7383;line-height:1.45}
 .ok{background:#E6F4EA;border:1px solid #1E8E3E;color:#137333;padding:12px;border-radius:12px;display:none;margin-top:10px;font-size:13.5px}
 .err{color:#D93025;font-size:13px;margin-top:8px}
+.tabs{display:flex;gap:8px;max-width:1100px;margin:10px auto 0;padding:0 12px}.tab{flex:1;border:1px solid #CFDCE5;background:#fff;color:#0E3B53;border-radius:12px;padding:11px;font-size:14px;font-weight:700;cursor:pointer}.tab.on{background:#0E3B53;color:#fff;border-color:#0E3B53}
+#feeTerms,#mterms{white-space:pre-line}
+.mback{position:fixed;inset:0;background:rgba(8,38,58,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}.mbox{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}.mbox h3{margin:0 0 8px;color:#0E3B53;font-size:16.5px}#mterms{font-size:12.8px;line-height:1.5;color:#14212B;background:#F4F8FB;border:1px solid #E1E9EF;border-radius:10px;padding:10px 12px}
+.sc{border:1px solid #E1E9EF;border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#fff}.sc h4{margin:0 0 4px;font-size:14.5px;color:#0E3B53;word-break:break-word}.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;margin:2px 0 6px}.sc .meta{font-size:12px;color:#5F7383;line-height:1.5}.sc details{font-size:12px;color:#14212B;margin-top:6px}.sc a.btn{text-align:center;text-decoration:none;padding:10px;font-size:14px;margin-top:8px}
 </style></head><body>
 <div class="top"><h1>📈 PEACEFUL TRADING BY MFS — Strategy Builder</h1><small>(mallepufinancialsolutions.com) · Create your strategy from chart indicators</small></div>
-<div class="wrap"><div class="grid">
+<div class="tabs"><button class="tab on" id="tabNew" type="button">➕ Create new</button><button class="tab" id="tabMy" type="button">📁 My Strategies</button></div>
+<div class="wrap" id="viewMy" style="display:none"><div class="card" style="max-width:640px;margin:0 auto 12px">
+  <h2>📁 My Strategies</h2>
+  <p class="help" style="margin-top:0">Only you can see your strategies here (MFS management can also view them to help you). Test each one with paper trading first, and use it live only when you are happy with the results.</p>
+  <div id="myLogin"><label>Registered email</label><input id="myEm" type="email" maxlength="120" placeholder="the email you used for the request">
+    <button class="btn" id="myCode" type="button" style="background:#0E3B53">Send me a code</button>
+    <div id="myOtpBox" style="display:none"><label>6-digit code from your email</label><input id="myOtp" inputmode="numeric" maxlength="6"><button class="btn" id="myOpen" type="button">Open My Strategies</button></div>
+    <div class="err" id="myErr"></div><p class="help" id="myNote"></p></div>
+  <div id="myList"></div>
+  <button class="btn alt" id="myOut" type="button" style="display:none">Sign out of My Strategies</button>
+</div></div>
+<div id="mback" class="mback"><div class="mbox"><h3>📜 Before you send — strategy terms</h3><div id="mterms"></div>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;color:#14212B;margin-top:10px;font-size:13px"><input type="checkbox" id="magree" style="width:auto;margin-top:2px">I have read and agree to these terms. I understand fees are non-refundable once paid and charges may increase later.</label>
+  <div class="err" id="merr"></div>
+  <button class="btn" id="mok" type="button">Agree &amp; send request</button><button class="btn alt" id="mcancel" type="button">Cancel</button></div></div>
+<div class="wrap" id="viewNew"><div class="grid">
 <div>
   <div class="card"><h2>1. Chart</h2>
     <div class="chips" id="insChips"></div>
@@ -56,7 +75,7 @@ select,input{width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:
     <label><input type="radio" name="plan" value="market" style="width:auto;margin-right:6px">Private + promote on the MFS marketplace for everyone</label>
     <div id="fees" class="help" style="font-size:13px;color:#14212B;margin-top:8px"></div>
     <div id="feeTerms" class="help" style="margin-top:8px"></div>
-    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;color:#14212B;margin-top:10px"><input type="checkbox" id="agree" style="width:auto;margin-top:2px">I have read and agree to the strategy fee terms above (fees are non-refundable once paid).</label>
+    <p class="help" style="font-weight:600;color:#0E3B53">You will be asked to agree to these terms in a short pop-up before your request is sent.</p>
   </div>
   <div class="card"><h2>6. Your details</h2>
     <label>Your name (the strategy will carry it)</label><input id="nm" maxlength="60" placeholder="e.g. Ravi Kumar">
@@ -65,7 +84,7 @@ select,input{width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:
     <button class="btn" id="send">Request my strategy</button>
     <div class="err" id="err"></div>
     <div class="ok" id="ok"></div>
-    <p class="note" style="margin-top:10px">MFS creates the strategy in your name and tells you on WhatsApp. Then open <b>Strategies</b> on the website or app, deploy it and choose your connected broker (Zebu). Charts are for studying the idea; past signals do not promise future results. Trading in options involves risk of loss.</p>
+    <p class="note" style="margin-top:10px">MFS creates the strategy in your name and tells you on WhatsApp. It then appears under <b>📁 My Strategies</b> (only you can see it). Paper trade it first; when you are happy with the results, deploy it with your connected broker (Zebu). Charts are for studying the idea; past signals do not promise future results. Trading in options involves risk of loss.</p>
     <a class="btn alt" href="https://mallepufinancialsolutions.com/dashboard" style="text-align:center;text-decoration:none">← Back to MFS dashboard</a>
   </div>
 </div>
@@ -208,11 +227,35 @@ params(el("mainParams"),"ema_x");el("mainHelp").textContent=byId("ema_x")[4];tra
 el("send").onclick=function(){
   el("err").textContent="";var nm=el("nm").value.trim();if(nm.length<2){el("err").textContent="Please enter your name.";el("nm").focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el("em").value.trim())){el("err").textContent="Please enter your registered email.";el("em").focus();return}
-  if(!el("agree").checked){el("err").textContent="Please tick the box to agree to the strategy fee terms.";el("agree").focus();return}
+  if(!window.__agreed){openTerms();return}window.__agreed=false;
   var fut=INS[S.ins][2];var setup="On BUY signal: "+el("onBuy").value+"; on SELL signal: "+el("onSell").value+(fut?"":"; strike "+el("strike").value+"; expiry "+el("expiry").value)+"; lots "+el("lots").value+"; SL "+el("sl").value+"%; target "+el("tgt").value+"%; trail SL "+el("trail").value+"; max "+el("maxT").value+" trades/day; entries "+el("st").value+"–"+el("en").value+"; square off "+el("sq").value;
   var req={name:nm,phone:el("ph").value.trim(),email:el("em").value.trim(),strategyName:sName(),instrument:INS[S.ins][0],timeframe:tfName(),main:pickText("main","mainParams"),confirms:CONFS.map(confText),setup:setup,plan:(document.querySelector("input[name=plan]:checked").value==="market"?"Private + marketplace":"Private"),fees:el("fees").innerText.replace(/\n/g," | "),agreed:true};
   var b=el("send");b.disabled=true;b.textContent="Sending…";
-  google.script.run.withSuccessHandler(function(r){b.disabled=false;b.textContent="Request my strategy";if(r&&r.ok){el("ok").style.display="block";el("ok").textContent="✅ Request sent! MFS will create \""+req.strategyName+"\" for you and let you know on WhatsApp."}else{el("err").textContent=(r&&r.error)||"Could not send. Please try again or WhatsApp 9505 789 689."}})
+  google.script.run.withSuccessHandler(function(r){b.disabled=false;b.textContent="Request my strategy";if(r&&r.ok){el("ok").style.display="block";el("ok").textContent="✅ Request sent (ID "+(r.rid||"-")+")! MFS will create \""+req.strategyName+"\" for you and let you know on WhatsApp. Track it any time under 📁 My Strategies — paper trade it first, then use it live."}else{el("err").textContent=(r&&r.error)||"Could not send. Please try again or WhatsApp 9505 789 689."}})
    .withFailureHandler(function(){b.disabled=false;b.textContent="Request my strategy";el("err").textContent="Could not send. Please try again or WhatsApp 9505 789 689."}).submitStrategyRequest(req);
 };
+
+function openTerms(){el("mterms").textContent=CFG.terms||el("feeTerms").textContent;el("magree").checked=false;el("merr").textContent="";el("mback").style.display="flex"}
+el("mcancel").onclick=function(){el("mback").style.display="none"};
+el("mok").onclick=function(){if(!el("magree").checked){el("merr").textContent="Please tick the box to agree.";return}el("mback").style.display="none";window.__agreed=true;el("send").onclick()};
+function tab(my){el("viewMy").style.display=my?"block":"none";el("viewNew").style.display=my?"none":"block";el("tabMy").className="tab"+(my?" on":"");el("tabNew").className="tab"+(my?"":" on");if(my)myStart();if(!my&&chart)setTimeout(function(){try{redraw()}catch(e){}},50)}
+el("tabNew").onclick=function(){tab(false)};el("tabMy").onclick=function(){tab(true)};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+var ST={"NEW":["#E8F0FE","#1A56A8","Received — MFS is reviewing your request."],"BUILDING":["#FEF7E0","#B06000","MFS is building your strategy."],"PAPER TESTING":["#E6F4EA","#137333","Ready for paper trading — test it before using it live."],"READY":["#E6F4EA","#137333","Ready — deploy it with your broker when you are happy with the paper results."],"LIVE":["#0E3B53","#FFFFFF","Running live."],"PAUSED - FEE DUE":["#FCE8E6","#C5221F","Paused — the monthly fee is due. It restarts once the fee is taken from your wallet."],"TERMINATED":["#F1F3F4","#5F6368","Stopped by MFS management."]};
+function escH(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function myShow(r){el("myLogin").style.display="none";el("myOut").style.display="block";var L=r.list||[];
+ if(!L.length){el("myList").innerHTML='<p class="help">No strategies yet for '+escH(r.email)+'. Use <b>Create new</b> to request one.</p>';return}
+ el("myList").innerHTML='<p class="help">Signed in as '+escH(r.email)+' · '+L.length+' strateg'+(L.length>1?'ies':'y')+'</p>'+L.map(function(s){var st=ST[s.status]||["#E8F0FE","#1A56A8",""];
+  return '<div class="sc"><h4>'+escH(s.strategy)+'</h4><span class="badge" style="background:'+st[0]+';color:'+st[1]+'">'+escH(s.status)+'</span>'+
+  '<div class="meta">'+escH(st[2])+'<br>Requested '+escH(s.date)+' · '+escH(s.plan)+(s.paidUntil?' · Fee paid until '+escH(s.paidUntil):'')+' · ID '+escH(s.rid)+'</div>'+
+  '<details><summary>Rules</summary>'+escH(s.instrument)+' · '+escH(s.timeframe)+'<br>Main signal: '+escH(s.main)+(s.confirms?'<br>Confirm with: '+escH(s.confirms):'')+'<br>'+escH(s.setup)+'</details>'+
+  (s.link?'<a class="btn" href="'+escH(s.link)+'" target="_top">Open strategy (paper trade / deploy) ↗</a>':'')+'</div>'}).join("")}
+function myStart(){var t=ls("mfs_my_tok");if(!t){el("myLogin").style.display="block";return}el("myList").innerHTML='<p class="help">Loading…</p>';
+ google.script.run.withSuccessHandler(function(r){if(r&&r.ok)myShow(r);else{ls("mfs_my_tok",null);el("myList").innerHTML="";el("myLogin").style.display="block"}}).withFailureHandler(function(){el("myList").innerHTML='<p class="err">Could not load. Please try again.</p>'}).myStratListWeb({token:t})}
+el("myCode").onclick=function(){var e=el("myEm").value.trim();el("myErr").textContent="";if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){el("myErr").textContent="Please enter your registered email.";return}var b=el("myCode");b.disabled=true;b.textContent="Sending…";
+ google.script.run.withSuccessHandler(function(r){b.disabled=false;b.textContent="Send me a code again";if(r&&r.ok){el("myOtpBox").style.display="block";el("myNote").textContent=r.note;el("myOtp").focus()}else el("myErr").textContent=(r&&r.error)||"Could not send the code."}).withFailureHandler(function(){b.disabled=false;b.textContent="Send me a code";el("myErr").textContent="Could not send the code. Please try again."}).myStratOtpWeb(e)};
+el("myOpen").onclick=function(){el("myErr").textContent="";var b=el("myOpen");b.disabled=true;
+ google.script.run.withSuccessHandler(function(r){b.disabled=false;if(r&&r.ok){if(r.token)ls("mfs_my_tok",r.token);myShow(r)}else el("myErr").textContent=(r&&r.error)||"Wrong code."}).withFailureHandler(function(){b.disabled=false;el("myErr").textContent="Could not check the code. Please try again."}).myStratListWeb({email:el("myEm").value.trim(),otp:el("myOtp").value})};
+el("myOut").onclick=function(){ls("mfs_my_tok",null);el("myList").innerHTML="";el("myOut").style.display="none";el("myOtpBox").style.display="none";el("myLogin").style.display="block"};
+try{google.script.url.getLocation(function(l){if(l&&l.parameter&&l.parameter.tab==="my")tab(true)})}catch(e){}
 </script></body></html>
