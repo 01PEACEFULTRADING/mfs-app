@@ -62,9 +62,9 @@ object ReferralEngine {
 
     /* ---------------- HTTP ---------------- */
 
-    private fun cookie(): String = CookieManager.getInstance().getCookie(BASE) ?: throw LoggedOut()
+    internal fun cookie(): String = CookieManager.getInstance().getCookie(BASE) ?: throw LoggedOut()
 
-    private fun open(path: String): HttpURLConnection =
+    internal fun open(path: String): HttpURLConnection =
         (URL(BASE + path).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = false
             connectTimeout = 20_000; readTimeout = 40_000
@@ -72,7 +72,7 @@ object ReferralEngine {
             setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) MFSAdmin/1.0")
         }
 
-    private fun page(path: String): Document {
+    internal fun page(path: String): Document {
         val c = open(path)
         val code = c.responseCode
         if (code in 300..399 || code == 401 || code == 419) { c.disconnect(); throw LoggedOut() }
@@ -96,7 +96,7 @@ object ReferralEngine {
         return JSONObject(body)
     }
 
-    private fun txt(e: org.jsoup.nodes.Element) = e.text().replace(Regex("\\s+"), " ").trim()
+    internal fun txt(e: org.jsoup.nodes.Element) = e.text().replace(Regex("\\s+"), " ").trim()
 
     /* ---------------- Reading the admin portal ---------------- */
 

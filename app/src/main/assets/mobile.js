@@ -169,6 +169,7 @@
       addStyle();
       foldBanner();
       builderButton();
+      ledgerLabels();
       if (window.__mfsCards !== false) {
         var ts = document.querySelectorAll('table');
         for (var i = 0; i < ts.length; i++) cardify(ts[i]);
@@ -186,6 +187,32 @@
     }, true);
   }
 
+
+  // Wallet / ledger: show the platform's daily deployment charge as "Algo platform utilization charges",
+  // and MFS fee entries by their own description.
+  function ledgerLabels() {
+    if (!/\/wallet|type=ledger/.test(location.href)) return;
+    var L = document.querySelectorAll('td, td div, td span');
+    for (var i = 0; i < L.length; i++) {
+      var e = L[i];
+      if (e.children.length || e.getAttribute('data-mfsl')) continue;
+      var t = (e.textContent || '').trim(), m, d;
+      if (/Deployment usage fee deducted/i.test(t)) {
+        m = t.match(/for (\d+) multipliers? across (\d+) deployments?/i); d = t.match(/for (\d+) deployments?/i);
+        e.textContent = 'Algo platform utilization charges' + (m ? ' (' + m[2] + ' deployment' + (m[2] > 1 ? 's' : '') + ', ' + m[1] + 'x)' : d ? ' (' + d[1] + ' deployment' + (d[1] > 1 ? 's' : '') + ')' : '');
+      } else if (/^Deployment fee deducted for/i.test(t)) {
+        e.textContent = 'Algo platform utilization charges (deployment)';
+      } else if (/New Deployment fee deducted/i.test(t)) {
+        m = t.match(/\((\d+) multipliers?\)/i);
+        e.textContent = 'Algo platform utilization charges (new deployment' + (m ? ', ' + m[1] + 'x' : '') + ')';
+      } else if (t === 'Entry By Admin') {
+        var tr = e.closest('tr'), ref = tr && tr.children[3] ? (tr.children[3].textContent || '').trim() : '';
+        e.textContent = /fee|charge|referral|MFS/i.test(ref) ? ref : 'MFS wallet entry';
+      } else continue;
+      e.setAttribute('data-mfsl', '1');
+    }
+  }
+
   // On the website's Create Strategy page, offer the app's indicator builder at the top.
   function builderButton() {
     if (!window.MFSApp || !window.MFSApp.builder || location.pathname.indexOf('/wizard/create') !== 0) return;
@@ -198,6 +225,14 @@
     a.setAttribute('style', 'display:block;margin:10px 12px;padding:14px 16px;border-radius:16px;background:#08263A;color:#fff;text-decoration:none;box-shadow:0 3px 10px rgba(8,38,58,.25);font-size:15px');
     a.addEventListener('click', function (e) { e.preventDefault(); window.MFSApp.builder(); });
     host.parentNode.insertBefore(a, host.nextSibling);
+    if (window.MFSApp.myStrategies) {
+      var b = document.createElement('a');
+      b.id = 'mfs-my-btn'; b.href = 'javascript:void(0)';
+      b.innerHTML = '📁 <b>My Strategies</b><br><span style="font-size:12px;opacity:.85">Your own strategies — only you can see them. Paper trade first, then go live.</span>';
+      b.setAttribute('style', 'display:block;margin:0 12px 10px;padding:12px 16px;border-radius:16px;background:#E6F4EA;color:#0E3B53;text-decoration:none;border:1px solid #1E8E3E;font-size:15px');
+      b.addEventListener('click', function (e) { e.preventDefault(); window.MFSApp.myStrategies(); });
+      a.parentNode.insertBefore(b, a.nextSibling);
+    }
   }
 
   var queued = false;

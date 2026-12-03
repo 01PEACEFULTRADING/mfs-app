@@ -1,5 +1,7 @@
 package com.mallepu.peacefultrading
 
+import android.content.Intent
+
 import android.os.Bundle
 import android.text.InputType
 import android.widget.EditText
@@ -65,6 +67,7 @@ class StrategyBuilderActivity : SimpleScreen() {
         build("📈 Create with chart indicators")
         clientName = getSharedPreferences("mfs_prefs", MODE_PRIVATE).getString("builder_name", "") ?: ""
         phone = getSharedPreferences("mfs_prefs", MODE_PRIVATE).getString("builder_phone", "") ?: ""
+        body.addView(button("📁 My Strategies — only you can see them", outlined = true) { openMyStrategies() })
         body.addView(text("Choose what your strategy should look for on the chart. You'll see the signals on the chart before you send it. MFS then creates the strategy in your name, and you deploy it with your connected broker as usual.", 12.5f, colorId = R.color.muted))
 
         val (cc, cb) = card(R.color.brand_light)
@@ -157,11 +160,7 @@ class StrategyBuilderActivity : SimpleScreen() {
             addView(text("Strategy creation: ₹$createFee per strategy per month" + (if (market) "\nMarketplace promotion: ₹$marketFee per month" else "") +
                 "\nTotal: ₹$total per month\nFirst $trialDays trading day${if (trialDays > 1) "s" else ""} free. After that the strategy is paused until the fee is paid.", 13f, true, top = 6))
             addView(text(feeTerms, 11.5f, colorId = R.color.muted, top = 6))
-            addView(com.google.android.material.checkbox.MaterialCheckBox(this@StrategyBuilderActivity).apply {
-                text = "I agree to the strategy fee terms (fees are non-refundable once paid)."
-                isChecked = agreed
-                setOnCheckedChangeListener { _, b -> agreed = b }
-            })
+            addView(text("You will be asked to agree to these terms in a short pop-up before your request is sent.", 12f, true, R.color.brand_deep, top = 6))
         }
         section("6. Your details").apply {
             addView(row("Your name (strategy will carry it)", clientName.ifBlank { "Tap to enter" }) { textInput("Your name", clientName) { clientName = it.trim(); save(); renderForm() } })
@@ -301,6 +300,28 @@ class StrategyBuilderActivity : SimpleScreen() {
 
     /* ---------------- request ---------------- */
 
+    private fun termsPopup() {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        box.addView(text(feeTerms, 12.5f))
+        val cb = com.google.android.material.checkbox.MaterialCheckBox(this).apply {
+            text = "I have read and agree to these terms. Fees are non-refundable once paid, and charges may increase later."
+        }
+        box.addView(cb)
+        val d = MaterialAlertDialogBuilder(this).setTitle("📜 Before you send — strategy terms")
+            .setView(android.widget.ScrollView(this).apply { addView(box) })
+            .setPositiveButton("Agree & continue", null).setNegativeButton("Cancel", null).show()
+        d.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            if (!cb.isChecked) { cb.error = "Please tick to agree"; return@setOnClickListener }
+            d.dismiss(); agreed = true; submit()
+        }
+    }
+
+    private fun openMyStrategies() {
+        startActivity(Intent(this, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_URL, MainActivity.CONSENT_URL + "?page=builder&tab=my")
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+    }
+
     private fun pickText(p: Pick): String {
         val ind = Indicators.byId(p.id)
         val ps = ind.params.joinToString(", ") { "${it.label} ${fmt(p.params[it.key] ?: it.def)}" }
@@ -308,11 +329,7 @@ class StrategyBuilderActivity : SimpleScreen() {
     }
 
     private fun submit() {
-        if (!agreed) {
-            MaterialAlertDialogBuilder(this).setTitle("Please agree to the fee terms").setMessage(feeTerms)
-                .setPositiveButton("I agree") { _, _ -> agreed = true; renderForm(); submit() }.setNegativeButton("Cancel", null).show()
-            return
-        }
+        if (!agreed) { termsPopup(); return }
         if (clientName.length < 2) { textInput("Your name", clientName) { clientName = it.trim(); save(); renderForm(); if (clientName.length >= 2) submit() }; return }
         val fut = instruments[inst].second.startsWith("FUT")
         val setup = buildString {
@@ -325,6 +342,8 @@ class StrategyBuilderActivity : SimpleScreen() {
         MaterialAlertDialogBuilder(this).setTitle("Send this request?")
             .setMessage("${strategyName()}\n\n$summary")
             .setPositiveButton("Send") { _, _ ->
+                val agreedNow = agreed
+                agreed = false
                 val body = JSONObject().put("action", "stratRequest")
                     .put("name", clientName).put("phone", phone).put("email", Prefs.consentEmail(this))
                     .put("strategyName", strategyName()).put("instrument", instruments[inst].first)
@@ -332,13 +351,13 @@ class StrategyBuilderActivity : SimpleScreen() {
                     .put("confirms", JSONArray(confirms.map { pickText(it) })).put("setup", setup)
                     .put("plan", if (market) "Private + marketplace" else "Private")
                     .put("fees", "Creation ₹$createFee/month" + (if (market) " + marketplace ₹$marketFee/month" else "") + "; first $trialDays trading day(s) free")
-                    .put("agreed", agreed)
+                    .put("agreed", agreedNow)
                 stats.text = "Sending…"
                 io.execute {
                     val r = ConsentApi.call(body)
                     ui.post {
                         MaterialAlertDialogBuilder(this).setTitle(if (r.optBoolean("ok")) "Request sent ✅" else "Could not send")
-                            .setMessage(if (r.optBoolean("ok")) "MFS will create \"${strategyName()}\" for you and let you know on WhatsApp. Then open Strategies, deploy it and choose your broker." else "Please check your internet and try again, or WhatsApp us on 9505 789 689.")
+                            .setMessage(if (r.optBoolean("ok")) "Request ID: ${r.optString("rid", "-")}\n\nMFS will create \"${strategyName()}\" for you and let you know on WhatsApp. Track it under 📁 My Strategies (only you can see it). Paper trade it first, then use it live." else "Please check your internet and try again, or WhatsApp us on 9505 789 689.")
                             .setPositiveButton("OK", null).show()
                         redraw()
                     }

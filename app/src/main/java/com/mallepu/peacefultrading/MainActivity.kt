@@ -300,6 +300,11 @@ class MainActivity : AppCompatActivity() {
         fun builder() {
             ui.post { startActivity(Intent(this@MainActivity, StrategyBuilderActivity::class.java)) }
         }
+
+        @android.webkit.JavascriptInterface
+        fun myStrategies() {
+            ui.post { go("$CONSENT_URL?page=builder&tab=my") }
+        }
     }
 
     /** Phone-friendly layout for the portal (cards instead of wide tables, folded banner). */
@@ -380,6 +385,7 @@ class MainActivity : AppCompatActivity() {
             this, getString(R.string.app_name),
             listOf(
                 MoreSheet.Featured("📈", "Create with chart indicators", "EMA, RSI, Supertrend, HH/HL, Doji & more", "#08263A", "#FFFFFF") { startActivity(Intent(this, StrategyBuilderActivity::class.java)) },
+                MoreSheet.Featured("📁", "My Strategies", "Only you can see them · paper trade first", "#E6F4EA", "#0E3B53") { go("$CONSENT_URL?page=builder&tab=my") },
                 MoreSheet.Featured("📜", "Terms & Conditions", "Read & accept in English / తెలుగు / हिंदी", "#137333", "#FFFFFF") { go(CONSENT_URL) },
                 MoreSheet.Featured("💬", "Help on WhatsApp", "Call / WhatsApp 9505 789 689", "#E6F4EA", "#0E3B53") { openExternal(Uri.parse(WHATSAPP)) }
             ),
@@ -415,7 +421,8 @@ class MainActivity : AppCompatActivity() {
             this, getString(R.string.app_name),
             listOf(
                 MoreSheet.Featured("📈", "Today's Trading", "Open positions first, closed below", "#08263A", "#FFFFFF") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
-                MoreSheet.Featured("🎁", "Referral rewards (auto)", "Daily 10 AM check · ₹ credits", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, AdminReferralsActivity::class.java)) }
+                MoreSheet.Featured("🎁", "Referral rewards (auto)", "Daily 10 AM check · ₹ credits", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, AdminReferralsActivity::class.java)) },
+                MoreSheet.Featured("🧾", "Strategy fees & client strategies", "Requests · status · wallet fee debit", "#FEF7E0", "#0E3B53") { startActivity(Intent(this, AdminStrategyFeesActivity::class.java)) }
             ),
             listOf(
                 "Reports" to listOf(
