@@ -52,6 +52,7 @@ select,input{width:100%;padding:9px 10px;border:1px solid #CFDCE5;border-radius:
     <div class="chips" id="tfChips"></div>
     <div id="tv"></div><div id="osc"></div>
     <div class="stat" id="stat">Loading chart…</div>
+    <button class="btn" id="mkNow" type="button" style="margin-top:8px">✅ Create this as my strategy — free paper trading</button>
     <p class="help">Candles with your chosen indicators drawn, and every <b style="color:#1E8E3E">BUY ▲</b> / <b style="color:#D93025">SELL ▼</b> signal marked. Change the indicator or its numbers on the right and the chart updates. Prices are public market data and may be a few minutes late; MCX shows international prices.</p>
   </div>
 </div>
@@ -222,7 +223,7 @@ function loadTf(tf){var key=S.ins+"_"+tf;if(tf===S.tf||CACHE[key]){redraw();retu
 function mapState(cf,c){if(cf.tf===S.tf){return evalInd(cf.id,c,confP(cf)).st}var src=CACHE[S.ins+"_"+cf.tf];if(!src||src.length<10)return null;var r=evalInd(cf.id,src,confP(cf)),out=new Array(c.length).fill(0),j=-1,span=cf.tf*60,cs=S.tf*60;
  for(var i=0;i<c.length;i++){var tEnd=c[i].t+cs;while(j+1<src.length&&src[j+1].t+span<=tEnd)j++;out[i]=j>=0?r.st[j]:0}return out}
 function showFees(){var mk=document.querySelector("input[name=plan]:checked").value==="market";var total=CFG.createFee+(mk?CFG.marketFee:0);
- el("fees").innerHTML="<b>Strategy creation:</b> ₹"+CFG.createFee+" per strategy per month"+(mk?"<br><b>Marketplace promotion:</b> ₹"+CFG.marketFee+" per month":"")+"<br><b>Total: ₹"+total+" per month</b><br>First "+CFG.trialDays+" trading day"+(CFG.trialDays>1?"s":"")+" free to try. After that the strategy is paused until the fee is paid, then it runs for the month.";
+ el("fees").innerHTML="<b>Strategy creation:</b> ₹"+CFG.createFee+" per strategy per month"+(mk?"<br><b>Marketplace promotion:</b> ₹"+CFG.marketFee+" per month":"")+"<br><b>Total: ₹"+total+" per month — only when you go live</b><br>✅ Creating it and paper trading it are <b>free</b>. Run it, watch it, and when you are happy tap <b>🚀 Go live</b> in My Strategies; the monthly fee starts then.";
  el("feeTerms").textContent=CFG.terms;el("pyFee").textContent="(one-time coding fee"+(CFG.codeFee?": ₹"+CFG.codeFee:", price on request")+"; the code is added to your My Strategies)"}
 function loadCfg(){showFees();google.script.run.withSuccessHandler(function(r){if(r&&r.ok){CFG=r;showFees()}}).getBuilderConfig()}
 /* ---------- form ---------- */
@@ -281,9 +282,10 @@ function openTerms(){el("mterms").textContent=CFG.terms||el("feeTerms").textCont
 el("mcancel").onclick=function(){el("mback").style.display="none"};
 el("mok").onclick=function(){if(!el("magree").checked){el("merr").textContent="Please tick the box to agree.";return}el("mback").style.display="none";window.__agreed=true;el("send").onclick()};
 function tab(my){el("viewMy").style.display=my?"block":"none";el("viewNew").style.display=my?"none":"block";el("tabMy").className="tab"+(my?" on":"");el("tabNew").className="tab"+(my?"":" on");if(my)myStart();if(!my&&chart)setTimeout(function(){try{redraw()}catch(e){}},50)}
-el("tabNew").onclick=function(){tab(false)};el("tabMy").onclick=function(){tab(true)};
+el("tabNew").onclick=function(){tab(false)};
+el("mkNow").onclick=function(){var t=el("nm").value.trim().length<2?el("nm"):el("send");t.scrollIntoView({behavior:"smooth",block:"center"});if(t===el("nm"))setTimeout(function(){el("nm").focus()},400);el("ok").style.display="block";el("ok").textContent="👍 Your chart settings are ready. Check the trade setup, enter your name, then press Request my strategy. Paper trading is free — fees start only when you go live.";};el("tabMy").onclick=function(){tab(true)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
-var ST={"NEW":["#E8F0FE","#1A56A8","Received — MFS is reviewing your request."],"BUILDING":["#FEF7E0","#B06000","MFS is building your strategy."],"PAPER TESTING":["#E6F4EA","#137333","Ready for paper trading — test it before using it live."],"READY":["#E6F4EA","#137333","Ready — deploy it with your broker when you are happy with the paper results."],"LIVE":["#0E3B53","#FFFFFF","Running live."],"PAUSED - FEE DUE":["#FCE8E6","#C5221F","Paused — the monthly fee is due. It restarts once the fee is taken from your wallet."],"TERMINATED":["#F1F3F4","#5F6368","Stopped by MFS management."],"EDIT REQUESTED":["#FEF7E0","#B06000","Your changes were sent — MFS is updating the strategy."]};
+var ST={"NEW":["#E8F0FE","#1A56A8","Received — MFS is reviewing your request."],"BUILDING":["#FEF7E0","#B06000","MFS is building your strategy."],"PAPER TESTING":["#E6F4EA","#137333","Paper trading (free) — watch the results; tap Go live when you are happy."],"READY":["#E6F4EA","#137333","Ready — deploy it with your broker when you are happy with the paper results."],"LIVE":["#0E3B53","#FFFFFF","Running live."],"PAUSED - FEE DUE":["#FCE8E6","#C5221F","Paused — the monthly fee is due. It restarts once the fee is taken from your wallet."],"TERMINATED":["#F1F3F4","#5F6368","Stopped by MFS management."],"EDIT REQUESTED":["#FEF7E0","#B06000","Your changes were sent — MFS is updating the strategy."],"LIVE REQUESTED":["#E8F0FE","#1A56A8","You asked to go live — MFS will take the monthly fee from your wallet and switch it on."]};
 function escH(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var MYR=null,SHOWARCH=false;
 function myShow(r){MYR=r;el("myLogin").style.display="none";el("myOut").style.display="block";var all=r.list||[],L=all.filter(function(x){return SHOWARCH?x.archived:!x.archived}),na=all.filter(function(x){return x.archived}).length;
@@ -296,6 +298,7 @@ function myShow(r){MYR=r;el("myLogin").style.display="none";el("myOut").style.di
   '<details><summary>Rules</summary>'+escH(s.instrument)+' · '+escH(s.timeframe)+'<br>Main signal: '+escH(s.main)+(s.confirms?'<br>Confirm with: '+escH(s.confirms):'')+'<br>'+escH(s.setup)+(s.notes?'<br>Notes: '+escH(s.notes):'')+'</details>'+
   (s.code?'<details open><summary>🐍 Code / notes from MFS'+(s.codeFee?' (fee ₹'+escH(s.codeFee)+')':'')+'</summary><pre style="white-space:pre-wrap;background:#0E1A24;color:#E6F1F8;border-radius:10px;padding:10px;font-size:11.5px;max-height:320px;overflow:auto">'+escH(s.code)+'</pre><a href="javascript:void(0)" class="btn alt" data-a="copy" data-r="'+escH(s.rid)+'">Copy code</a></details>':'')+
   (s.link?'<a class="btn" href="'+escH(s.link)+'" target="_top">Open strategy (paper trade / deploy) ↗</a>':'')+
+  ((s.status==="PAPER TESTING"||s.status==="READY"||s.status==="PAUSED - FEE DUE"||(s.status==="LIVE"&&s.expired))?'<a href="javascript:void(0)" class="btn" data-a="golive" data-r="'+escH(s.rid)+'" style="background:#137333">🚀 Go live (₹'+(CFG.createFee+(/market/i.test(s.plan)?CFG.marketFee:0))+' per month)</a>':'')+
   '<div class="row2" style="margin-top:6px"><a href="javascript:void(0)" class="btn alt" data-a="edit" data-r="'+escH(s.rid)+'">✏️ Edit</a><a href="javascript:void(0)" class="btn alt" data-a="'+(s.archived?'unarchive':'archive')+'" data-r="'+escH(s.rid)+'">'+(s.archived?'↩️ Unarchive':'🗄 Archive')+'</a></div>'+
   '<a href="javascript:void(0)" class="btn alt" data-a="delete" data-r="'+escH(s.rid)+'" style="color:#C5221F;border-color:#C5221F">🗑 Delete</a></div>'}).join("");bindMy()}
 function myFind(rid){return(MYR&&MYR.list||[]).filter(function(x){return x.rid===rid})[0]}
@@ -304,6 +307,7 @@ function bindMy(){[].forEach.call(el("myList").querySelectorAll("[data-a]"),func
  if(a==="act"||a==="arc"){SHOWARCH=a==="arc";myShow(MYR);return}
  if(a==="copy"){var s=myFind(rid);try{navigator.clipboard.writeText(s.code);b.textContent="Copied ✓"}catch(e){b.textContent="Select the code above and copy"}return}
  if(a==="edit"){var s2=myFind(rid);tab(false);window.__editOf=rid;var ok2=s2.config?setState(s2.config):false;el("editBar").style.display="block";el("editBar").textContent="✏️ Editing \""+s2.strategy+"\" (ID "+rid+"). "+(ok2?"Your saved settings are loaded — change what you need and press Request my strategy to send the changes.":"Describe the changes in Notes, or set the new rules above, then press Request my strategy.")+" Fees already paid stay valid.";el("notes").value=s2.notes||"";el("editBar").scrollIntoView();return}
+ if(a==="golive"){if(b.getAttribute("data-sure")!=="1"){b.setAttribute("data-sure","1");b.textContent="Tap again to confirm: the monthly fee will be taken from your wallet (non-refundable)";return}myDo("golive",rid,b);return}
  if(a==="delete"){if(b.getAttribute("data-sure")!=="1"){b.setAttribute("data-sure","1");b.textContent="Tap again to delete for good (fees paid are not refunded)";return}myDo("delete",rid,b);return}
  myDo(a,rid,b)}})}
 function myStart(){var t=ls("mfs_my_tok");if(!t){el("myLogin").style.display="block";return}el("myList").innerHTML='<p class="help">Loading…</p>';
