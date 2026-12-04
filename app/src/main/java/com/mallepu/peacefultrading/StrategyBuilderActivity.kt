@@ -208,7 +208,7 @@ class StrategyBuilderActivity : SimpleScreen() {
             })
             val total = createFee + if (market) marketFee else 0
             addView(text("Strategy creation: ₹$createFee per strategy per month" + (if (market) "\nMarketplace promotion: ₹$marketFee per month" else "") +
-                "\nTotal: ₹$total per month — only when you go live\n✅ Creating it and paper trading it are FREE. Watch it run; when you are happy tap 🚀 Go live in My Strategies and the monthly fee starts then.", 13f, true, top = 6))
+                "\nTotal: ₹$total per month — only when you go live\n✅ Creating it is FREE and there is no MFS strategy fee while you paper trade. Watch it run; when you are happy tap 🚀 Go live in My Strategies and the monthly fee starts then.\nNote: Algo platform utilization charges of ₹100 per day per strategy (at 1x) apply while it is deployed — in paper trading and live.", 13f, true, top = 6))
             addView(text(feeTerms, 11.5f, colorId = R.color.muted, top = 6))
             addView(text("You will be asked to agree to these terms in a short pop-up before your request is sent.", 12f, true, R.color.brand_deep, top = 6))
         }

@@ -30,7 +30,7 @@ class AdminStrategyFeesActivity : SimpleScreen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        build("🧾 Strategy fees & client strategies")
+        build("📋 Client strategies & fees")
         load()
     }
 
@@ -156,7 +156,7 @@ class AdminStrategyFeesActivity : SimpleScreen() {
         return when (st) {
             "LIVE REQUESTED" -> "🚀 Client asked to go live — take the first monthly fee, then switch it live on the platform" to true
             "LIVE", "PAUSED - FEE DUE" -> "⚠️ Live without a paid fee — take the fee or pause it" to true
-            else -> "Free — building / paper trading (no fee until the client goes live)" to false
+            else -> "No MFS fee yet — building / paper trading (platform charge ₹100/day per strategy at 1x applies when deployed)" to false
         }
     }
 

@@ -435,9 +435,9 @@ class MainActivity : AppCompatActivity() {
         MoreSheet.show(
             this, getString(R.string.app_name),
             listOf(
+                MoreSheet.Featured("📋", "Client strategies (all created)", "Every client's strategy · status · validity · fees · code", "#0E3B53", "#FFFFFF") { startActivity(Intent(this, AdminStrategyFeesActivity::class.java)) },
                 MoreSheet.Featured("📈", "Today's Trading", "Open positions first, closed below", "#08263A", "#FFFFFF") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
-                MoreSheet.Featured("🎁", "Referral rewards (auto)", "Daily 10 AM check · ₹ credits", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, AdminReferralsActivity::class.java)) },
-                MoreSheet.Featured("🧾", "Strategy fees & client strategies", "Requests · status · wallet fee debit", "#FEF7E0", "#0E3B53") { startActivity(Intent(this, AdminStrategyFeesActivity::class.java)) }
+                MoreSheet.Featured("🎁", "Referral rewards (auto)", "Daily 10 AM check · ₹ credits", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, AdminReferralsActivity::class.java)) }
             ),
             listOf(
                 "Reports" to listOf(
