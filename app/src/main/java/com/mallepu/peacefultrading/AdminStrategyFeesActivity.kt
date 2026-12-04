@@ -53,7 +53,7 @@ class AdminStrategyFeesActivity : SimpleScreen() {
         r.optJSONArray("statuses")?.let { a -> statuses = (0 until a.length()).map { a.getString(it) } }
         val list = r.optJSONArray("list")
         val n = list?.length() ?: 0
-        body.addView(text("Current fees (edit in the Sheet → Builder Settings): creation ₹$createFee / strategy / month, marketplace ₹$marketFee / month, first $trialDays trading day free.\n" +
+        body.addView(text("Current fees (edit in the Sheet → Builder Settings): creation ₹$createFee / strategy / month, marketplace ₹$marketFee / month, free while building and paper trading — fee starts at go-live.\n" +
             "Fees are taken only from money the client added (Razorpay), not bonus/referral credit. You confirm every debit.", 12.5f, colorId = R.color.muted))
         body.addView(button("↻ Refresh", outlined = true) { load() })
         if (n == 0) { body.addView(text("No strategy requests yet.", 14f, true, top = 12)); return }
@@ -152,11 +152,12 @@ class AdminStrategyFeesActivity : SimpleScreen() {
         if (st == "TERMINATED") return "Terminated — no fee" to false
         if (st == "DELETED BY CLIENT") return "🗑 Deleted by the client — stop it on the platform if deployed" to true
         val paid = parseDay(o.optString("paidUntil"))
-        if (paid != null) return if (day(paid) >= today) "✅ Valid until ${nice(paid)} (fee paid)" to false else "⚠️ Validity expired ${nice(paid)} — fee due; pause the strategy until paid" to true
-        val req = parseDay(o.optString("date")) ?: return "Fee not yet taken" to false
-        val trialEnd = Calendar.getInstance(ist).apply { time = req; add(Calendar.DAY_OF_MONTH, trialDays) }.time
-        if (st == "NEW" || st == "BUILDING") return "Not built yet — fee starts after the $trialDays free trading day" to false
-        return if (day(trialEnd) > today) "Free trial day — fee due from ${nice(trialEnd)}" to false else "⚠️ First fee due — pause the strategy until paid" to true
+        if (paid != null) return if (day(paid) >= today) (if (st == "LIVE REQUESTED") "🚀 Client asked to go live again — valid until ${nice(paid)}" to true else "✅ Valid until ${nice(paid)} (fee paid)" to false) else "⚠️ Validity expired ${nice(paid)} — fee due; pause the strategy until paid" to true
+        return when (st) {
+            "LIVE REQUESTED" -> "🚀 Client asked to go live — take the first monthly fee, then switch it live on the platform" to true
+            "LIVE", "PAUSED - FEE DUE" -> "⚠️ Live without a paid fee — take the fee or pause it" to true
+            else -> "Free — building / paper trading (no fee until the client goes live)" to false
+        }
     }
 
     private fun checkFee(o: JSONObject) {
@@ -199,12 +200,12 @@ class AdminStrategyFeesActivity : SimpleScreen() {
                     val upd = JSONObject().put("feeLog", (if (ok) "Debited ₹$total from wallet for $period" else "Debit FAILED or unconfirmed for $period — check the ledger"))
                     if (ok) {
                         upd.put("paidUntil", SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = ist }.format(end))
-                        if (o.optString("status") == "PAUSED - FEE DUE") upd.put("status", "READY")
+                        if (o.optString("status") in listOf("PAUSED - FEE DUE", "LIVE REQUESTED")) upd.put("status", "LIVE")
                     }
                     ConsentApi.call(upd.put("action", "stratUpdate").put("key", ReferralEngine.KEY).put("rid", o.optString("rid")))
                     ui.post {
                         MaterialAlertDialogBuilder(this).setTitle(if (ok) "Fee taken ✅" else "Please check")
-                            .setMessage(if (ok) "₹$total debited. Paid until ${nice(end)}." else "The debit could not be confirmed in the ledger. Open the client's wallet ledger to check before trying again.")
+                            .setMessage(if (ok) "₹$total debited. Valid until ${nice(end)}.\n\nNow switch the strategy live on the platform for this client (status is set to LIVE here)." else "The debit could not be confirmed in the ledger. Open the client's wallet ledger to check before trying again.")
                             .setPositiveButton("OK") { _, _ -> load() }.show()
                     }
                 }

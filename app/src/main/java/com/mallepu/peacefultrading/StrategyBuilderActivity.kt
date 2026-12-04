@@ -208,7 +208,7 @@ class StrategyBuilderActivity : SimpleScreen() {
             })
             val total = createFee + if (market) marketFee else 0
             addView(text("Strategy creation: ₹$createFee per strategy per month" + (if (market) "\nMarketplace promotion: ₹$marketFee per month" else "") +
-                "\nTotal: ₹$total per month\nFirst $trialDays trading day${if (trialDays > 1) "s" else ""} free. After that the strategy is paused until the fee is paid.", 13f, true, top = 6))
+                "\nTotal: ₹$total per month — only when you go live\n✅ Creating it and paper trading it are FREE. Watch it run; when you are happy tap 🚀 Go live in My Strategies and the monthly fee starts then.", 13f, true, top = 6))
             addView(text(feeTerms, 11.5f, colorId = R.color.muted, top = 6))
             addView(text("You will be asked to agree to these terms in a short pop-up before your request is sent.", 12f, true, R.color.brand_deep, top = 6))
         }
