@@ -160,6 +160,7 @@ td.r,th.r{text-align:right}
    </g>
   </svg></div>
  </div>
+ <div class="card hl sec" id="instc" style="display:none;align-items:center;gap:14px;flex-wrap:wrap"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0f7a50"/><circle cx="26" cy="15" r="4" fill="#fff"/><path d="M26 20c-5 0-7 5-7 9l-6 4h26l-6-4c0-4-2-9-7-9z" fill="#fff"/></svg><div style="flex:1;min-width:200px"><b>Install the MFS app on your phone</b><div class="note" id="insttxt" style="margin:0">Opens full screen from your home screen, like any app.</div></div><button class="btn gold" id="instb" style="display:none">Install app</button></div>
  <div class="sec">
   <h2>Markets at the last close</h2>
   <div class="idx" id="idx"></div>
@@ -319,6 +320,12 @@ td.r,th.r{text-align:right}
   <div class="card hl"><h3>Is your mutual fund not performing?</h3><p>Share your statement (CAS) and get a free review: which funds are lagging their category, overlap, costs, and what to do next.</p><a class="btn" href="#review">Get free MF review</a></div>
   <div class="card"><h3>Move your funds to MFS</h3><p>Already invest elsewhere? Regular-plan funds can be moved to MFS with a <b>change of distributor</b> request on CAMS or KFintech. Units are not sold, so there is no tax and no exit load.</p><p class="note">Direct-plan units move only by switching, which counts as a sale and can attract tax. We will explain before you decide.</p><a class="btn" id="mftr" target="_blank" rel="noopener">Request transfer help</a></div>
  </div>
+ <div class="card sec"><h3>All mutual fund schemes</h3>
+  <p class="note" style="margin-top:0">Search any scheme from every AMC: latest NAV, returns and NAV chart. Data from AMFI NAVs, approximate and may be delayed.</p>
+  <form class="chips" id="mfsf"><input id="mfq" placeholder="e.g. Parag Parikh Flexi, SBI Small Cap, HDFC Balanced" style="flex:1;min-width:220px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px"><button class="btn">Search</button></form>
+  <div class="chips"><button class="chip" data-mfq="Flexi Cap">Flexi cap</button><button class="chip" data-mfq="Large Cap">Large cap</button><button class="chip" data-mfq="Mid Cap">Mid cap</button><button class="chip" data-mfq="Small Cap">Small cap</button><button class="chip" data-mfq="ELSS">ELSS</button><button class="chip" data-mfq="Balanced Advantage">Balanced advantage</button><button class="chip" data-mfq="Nifty 50 Index">Nifty index</button><button class="chip" data-mfq="Liquid Fund">Liquid</button><button class="chip" data-mfq="Gold">Gold</button>
+  <label style="display:flex;gap:6px;align-items:center;font-size:14px;margin-left:auto"><input type="checkbox" id="mfdir"> Show direct plans</label></div>
+  <div id="mfres"></div><div id="mfdet"></div></div>
  <div class="card sec"><h3>Fund categories at a glance</h3><div class="scroll"><table id="mfcat" class="stack"></table></div><p class="note">Fund-wise returns, ratings, AUM, fund manager, expense ratio, KIM and SID load from the fund data feed. Taxation as per current Income Tax rules; verify before investing.</p></div>
  <div class="card sec"><h3>Mutual fund taxation</h3><div class="scroll"><table id="mftax" class="stack"></table></div></div>
  <div class="card sec"><h3>Track all your holdings in one place</h3><p>See mutual funds (via CAS from CAMS/KFintech), algo trading results and stocks together in your MFS dashboard.</p><p class="note">Connects once the MFS back-office portal (Investwell / REDVision / similar) API is linked in Phase 3.</p></div>
@@ -329,6 +336,10 @@ td.r,th.r{text-align:right}
  <h1 style="font-size:34px">PMS, AIF and SIF</h1>
  <p class="lead">Products for larger portfolios: how each works, minimum amount, fees, exit load, taxation and risk.</p>
  <div class="scroll card"><table id="pmst" class="stack"></table></div>
+ <div class="card sec"><h3>PMS strategies</h3><p class="note" style="margin-top:0">Each PMS house runs one or more of these strategy styles. Tap Get details to see current options, performance and fees through MFS.</p><div class="scroll"><table id="pmss" class="stack"></table></div>
+  <p style="margin-bottom:0"><b>Well-known PMS houses:</b> ASK Investment Managers, Marcellus, Motilal Oswal AMC, White Oak Capital, Abakkus, ICICI Prudential AMC, Kotak AMC, Nippon India, Aditya Birla Sun Life AMC, SBI Funds, Unifi Capital, Carnelian, Sameeksha, Buoyant Capital, 2Point2 Capital.</p></div>
+ <div class="card sec"><h3>AIF strategies</h3><div class="scroll"><table id="aifs" class="stack"></table></div></div>
+ <div class="card sec"><h3>SIF strategies</h3><div class="scroll"><table id="sifs" class="stack"></table></div></div>
  <div class="grid sec">
   <div class="card"><h3>Portfolio Management Services</h3><p>A SEBI-registered manager buys stocks directly in your own demat account. You see every trade. Fees are fixed (often 1–2.5% a year), performance-linked, or both.</p></div>
   <div class="card"><h3>Alternative Investment Funds</h3><p>Pooled funds in three categories: Cat I (startups, infra, SME), Cat II (private equity, private credit, real estate), Cat III (long-short, hedge strategies). Usually closed-ended with lock-ins.</p></div>
@@ -604,6 +615,55 @@ wt('#pmst',['','Minimum','How it works','Fees','Exit load / lock-in','Taxation',
  ['AIF Cat III','₹1 crore','Pooled; long-short, derivatives strategies','Management + performance fee','Varies by fund','Taxed at fund level','Very high'],
  ['SIF','₹10 lakh','Mutual fund house runs advanced strategies (e.g. long-short)','Expense ratio like MFs','As per scheme','Like mutual funds of that type','High'],
  ['Mutual fund','₹100–500 SIP','Pooled, daily NAV, any-day exit','Expense ratio','Usually up to 1% in year 1','See MF tax table','Low to very high']]);
+wt('#pmss',['Strategy','What it buys','Risk','Typical benchmark','Holding period'],[
+ ['Large cap / bluechip','Top 100 market leaders, 15–25 stocks','Moderately high','Nifty 50 / BSE 100 TRI','3+ years'],
+ ['Multi cap / flexi cap','Best ideas across all sizes','High','Nifty 500 TRI','3–5 years'],
+ ['Mid and small cap','Emerging companies ranked 101+','Very high','Nifty Midcap 150 / Smallcap 250 TRI','5+ years'],
+ ['Value','Good businesses below fair value','High','BSE 500 TRI','5+ years'],
+ ['Growth / quality compounders','High ROE, steady earnings growth','High','Nifty 500 TRI','5+ years'],
+ ['Thematic / sector','Manufacturing, consumption, PSU, financials, digital','Very high','Sector or Nifty 500 TRI','3–5 years'],
+ ['Special situations','Demergers, turnarounds, buybacks','Very high','BSE 500 TRI','3–5 years'],
+ ['Quant / rules-based','Stocks picked by factor models (momentum, quality, low volatility)','High','Nifty 500 TRI','3+ years'],
+ ['Dividend yield / income','High-dividend, cash-rich companies','Moderate','Nifty Dividend Opportunities 50','3+ years'],
+ ['Multi-asset','Equity + debt + gold mix','Moderate','Custom blend','3+ years'],
+ ['Fixed income / debt PMS','Bonds, NCDs, G-Secs','Low to moderate','CRISIL bond indices','1–3 years']]);
+wt('#aifs',['Category','Strategies','Lock-in','Risk'],[
+ ['Cat I','Venture capital, angel funds, SME funds, infrastructure, social impact','Closed-ended, 5–10 years','Very high'],
+ ['Cat II','Private equity, private credit / venture debt, real estate, pre-IPO, listed-equity long-only','Closed-ended, 3–8 years','High'],
+ ['Cat III','Long-short equity, hedge funds, arbitrage, derivatives strategies, quant','Open or closed; exit loads vary','Very high']]);
+wt('#sifs',['Strategy','How it works','Risk'],[
+ ['Equity long-short','Mostly equity with limited short positions using derivatives','High'],
+ ['Equity ex-top 100 long-short','Mid and small cap focus with limited shorts','Very high'],
+ ['Sector rotation long-short','Moves between sectors, can short weak sectors','Very high'],
+ ['Debt long-short','Bonds with limited short positions via interest rate derivatives','Moderate'],
+ ['Sectoral debt long-short','Debt from selected sectors with hedges','Moderate'],
+ ['Active asset allocator long-short','Shifts across equity, debt, gold and REITs, with shorts','High'],
+ ['Hybrid long-short','Equity + debt mix with limited shorts','Moderately high']]);
+/* MF SCHEME SEARCH (live from AMFI NAVs via api.mfapi.in) */
+const MFAPI='https://api.mfapi.in/mf';
+const pd=s=>{const [d,m,y]=s.split('-');return new Date(+y,+m-1,+d)};
+async function mfSearch(q){if(!q)return;const box=$('#mfres');$('#mfdet').innerHTML='';box.innerHTML='<p class="note">Searching…</p>';
+ try{let L;try{const r=await fetch(MFAPI+'/search?q='+encodeURIComponent(q));if(!r.ok)throw 0;L=await r.json();if(!Array.isArray(L))throw 0}catch(x){if(!window._mfall){const r2=await fetch(MFAPI);window._mfall=await r2.json()}const w=q.toLowerCase().split(/\s+/);L=window._mfall.filter(s=>w.every(t=>String(s.schemeName).toLowerCase().includes(t)))}
+  L=L.filter(x=>/growth/i.test(x.schemeName)||/idcw|dividend/i.test(q));const dir=$('#mfdir').checked;L=L.filter(x=>dir||!/direct/i.test(x.schemeName));
+  box.innerHTML=L.length?`<ul class="flist">${L.slice(0,40).map(x=>`<li data-mfc="${+x.schemeCode}"><span style="flex:1">${esc(x.schemeName)}</span><span class="note">›</span></li>`).join('')}</ul><p class="note">${L.length} schemes found${L.length>40?', showing 40; type more words to narrow':''}.</p>`:'<p class="note">No scheme found. Try fewer words, e.g. "Parag Parikh".</p>'}
+ catch(e){box.innerHTML='<p class="note">Live scheme data loads in the installed MFS app (01peacefultrading.github.io/mfs-app). This preview cannot reach the fund data service.</p>'}}
+async function mfDetail(code){const d=$('#mfdet');d.innerHTML='<p class="note">Loading scheme…</p>';d.scrollIntoView({block:'nearest',behavior:'smooth'});
+ try{const r=await fetch(MFAPI+'/'+code);const j=await r.json();const m=j.meta,D=j.data.map(x=>({t:pd(x.date),v:+x.nav})).filter(x=>x.v>0);const last=D[0];
+  const back=(days)=>{const tgt=new Date(last.t-days*864e5);return D.find(x=>x.t<=tgt)};
+  const ret=(days,yrs)=>{const p=back(days);if(!p)return '—';const g=last.v/p.v;return ((yrs>1?Math.pow(g,1/yrs)-1:g-1)*100).toFixed(1)+'%'};
+  const R=[['1 month',ret(30,0)],['6 months',ret(182,0)],['1 year',ret(365,1)],['3 years (a year)',ret(1095,3)],['5 years (a year)',ret(1826,5)]];
+  d.innerHTML=`<div class="card hl sec"><span class="tag">${esc(m.scheme_category||'')}</span><h3 style="margin-top:6px">${esc(m.scheme_name)}</h3><p class="note" style="margin-top:2px">${esc(m.fund_house)} · ${esc(m.scheme_type||'')} · Scheme code ${esc(m.scheme_code)}</p>
+   <div class="kpis"><div><small>NAV on ${last.t.toLocaleDateString('en-IN')}</small><b class="num">₹${last.v.toFixed(2)}</b></div>${R.map(x=>`<div><small>${x[0]}</small><b class="num ${x[1].startsWith('-')?'dn':'up'}">${x[1]}</b></div>`).join('')}</div>
+   <div class="fig2" style="margin-top:12px"><svg id="navc"></svg></div>
+   <div class="chips"><a class="btn" target="_blank" rel="noopener" href="${WA('Hi Mr Kashi, I want to invest in '+m.scheme_name+' through MFS (ARN-146610). SIP / lumpsum details please.')}">Start SIP / Invest via MFS</a><a class="chip" target="_blank" rel="noopener" href="${WA('Hi Mr Kashi, please share exit load, expense ratio, fund manager, KIM and SID for '+m.scheme_name)}">Ask for KIM, SID, exit load</a></div>
+   <p class="note">Past returns are not a guide to future returns. Exit load, expense ratio, fund manager, AUM and ratings come from the scheme documents.</p></div>`;
+  const s=$('#navc'),pts=D.filter(x=>x.t>=new Date(last.t-5*365*864e5)).reverse(),W=s.clientWidth||600,Hh=s.clientHeight||220;
+  if(pts.length>2){const mn=Math.min(...pts.map(p=>p.v)),mx=Math.max(...pts.map(p=>p.v)),X=i=>i/(pts.length-1)*(W-10)+5,Y=v=>Hh-24-(v-mn)/(mx-mn||1)*(Hh-40);
+   const path=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join('');
+   s.innerHTML=`<path d="${path} L${X(pts.length-1)} ${Hh-24} L5 ${Hh-24}Z" fill="var(--leaf)" opacity=".15"/><path d="${path}" stroke="var(--em)" stroke-width="2.5" fill="none"/><text x="5" y="${Hh-6}" font-size="12" fill="currentColor">${pts[0].t.getFullYear()}</text><text x="${W-5}" y="${Hh-6}" font-size="12" text-anchor="end" fill="currentColor">${last.t.getFullYear()}</text><text x="${W-5}" y="${Y(last.v)-8}" font-size="13" text-anchor="end" fill="currentColor">₹${last.v.toFixed(1)}</text>`}}
+ catch(e){d.innerHTML='<p class="note">Could not load this scheme. Please try again.</p>'}}
+$('#mfsf').onsubmit=e=>{e.preventDefault();mfSearch($('#mfq').value.trim())};
+document.addEventListener('click',e=>{const q=e.target.closest('[data-mfq]');if(q){$('#mfq').value=q.dataset.mfq;mfSearch(q.dataset.mfq)}const c=e.target.closest('[data-mfc]');if(c)mfDetail(c.dataset.mfc)});
 /* COMPARE */
 const CMP={'Mutual fund (equity)':['₹100 SIP','Expense ratio 0.2–2%','None (ELSS 3 yrs)','12.5% LTCG above ₹1.25 L; 20% STCG','No','Market','SEBI'],'ULIP':['About ₹2,500/month','Premium allocation, mortality, fund charges','5 years','Tax-free maturity if premium ≤ ₹2.5 L/yr','Yes, life cover','Market','IRDAI'],'Term plan + MF SIP':['About ₹1,000 + ₹500','Term premium + MF expense','None','MF tax rules','Yes, high cover','Market (SIP part)','IRDAI + SEBI'],'PMS':['₹50 lakh','1–2.5% + profit share','Agreement-based','Each trade taxed','No','High','SEBI'],'AIF':['₹1 crore','Management + carry','3–10 years','Pass-through or fund level','No','High','SEBI'],'SIF':['₹10 lakh','MF-like expense ratio','Scheme-based','Like MFs','No','High','SEBI'],'Fixed deposit':['₹1,000','None visible','Penalty on early exit','Interest at slab rate','No','Low (bank risk)','RBI'],'Sukanya Samriddhi':['₹250 a year','None','Till girl is 21 (partial at 18)','Tax-free (EEE), 80C','No','Govt-backed','Govt of India']};
 const CMPH=['Minimum','Costs','Lock-in','Tax','Insurance cover','Risk','Regulator'];
@@ -849,6 +909,12 @@ const _gate=gate;gate=function(){_gate();const w=$('#who');if(store.role==='emp'
 document.addEventListener('click',e=>{if(e.target.id==='lout2'||e.target.id==='lout'){delete store.role;delete store.empId;save();gate();empView();adView()}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='emp')empView();if(h==='admin')adView()});
 empView();adView();
+/* INSTALL (PWA) */
+{let dp=null;const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const hosted=/github\.io|peacefultradingbymfs/.test(location.host);
+ if(!sa&&hosted){$('#instc').style.display='flex';if(ios)$('#insttxt').textContent='In Safari, tap Share, then "Add to Home Screen".';else $('#insttxt').textContent='Open this link in Chrome. If the button does not appear, tap ⋮ menu, then "Install app" or "Add to Home screen".'}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#instc').style.display='flex';$('#instb').style.display='';$('#insttxt').textContent='Tap Install: the MFS app appears in your app drawer.'});
+ $('#instb').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')$('#instc').style.display='none';dp=null};
+ addEventListener('appinstalled',()=>{$('#instc').style.display='none'})}
 gate();
 route();
 }
