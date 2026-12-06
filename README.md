@@ -19,5 +19,5 @@ Strategies run on Tradetron's servers and are never affected by this app.
 Folder `money-mitra/` is the all-in-one client, employee and admin app (PWA).
 It is published by `.github/workflows/pages.yml` to
 https://01peacefultrading.github.io/mfs-app/ once GitHub Pages is switched on
-(Settings → Pages → Source: GitHub Actions). Open the link on a phone and choose
+(served from the gh-pages branch, updated automatically). Open the link on a phone and choose
 "Add to Home screen" / "Install app".
