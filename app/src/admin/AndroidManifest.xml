@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Admin app only: the CRM reads the owner's business contacts from the phone. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+</manifest>

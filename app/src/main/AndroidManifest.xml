@@ -54,6 +54,13 @@
         <activity android:name=".AdminClientsActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".AdminStrategyFeesActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ReferralsActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".CrmActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".CrmResultsActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+        <receiver android:name=".CrmAlarm" android:exported="false" />
+        <service
+            android:name=".CrmJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <receiver android:name=".ReferralAlarm" android:exported="false" />
 

@@ -204,7 +204,7 @@ class PnlService : Service() {
 /** Restarts live P&L after the phone reboots or the app updates. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (BuildConfig.IS_ADMIN) { ReferralEngine.schedule(context); return }
+        if (BuildConfig.IS_ADMIN) { ReferralEngine.schedule(context); CrmEngine.schedule(context); return }
         if (Prefs.hasPin(context)) PnlService.start(context)
     }
 }
