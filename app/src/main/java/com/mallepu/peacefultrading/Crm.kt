@@ -837,14 +837,11 @@ class CrmResultsActivity : SimpleScreen() {
                 colorId = if (s.avg >= 0) R.color.profit_dark else R.color.loss_dark, top = 2))
             body.addView(card)
         }
-        body.addView(text("Message (edit before sending)", 12.5f, true, R.color.brand, 10))
+        body.addView(text("⚠️ For your own review only. SEBI does not allow algo providers to refer to past or expected returns of algorithms in any public or business communication, so do not post these results on WhatsApp, Telegram, YouTube, Instagram or email.", 12.5f, colorId = R.color.loss_dark, top = 10))
+        body.addView(text("Internal note", 12.5f, true, R.color.brand, 10))
         val e = EditText(this).apply { setText(message); minLines = 8 }
         body.addView(e)
-        body.addView(button("💬 Share to WhatsApp (Community / channel / status)") { shareWhatsApp(e.text.toString()) })
-        body.addView(button("✉️ Email all ${emails.size} website sign-ups (BCC)", outlined = true) {
-            CrmContact.email(this, emails, "PEACEFUL TRADING BY MFS – Today's strategy results ${CrmDate.pretty(CrmDate.today())}", e.text.toString(), bcc = true)
-        })
-        body.addView(button("📋 Copy", outlined = true) {
+        body.addView(button("📋 Copy (internal use)", outlined = true) {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("MFS results", e.text.toString()))
             Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
         })
@@ -917,7 +914,7 @@ object CrmEngine {
 
     fun resultMessage(list: List<StratResult>, execution: String): String = buildString {
         val kind = if (execution == "LIVE AUTO") "Live" else "Paper trading"
-        append("📊 PEACEFUL TRADING BY MFS\nToday's strategy results ($kind) – ${CrmDate.pretty(CrmDate.today())}\n\n")
+        append("INTERNAL – not for public posting\nToday's strategy results ($kind) – ${CrmDate.pretty(CrmDate.today())}\n\n")
         list.forEachIndexed { i, s -> append("${i + 1}. ${s.name}: ${Fmt.dot(s.avg)} ${Fmt.inr(s.avg)}\n") }
         append("\n(Average per deployment. ")
         append(if (execution == "LIVE AUTO") "Results vary by capital and execution. " else "Paper trading results; live results may differ. ")
@@ -975,8 +972,8 @@ object CrmEngine {
         val r = try { results("PAPER TRADING") } catch (_: Exception) { return }
         if (r.isEmpty()) return
         val best = r.first()
-        notify(c, RC_RESULTS, "📊 Today's strategy results are ready",
-            "${r.size} strategies traded · best: ${best.name} ${Fmt.inr(best.avg)}\nTap to review and send to clients.",
+        notify(c, RC_RESULTS, "📊 Today's strategy results (internal)",
+            "${r.size} strategies traded today · tap to review (internal only, do not post publicly).",
             Intent(c, CrmResultsActivity::class.java))
     }
 
