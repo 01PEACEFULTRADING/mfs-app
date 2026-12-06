@@ -3,6 +3,7 @@ name: Build MFS Peaceful Trading APK
 on:
   push:
     branches: [main, 'test-*']
+    paths-ignore: ['money-mitra/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

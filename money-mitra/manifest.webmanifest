@@ -1,0 +1,21 @@
+{
+  "name": "MFS Money Mitra - Peaceful Trading by MFS",
+  "short_name": "MFS Mitra",
+  "description": "Markets, mutual funds, insurance, calculators and learning by Mallepu Financial Solutions. Client, employee and admin login.",
+  "start_url": "./#home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06140f",
+  "theme_color": "#0b5d3f",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Employee login", "url": "./#emp"},
+    {"name": "Admin", "url": "./#admin"},
+    {"name": "Calculators", "url": "./#calc"}
+  ]
+}
