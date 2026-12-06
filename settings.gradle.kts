@@ -7,3 +7,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "MFSPeacefulTrading"
 include(":app")
+include(":mitra")

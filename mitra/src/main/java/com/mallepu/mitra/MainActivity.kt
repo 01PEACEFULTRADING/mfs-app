@@ -1,0 +1,81 @@
+package com.mallepu.mitra
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.view.Gravity
+
+// Opens the hosted MFS Money Mitra app full screen. Client, employee and admin apps differ only in START.
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private var fileCb: ValueCallback<Array<Uri>>? = null
+    private val pickCode = 41
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val root = FrameLayout(this)
+        web = WebView(this)
+        val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
+        val offline = TextView(this).apply {
+            text = "No internet connection.\nPlease connect and reopen MFS Mitra.\n\nHelp: 9505 789 689"
+            gravity = Gravity.CENTER; textSize = 17f; visibility = View.GONE; setPadding(48, 48, 48, 48)
+        }
+        root.addView(web, FrameLayout.LayoutParams(-1, -1))
+        root.addView(bar, FrameLayout.LayoutParams(-1, 8))
+        root.addView(offline, FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
+
+        with(web.settings) {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            cacheMode = WebSettings.LOAD_DEFAULT
+            mediaPlaybackRequiresUserGesture = true
+            allowFileAccess = false
+            userAgentString = "$userAgentString MFSMitraApp/${BuildConfig.VERSION_NAME}"
+        }
+        val home = Uri.parse(BuildConfig.BASE_URL).host
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
+                val u = req.url
+                if (u.host == home) return false
+                // WhatsApp, phone, email and other sites open in their own apps
+                return try { startActivity(Intent(Intent.ACTION_VIEW, u)); true } catch (e: Exception) { true }
+            }
+            override fun onPageFinished(view: WebView, url: String) { bar.visibility = View.GONE; offline.visibility = View.GONE }
+            override fun onReceivedError(view: WebView, code: Int, desc: String?, url: String?) {
+                if (url == null || url.startsWith(BuildConfig.BASE_URL)) offline.visibility = View.VISIBLE
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView, p: Int) { bar.progress = p; bar.visibility = if (p < 100) View.VISIBLE else View.GONE }
+            override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                fileCb?.onReceiveValue(null); fileCb = cb
+                return try { startActivityForResult(params.createIntent(), pickCode); true } catch (e: Exception) { fileCb = null; false }
+            }
+        }
+        if (savedInstanceState != null) web.restoreState(savedInstanceState)
+        else web.loadUrl(BuildConfig.BASE_URL + BuildConfig.START)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == pickCode) { fileCb?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); fileCb = null }
+        else super.onActivityResult(requestCode, resultCode, data)
+    }
+    override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
+}

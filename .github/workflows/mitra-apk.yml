@@ -1,0 +1,60 @@
+name: Build MFS Mitra APKs (client, employee, admin)
+
+on:
+  push:
+    branches: [main]
+    paths: ['mitra/**', '.github/workflows/mitra-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+      - name: Permanent signing key
+        env:
+          KS_B64: ${{ secrets.MFS_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/mfs-release.jks"
+            echo "MFS_KEYSTORE_PATH=$RUNNER_TEMP/mfs-release.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Build the three APKs
+        env:
+          MFS_KEYSTORE_PASSWORD: ${{ secrets.MFS_KEYSTORE_PASSWORD }}
+        run: gradle :mitra:assembleRelease --no-daemon --stacktrace
+      - name: Rename
+        run: |
+          cp mitra/build/outputs/apk/client/release/mitra-client-release.apk MFS-Mitra.apk
+          cp mitra/build/outputs/apk/employee/release/mitra-employee-release.apk MFS-Mitra-Employee.apk
+          cp mitra/build/outputs/apk/admin/release/mitra-admin-release.apk MFS-Mitra-Admin.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MFS-Mitra-APKs
+          path: MFS-Mitra*.apk
+      - name: Publish on the Releases download page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mitra-v1.0.${{ github.run_number }}
+          name: MFS Money Mitra apps v1.0.${{ github.run_number }}
+          body: |
+            **MFS-Mitra.apk**: client app (markets, mutual funds, insurance, calculators, learning)
+            **MFS-Mitra-Employee.apk**: for MFS employees
+            **MFS-Mitra-Admin.apk**: owner only
+
+            Download on your Android phone and open it. If asked, allow "Install unknown apps" for your browser.
+          files: |
+            MFS-Mitra.apk
+            MFS-Mitra-Employee.apk
+            MFS-Mitra-Admin.apk
+          make_latest: false

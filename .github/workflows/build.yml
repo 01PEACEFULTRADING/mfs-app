@@ -3,7 +3,7 @@ name: Build MFS Peaceful Trading APK
 on:
   push:
     branches: [main, 'test-*']
-    paths-ignore: ['money-mitra/**', '.github/workflows/pages.yml']
+    paths-ignore: ['money-mitra/**', 'mitra/**', '.github/workflows/pages.yml', '.github/workflows/mitra-apk.yml']
   workflow_dispatch:
 
 permissions:
@@ -61,7 +61,7 @@ jobs:
       - name: Build APK
         env:
           MFS_KEYSTORE_PASSWORD: ${{ secrets.MFS_KEYSTORE_PASSWORD }}
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK
         run: |
