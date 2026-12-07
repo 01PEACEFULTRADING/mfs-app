@@ -1,0 +1,36 @@
+name: Live market prices (every 10 min in market hours)
+
+on:
+  schedule:
+    - cron: '*/10 3-10 * * 1-5'   # 8:30 AM to 4:20 PM IST, Mon-Fri
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+      - name: Fetch prices
+        run: python3 src/tools/fetch_live.py site/data/live.json
+      - name: Publish live.json
+        run: |
+          cd site
+          git config user.name "MFS Bot"
+          git config user.email "peacefultradingbymfs@gmail.com"
+          git add data/live.json
+          git commit -q -m "Live prices $(date -u +%H:%M)" || exit 0
+          git push -q origin gh-pages

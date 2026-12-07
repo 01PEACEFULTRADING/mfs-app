@@ -21,6 +21,7 @@ jobs:
         run: |
           mkdir -p money-mitra/data
           curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/gh-pages/data/market.json" -o money-mitra/data/market.json || echo "no previous data"
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/gh-pages/data/live.json" -o money-mitra/data/live.json || echo "no live data"
       - name: Update market data from NSE (end of day)
         continue-on-error: true
         run: python3 tools/fetch_market.py money-mitra/data/market.json
