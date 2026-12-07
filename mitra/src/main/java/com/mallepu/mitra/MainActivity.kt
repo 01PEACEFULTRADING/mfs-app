@@ -51,7 +51,9 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
-                if (u.host == home) return false
+                // MFS app, algo client portal and algo admin portal open inside the app
+                val inside = setOf(home, "mallepufinancialsolutions.com", "www.mallepufinancialsolutions.com", "mallepu-admin.tradetron.tech")
+                if (u.host in inside) return false
                 // WhatsApp, phone, email and other sites open in their own apps
                 return try { startActivity(Intent(Intent.ACTION_VIEW, u)); true } catch (e: Exception) { true }
             }

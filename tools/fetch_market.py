@@ -49,7 +49,7 @@ if day:
             "Nifty Infrastructure": "Infra", "Nifty PSE": "PSE", "Nifty Healthcare Index": "Healthcare"}
     I, S = [], []
     for r in idx:
-        n = r.get("Index Name", ""); c = f(r.get("Closing Index Value")); pc = f(r.get("Change(%)")); ch = f(r.get("Points Change"))
+        n = r.get("Index Name", ""); n = next((k for k in list(want) + list(sect) if k.lower() == n.lower()), n); c = f(r.get("Closing Index Value")); pc = f(r.get("Change(%)")); ch = f(r.get("Points Change"))
         if n in want and c: I.append([want[n], c, ch or 0, pc or 0])
         if n in sect and pc is not None: S.append([sect[n], pc])
     order = list(want.values())

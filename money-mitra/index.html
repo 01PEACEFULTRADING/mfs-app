@@ -160,20 +160,37 @@ td.r,th.r{text-align:right}
    </g>
   </svg></div>
  </div>
+ <a class="card hl sec" href="#algo" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0f7a50"/><rect x="11" y="22" width="5" height="14" rx="1" fill="#7ee2a8"/><rect x="21" y="15" width="5" height="21" rx="1" fill="#7ee2a8"/><rect x="31" y="10" width="5" height="26" rx="1" fill="#f2a516"/></svg><div style="flex:1"><b>Peaceful Trading AI Algo</b><div class="note" style="margin:0">Open your algo dashboard: strategies, positions and wallet.</div></div><span class="btn gold">Open</span></a>
  <div class="card hl sec" id="instc" style="display:none;align-items:center;gap:14px;flex-wrap:wrap"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0f7a50"/><circle cx="26" cy="15" r="4" fill="#fff"/><path d="M26 20c-5 0-7 5-7 9l-6 4h26l-6-4c0-4-2-9-7-9z" fill="#fff"/></svg><div style="flex:1;min-width:200px"><b>Install the MFS app on your phone</b><div class="note" id="insttxt" style="margin:0">Opens full screen from your home screen, like any app.</div></div><button class="btn gold" id="instb" style="display:none">Install app</button></div>
  <div class="sec">
   <h2>Markets at the last close</h2>
   <div class="idx" id="idx"></div>
-  <p class="note">Closing data from Friday 4 Dec 2026 (NSE/BSE). A licensed live feed connects in Phase 3.</p>
+  <p class="note" id="idxnote">Closing data from Friday 4 Dec 2026 (NSE/BSE). Updates automatically after each market close.</p>
  </div>
  <div class="grid sec">
   <div class="card"><h3>Market mood (NSE)</h3>
-   <div class="mood"><i style="background:var(--leaf);width:44.7%"></i><i style="background:var(--red);width:55.3%"></i></div>
-   <div class="num"><span class="up">1,443 advances</span> · <span class="dn">1,782 declines</span></div>
-   <p class="note">More stocks fell than rose, while Nifty and Bank Nifty closed higher: large banks carried the index.</p></div>
+   <div class="mood" id="moodbar"><i style="background:var(--leaf);width:44.7%"></i><i style="background:var(--red);width:55.3%"></i></div>
+   <div class="num" id="moodtxt"><span class="up">1,443 advances</span> · <span class="dn">1,782 declines</span></div>
+   <p class="note" id="moodnote">More stocks fell than rose, while Nifty and Bank Nifty closed higher: large banks carried the index.</p></div>
   <div class="card"><h3>FII and DII cash flow</h3><div id="flow"></div><p class="note">₹ crore, net buy (+) or sell (−), last 5 sessions.</p></div>
   <div class="card"><h3>News flash</h3><ul class="news" id="news" style="padding-left:18px;margin:10px 0 0"></ul></div>
  </div>
+</section>
+
+<!-- ALGO -->
+<section class="view" id="v-algo">
+ <div class="hero" style="min-height:260px"><div class="txt">
+  <span class="tag" style="background:rgba(255,255,255,.15);color:#fff;align-self:start">PEACEFUL TRADING BY MFS · AI ALGO TRADING</span>
+  <h1>Your algo trading dashboard</h1>
+  <p>Subscribe to MFS strategies, link your broker, see live positions and P&amp;L, and manage your wallet in the Peaceful Trading portal.</p>
+  <div class="chips"><a class="btn gold" href="https://mallepufinancialsolutions.com" target="_blank" rel="noopener">Open algo portal</a><a class="btn" style="background:rgba(255,255,255,.16)" target="_blank" rel="noopener" id="algowa">Talk to Mr Kashi</a></div>
+ </div><div class="fig"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="algoc"></g></svg></div></div>
+ <div class="grid sec">
+  <div class="card"><h3>How it works</h3><ol style="margin:6px 0 0;padding-left:20px"><li>Register on the portal and accept the strategy terms by email OTP.</li><li>Open a broker account (Zebu) and link it.</li><li>Load your wallet and subscribe to a strategy.</li><li>Trades run automatically by rules; you watch from the app.</li></ol></div>
+  <div class="card"><h3>Paper trade first</h3><p>Try strategies free with paper trading before using real money, and learn the logic in the Learn tab.</p><a class="btn" href="#learn">Learn the indicators</a></div>
+  <div class="card"><h3>Refer and earn</h3><p>Refer a friend who opens a broker account, loads the wallet and trades, and get wallet credit as per the current MFS offer.</p></div>
+ </div>
+ <p class="note">Algo trading involves market risk, including loss of capital. Strategies run by fixed rules; past or simulated results do not guarantee future results. MFS strategies are offered for information and execution only and are not investment advice.</p>
 </section>
 
 <!-- MARKETS -->
@@ -193,12 +210,12 @@ td.r,th.r{text-align:right}
  <div class="grid sec">
   <div class="card"><h3>Near 52-week high</h3><div class="scroll"><table id="hi52"></table></div></div>
   <div class="card"><h3>Near 52-week low</h3><div class="scroll"><table id="lo52"></table></div></div>
-  <div class="card"><h3>Volume shockers (× normal volume)</h3><div class="scroll"><table id="vol"></table></div></div>
+  <div class="card"><h3 id="volh">Volume shockers (× normal volume)</h3><div class="scroll"><table id="vol"></table></div></div>
  </div>
  <div class="card sec"><h3>FII and DII flows, ₹ crore (cash market)</h3>
   <div class="chips" id="fiitab"><button class="chip on" data-fii="d">Day-wise</button><button class="chip" data-fii="m">Month-wise</button><button class="chip" data-fii="y">Year-wise</button></div>
   <div class="scroll"><table id="fiit"></table></div><p class="note" id="fiin"></p></div>
- <p class="note">Data: NSE closing figures, 4 Dec 2026. These are lists of facts, not buy or sell suggestions.</p>
+ <p class="note" id="mknote">Data: NSE closing figures, 4 Dec 2026. These are lists of facts, not buy or sell suggestions.</p>
 </section>
 
 <!-- COMMODITIES -->
@@ -495,7 +512,7 @@ const cr=n=>{n=Math.round(n);return n>=1e7?'₹'+(n/1e7).toFixed(2)+' Cr':n>=1e5
 let store={};try{store=JSON.parse(localStorage.getItem('mfsmm')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('mfsmm',JSON.stringify(store))}catch(e){}};
 
-const TABS=[['home','Home'],['markets','Markets'],['commod','Commodities'],['screeners','Screeners',1],['company','Company 360',1],['signals','Signals',1],['ask','Ask MFS'],['mf','Mutual Funds'],['pms','PMS · AIF · SIF'],['compare','Compare'],['insure','Insurance'],['review','Portfolio Review'],['loans','Loans'],['fixed','Bonds · FD · Gold'],['calc','Calculators'],['learn','Learn'],['profile','Profile'],['emp','Employee',1],['admin','Admin',1]];
+const TABS=[['home','Home'],['algo','Algo Trading'],['markets','Markets'],['commod','Commodities'],['screeners','Screeners',1],['company','Company 360',1],['signals','Signals',1],['ask','Ask MFS'],['mf','Mutual Funds'],['pms','PMS · AIF · SIF'],['compare','Compare'],['insure','Insurance'],['review','Portfolio Review'],['loans','Loans'],['fixed','Bonds · FD · Gold'],['calc','Calculators'],['learn','Learn'],['profile','Profile'],['emp','Employee',1],['admin','Admin',1]];
 const WA=t=>'https://wa.me/919505789689?text='+encodeURIComponent(t);
 $('#rail').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-t="${t[0]}">${t[1]}${t[2]?' <span class="lock">🔒</span>':''}</a>`).join('');
 function route(){const h=(location.hash||'#home').slice(1);const v=TABS.some(t=>t[0]===h)?h:'home';
@@ -525,6 +542,26 @@ tbl('#hi52',['Stock','LTP','52W high'],[['PTCIL','27,625.00','27,720.00'],['DIVI
 tbl('#lo52',['Stock','LTP','52W low'],[['SWIGGY','177.36','174.10'],['KEC','283.75','281.15'],['CREDITACC','939.00','926.15'],['BATAINDIA','597.90','593.40'],['INOXWIND','51.90','51.50']]);
 tbl('#vol',['Stock','Change','Volume'],[['OLAELEC',pc(18.27),'×20.6'],['SWANCORP',pc(5.86),'×16.2'],['BLS',pc(1.83),'×14.6'],['BALRAMCHIN',pc(3.40),'×9.8'],['TIMKEN',pc(-3.64),'×8.7']]);
 
+$('#algowa').href=WA('Hi Mr Kashi, I want to start algo trading with Peaceful Trading by MFS.');
+{let s_=11,h='';const r=()=>(s_=s_*16807%2147483647)/2147483647;let y=170;for(let i=0;i<17;i++){y-=r()*16-6;const up=r()>.32,x=12+i*23,ht=18+r()*40;h+=`<rect x="${x}" y="${y-ht}" width="12" height="${ht}" rx="2" fill="${up?'#5fe39a':'#ff7a7d'}" opacity=".85"/><rect x="${x+5}" y="${y-ht-10}" width="2" height="${ht+20}" fill="${up?'#5fe39a':'#ff7a7d'}"/>`}document.getElementById('algoc').innerHTML=h}
+/* LIVE DATA: market.json is refreshed from NSE after every market close by the MFS server job */
+function applyMarket(D){if(!D||!D.idx)return;const dl=D.date?fdl(D.date):'';
+ $('#idx').innerHTML=D.idx.map(i=>`<div class="card"><b>${esc(i[0])}</b><div class="v num">${(+i[1]).toLocaleString('en-IN',{minimumFractionDigits:2})}</div><div class="num ${i[2]>=0?'up':'dn'}">${i[2]>=0?'+':''}${(+i[2]).toFixed(2)} (${i[3]>=0?'+':''}${(+i[3]).toFixed(2)}%)</div></div>`).join('');
+ $('#idxnote').textContent=`NSE closing data for ${dl}. Updated ${D.updated||''}. Approximate; check nseindia.com for exact figures.`;
+ if(D.mood){const [a,d]=D.mood,t=a+d||1;$('#moodbar').innerHTML=`<i style="background:var(--leaf);width:${a/t*100}%"></i><i style="background:var(--red);width:${d/t*100}%"></i>`;$('#moodtxt').innerHTML=`<span class="up">${a.toLocaleString('en-IN')} advances</span> · <span class="dn">${d.toLocaleString('en-IN')} declines</span>`;$('#moodnote').textContent=`NSE equity stocks on ${dl}. ${a>d?'More stocks rose than fell.':'More stocks fell than rose.'}`}
+ if(D.sect)$('#sect').innerHTML=D.sect.map(s=>{const m=Math.max(2,...D.sect.map(x=>Math.abs(x[1]))),w=Math.abs(s[1])/m*50;return `<div class="row"><span>${esc(s[0])}</span><span class="trk"><span class="mid"></span><i style="${s[1]>=0?'left:50%':'right:50%'};width:${w}%;background:${s[1]>=0?'var(--leaf)':'var(--red)'}"></i></span><span class="num ${s[1]>=0?'up':'dn'}" style="text-align:right">${s[1]>0?'+':''}${(+s[1]).toFixed(2)}%</span></div>`}).join('');
+ const n2=v=>(+v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ if(D.gainers)tbl('#gl',['Stock','LTP','Change'],D.gainers.concat(D.losers||[]).map(r=>[esc(r[0]),n2(r[1]),pc(+r[2])]));
+ if(D.hi52)tbl('#hi52',['Stock','Close','52W high'],D.hi52.map(r=>[esc(r[0]),n2(r[1]),n2(r[2])]));
+ if(D.lo52)tbl('#lo52',['Stock','Close','52W low'],D.lo52.map(r=>[esc(r[0]),n2(r[1]),n2(r[2])]));
+ if(D.active){$('#volh').textContent='Most active by value (₹ crore)';tbl('#vol',['Stock','Change','Value'],D.active.map(r=>[esc(r[0]),pc(+r[2]),(+r[3]).toLocaleString('en-IN')]))}
+ $('#mknote').textContent=`Data: NSE closing figures for ${dl} (Nifty 500 stocks). Approximate, facts only, not buy or sell suggestions.`;
+ if(D.gainers)RES['Top gainers']={note:'Nifty 500, NSE close '+dl+', approximate',rows:D.gainers.map(r=>[esc(r[0]),n2(r[1]),'',pc(+r[2])])};
+ if(D.lo52)RES['Near 52-week low']={note:'Nifty 500, NSE close '+dl+', approximate',rows:D.lo52.map(r=>[esc(r[0]),n2(r[1]),'52W low '+n2(r[2]),''])};
+ if(D.recovery)RES['Highest recovery from year low']={note:'Nifty 500, rise from 52-week low, NSE close '+dl+', approximate',rows:D.recovery.map(r=>[esc(r[0]),n2(r[1]),'',`<span class="up">+${r[2]}% from low</span>`])};
+ if(D.fii&&D.fii.length)FII.d={h:['Date','FII net','DII net'],r:D.fii.slice(0,10),n:'NSE provisional data, updated daily. Approximate.'};
+}
+const fdl=s=>{const [y,m,d]=s.split('-');return new Date(+y,+m-1,+d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
 /* COMMODITIES */
 const COM=[['Gold','MCX · per 10 g','#f2a516'],['Gold mini','MCX · per 10 g','#f2a516'],['Silver','MCX · per kg','#9aa7b0'],['Silver mini','MCX · per kg','#9aa7b0'],['Crude oil','MCX · per barrel','#3b3b3b'],['Crude oil mini','MCX · per barrel','#3b3b3b'],['Natural gas','MCX · per mmBtu','#4f8ff7'],['Natural gas mini','MCX · per mmBtu','#4f8ff7'],['Lead','MCX · per kg','#5d6a73'],['Nickel','MCX · per kg','#8f9ea8'],['Copper','MCX · per kg','#c96a32'],['Aluminium','MCX · per kg','#7c8b96'],['Zinc','MCX · per kg','#6d7f8a'],['Cotton','MCX · per bale','#cfc6b4'],['Jeera','NCDEX · per quintal','#9a7a3c'],['Turmeric','NCDEX · per quintal','#e0a100'],['Guar seed','NCDEX · per quintal','#7f9a3c'],['Soybean','NCDEX · per quintal','#b59a4a']];
 $('#comm').innerHTML=COM.map(c=>`<div class="card" style="display:flex;gap:14px;align-items:center"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="${c[2]}" opacity=".2"/><circle cx="23" cy="23" r="12" fill="${c[2]}"/><circle cx="19" cy="19" r="4" fill="#fff" opacity=".45"/></svg><div style="flex:1"><b style="font:600 18px Outfit,sans-serif">${c[0]}</b><div class="note" style="margin:0">${c[1]}</div></div><div style="text-align:right"><div class="num" style="font:600 20px Outfit,sans-serif">—</div><div class="note" style="margin:0">Trend · S/R</div></div></div>`).join('');
@@ -854,10 +891,11 @@ function empView(){const b=$('#empbody');const e=me();
 
 function adView(){const b=$('#adbody');if(store.role!=='admin'){b.innerHTML=`<div class="card hl"><h3>Admin login</h3><p class="lead">For Mr Kashi only.</p><button class="btn" data-login data-r="admin">Log in</button></div>`;return}
  const E=Object.values(H.emps),pend=E.filter(e=>e.status==='pending'),lv=H.leaves.filter(l=>l.status==='Pending'),rs=E.filter(e=>e.status==='resign-pending'),acc=E.filter(e=>e.status==='accepted');
- const T=['Dashboard','Approvals','Employees','All leads','Payroll','Settings'];
+ const T=['Dashboard','Algo admin','Approvals','Employees','All leads','Payroll','Settings'];
  let h=`<div class="chips">${T.map(t=>`<button class="chip ${t===atab?'on':''}" data-atab="${t}">${t}${t==='Approvals'&&pend.length+lv.length+rs.length+acc.length?' ('+(pend.length+lv.length+rs.length+acc.length)+')':''}</button>`).join('')}</div>`;
  if(atab==='Dashboard'){const L=H.leads;h+=`<div class="idx">${[['Active employees',E.filter(e=>e.status==='active').length],['Pending approvals',pend.length+lv.length+rs.length+acc.length],['Open leads',L.filter(l=>!/Won|Lost/.test(l.status)).length],['Won this month',L.filter(l=>l.status==='Won').length],['Present today',H.att.filter(a=>a.date===today()).length]].map(x=>`<div class="card"><b>${x[0]}</b><div class="v num">${x[1]}</div></div>`).join('')}</div>
   <div class="card sec"><h3>Leads by product</h3><div class="bars">${[...new Set(L.map(l=>l.prod))].map(p=>{const n=L.filter(l=>l.prod===p).length;return `<div class="row"><span>${esc(p)}</span><span class="trk"><i style="left:0;width:${n/L.length*100}%;background:var(--leaf)"></i></span><span class="num">${n}</span></div>`}).join('')||'<p class="note">No leads yet</p>'}</div></div>`}
+ if(atab==='Algo admin')h+=`<div class="grid"><div class="card hl"><h3>Algo admin portal</h3><p>Clients, strategies, deployments, wallets and P&amp;L for Peaceful Trading by MFS.</p><a class="btn" href="https://mallepu-admin.tradetron.tech" target="_blank" rel="noopener">Open algo admin portal</a></div><div class="card"><h3>Client algo portal</h3><p>See exactly what clients see.</p><a class="btn gold" href="https://mallepufinancialsolutions.com" target="_blank" rel="noopener">Open client portal</a></div></div>`;
  if(atab==='Approvals'){h+=`<div class="grid">`;
   h+=pend.map(e=>`<div class="card hl"><h3>New joiner: ${esc(e.name)}</h3><p class="note" style="margin-top:0">${e.id} · ${esc(e.phone)} · ${esc(e.email)}<br>Docs: ${(e.docs||[]).map(esc).join(', ')||'none'} · Expects ₹${(+e.expect).toLocaleString('en-IN')}</p><div class="row2">${inp('a_des_'+e.id,'Designation','Relationship Executive')}${inp('a_fix_'+e.id,'Fixed pay (₹/month)','5000','number')}${inp('a_tgt_'+e.id,'Total on target (₹/month)',e.expect||20000,'number')}${inp('a_join_'+e.id,'Joining date',today(),'date')}</div><div class="chips"><button class="btn" data-approve="${e.id}">Approve and send offer</button><button class="chip" data-reject="${e.id}">Reject</button></div></div>`).join('');
   h+=acc.map(e=>`<div class="card hl"><h3>${esc(e.name)} accepted the offer</h3><p>OTP accepted ${esc(e.otpAt)}. Joining ${fdate(e.join)}.</p><button class="btn" data-appt="${e.id}">Release appointment letter</button></div>`).join('');
@@ -910,6 +948,7 @@ const _gate=gate;gate=function(){_gate();const w=$('#who');if(store.role==='emp'
 document.addEventListener('click',e=>{if(e.target.id==='lout2'||e.target.id==='lout'){delete store.role;delete store.empId;save();gate();empView();adView()}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='emp')empView();if(h==='admin')adView()});
 empView();adView();
+window.fetch&&fetch('data/market.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(D=>{try{applyMarket(D);fii('d')}catch(e){}}).catch(()=>{});
 /* INSTALL (PWA) */
 {let dp=null;const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const hosted=/github\.io|peacefultradingbymfs/.test(location.host);
  if(!sa&&hosted){$('#instc').style.display='flex';if(ios)$('#insttxt').textContent='In Safari, tap Share, then "Add to Home Screen".';else $('#insttxt').textContent='Open this link in Chrome. If the button does not appear, tap ⋮ menu, then "Install app" or "Add to Home screen".'}
