@@ -3,7 +3,10 @@ name: Publish MFS Money Mitra (PWA)
 on:
   push:
     branches: [main]
-    paths: ['money-mitra/**', '.github/workflows/pages.yml']
+    paths: ['money-mitra/**', 'tools/fetch_market.py', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '45 10 * * 1-5'   # 4:15 PM IST: index closes and stock data
+    - cron: '30 13 * * 1-5'   # 7:00 PM IST: FII/DII data
   workflow_dispatch:
 
 permissions:
@@ -14,6 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Keep last market data
+        run: |
+          mkdir -p money-mitra/data
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/gh-pages/data/market.json" -o money-mitra/data/market.json || echo "no previous data"
+      - name: Update market data from NSE (end of day)
+        continue-on-error: true
+        run: python3 tools/fetch_market.py money-mitra/data/market.json
       - name: Push money-mitra folder to gh-pages branch (GitHub Pages serves it)
         run: |
           cd money-mitra
