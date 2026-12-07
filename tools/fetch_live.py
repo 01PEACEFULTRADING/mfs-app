@@ -6,7 +6,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124 Safari
 SYM = [("Nifty 50", "^NSEI"), ("Sensex", "^BSESN"), ("Bank Nifty", "^NSEBANK"), ("Nifty Fin Service", "NIFTY_FIN_SERVICE.NS"),
        ("Nifty IT", "^CNXIT"), ("India VIX", "^INDIAVIX")]
 COM = [("Gold", "GC=F"), ("Silver", "SI=F"), ("Crude oil", "CL=F"), ("Natural gas", "NG=F"), ("Copper", "HG=F")]
-STK = ["RELIANCE", "HDFCBANK", "ICICIBANK", "INFY", "TCS", "SBIN", "BHARTIARTL", "ITC", "LT", "TATAMOTORS", "AXISBANK", "KOTAKBANK"]
+STK = ["RELIANCE", "HDFCBANK", "ICICIBANK", "INFY", "TCS", "SBIN", "BHARTIARTL", "ITC", "LT", "TMPV", "AXISBANK", "KOTAKBANK"]
 def q(s):
     u = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(s)}?range=1d&interval=5m"
     j = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=20).read())
