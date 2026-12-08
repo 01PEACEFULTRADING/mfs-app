@@ -38,6 +38,15 @@
     '[data-mfs-banner="1"]::after{content:"\\25BC  more";position:absolute;right:34px;top:9px;font-size:11px;font-weight:600}',
     '[data-mfs-banner=open]{max-height:none!important}',
     '[data-mfs-banner=open]::after{content:"\\25B2  less"}',
+    /* status badges: Running / Active / Paused / Error ... clearly highlighted */
+    '[data-mfs-st]{display:inline-block!important;font-weight:700!important;border-radius:999px!important;padding:3px 10px!important;line-height:1.35!important;border:1px solid transparent!important;white-space:nowrap}',
+    '[data-mfs-st=run]{background:#E6F4EA!important;color:#137333!important;border-color:#1E8E3E!important}',
+    '[data-mfs-st=act]{background:#E8F0FE!important;color:#174EA6!important;border-color:#1A73E8!important}',
+    '[data-mfs-st=pause]{background:#FEF7E0!important;color:#B06000!important;border-color:#F9AB00!important}',
+    '[data-mfs-st=err]{background:#D93025!important;color:#fff!important;border-color:#A50E0E!important;animation:mfsPulse 1.2s ease-in-out infinite}',
+    '[data-mfs-st=pend]{background:#FCE8E6!important;color:#C5221F!important;border-color:#D93025!important;animation:mfsPulse 1.6s ease-in-out infinite}',
+    '[data-mfs-st=done]{background:#F1F3F4!important;color:#5F6368!important;border-color:#DADCE0!important}',
+    '@keyframes mfsPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,48,37,.55)}50%{box-shadow:0 0 0 6px rgba(217,48,37,0)}}',
     'table.nested-table>tbody>tr:not(:first-child)>td:nth-child(2){cursor:pointer}',
     'table.nested-table>tbody>tr:not(:first-child)>td:nth-child(2)::after{content:"📈 Chart";display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#E3F1F8;color:#0E5A80;font-size:10.5px;font-weight:700}'
   ].join('\n');
@@ -164,12 +173,41 @@
     }
   }
 
+  // Status words (Running, Active, Paused, Error-Execution, Exit-Pending, Exited/Closed...) become coloured pills.
+  var ST = [
+    [/^(running|live[- ]?entered|live[- ]?tranching|in position)$/i, 'run'],
+    [/^(active|reactivated)$/i, 'act'],
+    [/^(paused?)$/i, 'pause'],
+    [/^(error[- ]?execution|error|blocked|rejected|failed)$/i, 'err'],
+    [/^(exit[- ]?pending)$/i, 'pend'],
+    [/^(exited|closed|completed|stopped)$/i, 'done']
+  ];
+  function statusBadges() {
+    var L = document.querySelectorAll('span, button, a, div, td, label, small, b, strong');
+    for (var i = 0; i < L.length; i++) {
+      var e = L[i];
+      if (e.children.length > 1) continue;
+      if (e.children.length === 1) {
+        var c = e.children[0];
+        // style only the innermost element that holds the word (no pill inside a pill)
+        if ((c.textContent || '').trim() && !/^(I|SVG)$/i.test(c.tagName)) continue;
+      }
+      var t = (e.textContent || '').replace(/[•●▼▾]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!t || t.length > 16) { if (e.hasAttribute('data-mfs-st')) e.removeAttribute('data-mfs-st'); continue; }
+      var k = null;
+      for (var j = 0; j < ST.length; j++) if (ST[j][0].test(t)) { k = ST[j][1]; break; }
+      if (k) { if (e.getAttribute('data-mfs-st') !== k) e.setAttribute('data-mfs-st', k); }
+      else if (e.hasAttribute('data-mfs-st')) e.removeAttribute('data-mfs-st');
+    }
+  }
+
   function run() {
     try {
       addStyle();
       foldBanner();
       builderButton();
       ledgerLabels();
+      statusBadges();
       if (window.__mfsCards !== false) {
         var ts = document.querySelectorAll('table');
         for (var i = 0; i < ts.length; i++) cardify(ts[i]);

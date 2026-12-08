@@ -81,6 +81,17 @@ class MainActivity : AppCompatActivity() {
 
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         PnlService.start(this)
+        AdminWatchService.start(this)
+    }
+
+    /** Issue keys already shown as a pop-up in this session, so the same pop-up does not repeat every 30 s. */
+    private var shownIssueKeys: Set<String> = emptySet()
+
+    private val adminIssuePoll = object : Runnable {
+        override fun run() {
+            showIssues(ErrorWatch.active(this@MainActivity), false)
+            ui.postDelayed(this, 15_000L)
+        }
     }
 
     private val poll = object : Runnable {
@@ -142,6 +153,11 @@ class MainActivity : AppCompatActivity() {
             recheckConsent()
         } else {
             ReferralEngine.schedule(this)
+            AdminWatchService.start(this)
+            // The admin app opens on the Live Monitor (positions, errors, actions); Dashboard stays one tap back.
+            if (savedInstanceState == null && intent.getStringExtra(EXTRA_URL) == null) {
+                startActivity(Intent(this, AdminTodayActivity::class.java))
+            }
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -181,8 +197,18 @@ class MainActivity : AppCompatActivity() {
         }
         web.onResume()
         shownThisResume = false
+        // Every time the app is opened, show any order that still needs attention again.
+        shownIssueKeys = emptySet()
+        io.execute {
+            val r = if (BuildConfig.IS_ADMIN) ErrorWatch.fetchAdmin() else ErrorWatch.fetchClient()
+            val list = r.issues ?: return@execute
+            if (BuildConfig.IS_ADMIN) ErrorWatch.update(this, list)
+            ui.post { showIssues(list, false) }
+        }
         ui.removeCallbacks(poll)
         if (!BuildConfig.IS_ADMIN) ui.post(poll)
+        ui.removeCallbacks(adminIssuePoll)
+        if (BuildConfig.IS_ADMIN) ui.post(adminIssuePoll)
         ui.removeCallbacks(tickerPoll)
         if (Prefs.ticker(this)) ui.post(tickerPoll) else tickerBar.visibility = View.GONE
         injectMobile()
@@ -191,6 +217,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         ui.removeCallbacks(poll)
+        ui.removeCallbacks(adminIssuePoll)
         ui.removeCallbacks(tickerPoll)
         web.onPause()
         CookieManager.getInstance().flush()
@@ -435,10 +462,11 @@ class MainActivity : AppCompatActivity() {
         MoreSheet.show(
             this, getString(R.string.app_name),
             listOf(
+                MoreSheet.Featured("⚠️", "Live order errors", "Error · exit pending · blocked · checked every 30 s", "#D93025", "#FFFFFF") { checkIssuesNow() },
                 MoreSheet.Featured("📇", "CRM – follow-ups & messages", "Website sign-ups + client contacts · WhatsApp · reminders", "#137333", "#FFFFFF") { startActivity(Intent(this, CrmActivity::class.java)) },
                 MoreSheet.Featured("📊", "Today's strategy results", "After market · internal review only", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, CrmResultsActivity::class.java)) },
                 MoreSheet.Featured("📋", "Client strategies (all created)", "Every client's strategy · status · validity · fees · code", "#0E3B53", "#FFFFFF") { startActivity(Intent(this, AdminStrategyFeesActivity::class.java)) },
-                MoreSheet.Featured("📈", "Today's Trading", "Open positions first, closed below", "#08263A", "#FFFFFF") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
+                MoreSheet.Featured("📈", "Live Monitor", "Errors first · open positions · closed · manage", "#08263A", "#FFFFFF") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
                 MoreSheet.Featured("🎁", "Referral rewards (auto)", "Daily 10 AM check · ₹ credits", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, AdminReferralsActivity::class.java)) }
             ),
             listOf(
@@ -529,6 +557,67 @@ class MainActivity : AppCompatActivity() {
         }
         lastPnl = s.pnl
         lastOpenCount = s.open.size
+        showIssues(s.issues, false)
+    }
+
+    /* ---------------- Order-error pop-up (client + admin) ---------------- */
+
+    /** Admin: fresh check now, then show the result even if nothing is wrong. */
+    private fun checkIssuesNow() {
+        Toast.makeText(this, "Checking live client orders…", Toast.LENGTH_SHORT).show()
+        io.execute {
+            val r = ErrorWatch.fetchAdmin()
+            ui.post {
+                when {
+                    r.loggedOut -> Toast.makeText(this, "Please log in to the admin portal again", Toast.LENGTH_LONG).show()
+                    r.issues == null -> Toast.makeText(this, "Could not check right now. Try again.", Toast.LENGTH_LONG).show()
+                    else -> { ErrorWatch.update(this, r.issues); showIssues(r.issues, true) }
+                }
+            }
+        }
+    }
+
+    private fun showIssues(issues: List<Issue>, always: Boolean) {
+        val keys = issues.map { it.key }.toSet()
+        if (!always && (keys.isEmpty() || keys == shownIssueKeys)) { if (keys.isEmpty()) shownIssueKeys = emptySet(); return }
+        shownIssueKeys = keys
+        if (isFinishing || isDestroyed) return
+        if (issues.isEmpty()) {
+            MaterialAlertDialogBuilder(this).setTitle("✅ All live client orders OK")
+                .setMessage("No deployment is in error, exit pending or blocked right now.")
+                .setPositiveButton("OK", null).show()
+            return
+        }
+        if (!BuildConfig.IS_ADMIN) {
+            val i = issues.first()
+            MaterialAlertDialogBuilder(this)
+                .setTitle("⚠️ Order needs attention")
+                .setMessage(issues.joinToString("\n\n") { ErrorWatch.clientText(it) })
+                .setPositiveButton("View on dashboard") { _, _ -> go(i.url) }
+                .setNeutralButton("WhatsApp MFS") { _, _ -> openExternal(Uri.parse(WHATSAPP)) }
+                .setNegativeButton("Close", null)
+                .show()
+            return
+        }
+        val msg = issues.joinToString("\n\n") {
+            "• ${it.client} – ${it.strategy}\n" +
+                "   Status: ${it.status}" + (if (it.at.isNotBlank()) "  ·  ${it.at}" else "") + "\n" +
+                "   Why: " + it.reason.ifBlank { ErrorWatch.meaning(it.status) } + "\n" +
+                "   Fix: ${ErrorWatch.hint(it.reason)}"
+        } +
+            "\n\n" + ErrorWatch.ADMIN_GUIDE
+        val names = issues.map { "${it.client} · ${it.strategy}" }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("⚠️ ${issues.size} live deployment(s) need attention")
+            .setMessage(msg)
+            .setPositiveButton(if (issues.size == 1) "Open in portal" else "Choose client") { _, _ ->
+                if (issues.size == 1) go(issues[0].url)
+                else MaterialAlertDialogBuilder(this).setTitle("Open which deployment?")
+                    .setItems(names) { _, w -> go(issues[w].url) }.show()
+            }
+            .setNeutralButton("Error Monitor") { _, _ -> go("$BASE/error/monitor") }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private val hideRunnable = Runnable { hideFlash() }

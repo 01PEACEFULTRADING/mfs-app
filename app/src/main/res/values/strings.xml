@@ -64,10 +64,10 @@
     <string name="nav_more">More</string>
     <string name="nav_brokers">Broker &amp; Exch.</string>
     <string name="nav_referrals">Referrals</string>
-    <string name="nav_today">Today</string>
+    <string name="nav_today">Monitor</string>
     <string name="nav_deployed">Deployed</string>
     <string name="nav_users">Clients</string>
-    <string name="today_title">Today\'s Trading</string>
+    <string name="today_title">Live Monitor</string>
     <string name="set_ticker">Market ticker</string>
     <string name="set_ticker_sub">NIFTY, BANK NIFTY, SENSEX, gold, silver, USD/INR and daily updates at the top</string>
     <string name="set_cards">Phone-friendly view</string>

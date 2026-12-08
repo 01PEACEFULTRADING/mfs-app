@@ -160,7 +160,8 @@ data class Snapshot(
     val open: List<Position> = emptyList(),
     val runCount: Int = 0,
     val strategyPnl: Map<String, Double> = emptyMap(),
-    val error: String? = null
+    val error: String? = null,
+    val issues: List<Issue> = emptyList()
 )
 
 object PnlFetcher {
@@ -241,7 +242,10 @@ object PnlFetcher {
                 entryPrice = a.entry, ltp = a.ltp, pnl = a.pnl
             )
         }
-        return Snapshot(ok = true, pnl = total, capital = capital, open = open, runCount = runs, strategyPnl = stratPnl)
+        return Snapshot(
+            ok = true, pnl = total, capital = capital, open = open, runCount = runs, strategyPnl = stratPnl,
+            issues = ErrorWatch.fromClientSummary(data)
+        )
     }
 }
 
@@ -250,6 +254,7 @@ object PnlFetcher {
 object Notif {
     const val CH_LIVE = "live_pnl"
     const val CH_TRADES = "trade_alerts"
+    const val CH_ERRORS = "order_errors"
     const val ID_LIVE = 1001
 
     fun createChannels(c: Context) {
@@ -265,6 +270,13 @@ object Notif {
         nm.createNotificationChannel(
             NotificationChannel(CH_TRADES, c.getString(R.string.ch_trades), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = c.getString(R.string.ch_trades_desc)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+                enableVibration(true)
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_ERRORS, "Order errors", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Alert when a live order needs attention (error, exit pending, blocked)"
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
                 enableVibration(true)
             }

@@ -11,8 +11,8 @@ android {
         applicationId = "com.mallepu.peacefultrading"
         minSdk = 24
         targetSdk = 34
-        versionCode = 12
-        versionName = "1.9.0"
+        versionCode = 15
+        versionName = "1.12.0"
     }
 
     // Two apps from one project: the client app and the owner's admin app.

@@ -172,7 +172,10 @@ class LockActivity : AppCompatActivity() {
 
     private fun openMain() {
         val next = if (BuildConfig.IS_ADMIN || Prefs.consentOk(this)) MainActivity::class.java else ConsentActivity::class.java
-        startActivity(Intent(this, next).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        val i = Intent(this, next).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        // An error alert can ask to open a specific page (for example the client's deployment).
+        intent.getStringExtra(MainActivity.EXTRA_URL)?.let { i.putExtra(MainActivity.EXTRA_URL, it) }
+        startActivity(i)
         finish()
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
