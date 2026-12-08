@@ -165,8 +165,11 @@ td.r,th.r{text-align:right}
  <div class="card sec" id="livec" style="display:none">
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:24px">Live market</h2><span class="st ok" id="livedot">● Live</span><span class="note" id="liveat" style="margin:0"></span></div>
   <div class="idx" id="liveidx" style="margin-top:10px"></div>
-  <h3 style="margin-top:16px">Popular stocks</h3><div class="scroll"><table id="livestk"></table></div>
-  <p class="note">Prices refresh about every 2 minutes during market hours (9:15 AM–3:30 PM) and may be a few minutes behind the exchange. Approximate; check nseindia.com for exact prices.</p>
+  <h3 style="margin-top:16px">Currencies</h3><div class="idx" id="livefx"></div>
+  <h3 style="margin-top:16px">Commodities (international, in ₹)</h3><div class="idx" id="livecom"></div>
+  <div style="display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap"><h3>Nifty 50 stocks</h3><div class="chips" style="margin:0"><button class="chip on" data-lsort="az">A–Z</button><button class="chip" data-lsort="up">Top gainers</button><button class="chip" data-lsort="dn">Top losers</button></div></div>
+  <div class="scroll" style="max-height:420px;overflow:auto"><table id="livestk"></table></div>
+  <p class="note">Prices refresh about every minute during market hours (9:15 AM–3:30 PM) and may be a few minutes behind the exchange. Commodity prices are international rates converted to ₹; MCX prices differ due to duty and taxes. Approximate; check nseindia.com for exact prices.</p>
  </div>
  <div class="sec">
   <h2 id="lasth">Markets at the last close</h2>
@@ -185,12 +188,10 @@ td.r,th.r{text-align:right}
 
 <!-- ALGO -->
 <section class="view" id="v-algo">
- <div class="hero" style="min-height:260px"><div class="txt">
-  <span class="tag" style="background:rgba(255,255,255,.15);color:#fff;align-self:start">PEACEFUL TRADING BY MFS · AI ALGO TRADING</span>
-  <h1>Your algo trading dashboard</h1>
-  <p>Subscribe to MFS strategies, link your broker, see live positions and P&amp;L, and manage your wallet in the Peaceful Trading portal.</p>
-  <div class="chips"><a class="btn gold" href="https://mallepufinancialsolutions.com" target="_blank" rel="noopener">Open algo portal</a><a class="btn" style="background:rgba(255,255,255,.16)" target="_blank" rel="noopener" id="algowa">Talk to Mr Kashi</a></div>
- </div><div class="fig"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="algoc"></g></svg></div></div>
+ <style>.portal{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card);height:calc(100svh - 190px);min-height:520px}.portal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}</style>
+ <div class="pbar"><h1 style="font-size:28px;flex:1;min-width:220px">Peaceful Trading AI Algo</h1><button class="chip" data-preload="algof">↻ Reload</button><a class="chip" href="https://mallepufinancialsolutions.com" target="_blank" rel="noopener">Open full screen</a><a class="btn gold" target="_blank" rel="noopener" id="algowa">Talk to Mr Kashi</a></div>
+ <div class="portal"><iframe id="algof" title="Peaceful Trading algo portal" data-src="https://mallepufinancialsolutions.com" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+ <p class="note">Log in with your algo account here. If login does not stay signed in on iPhone, use Open full screen.</p>
  <div class="grid sec">
   <div class="card"><h3>How it works</h3><ol style="margin:6px 0 0;padding-left:20px"><li>Register on the portal and accept the strategy terms by email OTP.</li><li>Open a broker account (Zebu) and link it.</li><li>Load your wallet and subscribe to a strategy.</li><li>Trades run automatically by rules; you watch from the app.</li></ol></div>
   <div class="card"><h3>Paper trade first</h3><p>Try strategies free with paper trading before using real money, and learn the logic in the Learn tab.</p><a class="btn" href="#learn">Learn the indicators</a></div>
@@ -524,7 +525,7 @@ $('#rail').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-t="${t[0]}">${t[1]}${t
 function route(){const h=(location.hash||'#home').slice(1);const v=TABS.some(t=>t[0]===h)?h:'home';
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('#rail a').forEach(a=>{a.classList.toggle('on',a.dataset.t===v);if(a.dataset.t===v)a.scrollIntoView({block:'nearest',inline:'center'})});
- window.scrollTo(0,0);if(v==='calc')calc();if(v==='company')fin();}
+ window.scrollTo(0,0);document.querySelectorAll('#v-'+v+' iframe[data-src]:not([src])').forEach(f=>f.src=f.dataset.src);if(v==='calc')calc();if(v==='company')fin();}
 addEventListener('hashchange',route);
 
 /* HOME data: NSE/BSE close 4 Dec 2026 */
@@ -548,8 +549,9 @@ tbl('#hi52',['Stock','LTP','52W high'],[['PTCIL','27,625.00','27,720.00'],['DIVI
 tbl('#lo52',['Stock','LTP','52W low'],[['SWIGGY','177.36','174.10'],['KEC','283.75','281.15'],['CREDITACC','939.00','926.15'],['BATAINDIA','597.90','593.40'],['INOXWIND','51.90','51.50']]);
 tbl('#vol',['Stock','Change','Volume'],[['OLAELEC',pc(18.27),'×20.6'],['SWANCORP',pc(5.86),'×16.2'],['BLS',pc(1.83),'×14.6'],['BALRAMCHIN',pc(3.40),'×9.8'],['TIMKEN',pc(-3.64),'×8.7']]);
 
+document.addEventListener('click',e=>{const b=e.target.closest('[data-preload]');if(b){const f=document.getElementById(b.dataset.preload);f.src=f.dataset.src}});
 $('#algowa').href=WA('Hi Mr Kashi, I want to start algo trading with Peaceful Trading by MFS.');
-{let s_=11,h='';const r=()=>(s_=s_*16807%2147483647)/2147483647;let y=170;for(let i=0;i<17;i++){y-=r()*16-6;const up=r()>.32,x=12+i*23,ht=18+r()*40;h+=`<rect x="${x}" y="${y-ht}" width="12" height="${ht}" rx="2" fill="${up?'#5fe39a':'#ff7a7d'}" opacity=".85"/><rect x="${x+5}" y="${y-ht-10}" width="2" height="${ht+20}" fill="${up?'#5fe39a':'#ff7a7d'}"/>`}document.getElementById('algoc').innerHTML=h}
+
 /* LIVE DATA: market.json is refreshed from NSE after every market close by the MFS server job */
 function applyMarket(D){if(!D||!D.idx)return;const dl=D.date?fdl(D.date):'';
  $('#idx').innerHTML=D.idx.map(i=>`<div class="card"><b>${esc(i[0])}</b><div class="v num">${(+i[1]).toLocaleString('en-IN',{minimumFractionDigits:2})}</div><div class="num ${i[2]>=0?'up':'dn'}">${i[2]>=0?'+':''}${(+i[2]).toFixed(2)} (${i[3]>=0?'+':''}${(+i[3]).toFixed(2)}%)</div></div>`).join('');
@@ -573,10 +575,16 @@ function spark(a,up){if(!a||a.length<3)return '';const mn=Math.min(...a),mx=Math
 function applyLive(L){if(!L||!L.idx||!L.idx.length)return;const age=(Date.now()/1000-(L.ts||0))/60,ist=new Date(Date.now()+(330+new Date().getTimezoneOffset())*6e4),open=ist.getDay()>0&&ist.getDay()<6&&(ist.getHours()*60+ist.getMinutes())>=555&&(ist.getHours()*60+ist.getMinutes())<=930;
  $('#livec').style.display='';$('#livedot').textContent=open&&age<15?'● Live':open?'● Updating…':'● Market closed';$('#livedot').className='st '+(open&&age<15?'ok':'wait');$('#liveat').textContent='Last updated '+(L.at||'');
  $('#liveidx').innerHTML=L.idx.map(i=>`<div class="card"><b>${esc(i[0])}</b><div class="v num">${(+i[1]).toLocaleString('en-IN',{minimumFractionDigits:2})}</div><div class="num ${i[2]>=0?'up':'dn'}">${i[2]>=0?'+':''}${(+i[2]).toFixed(2)} (${i[3]>=0?'+':''}${(+i[3]).toFixed(2)}%)</div>${spark(i[5],i[2]>=0)}</div>`).join('');
- if(L.stk)tbl('#livestk',['Stock','Price','Change'],L.stk.map(r=>[esc(r[0]),(+r[1]).toLocaleString('en-IN',{minimumFractionDigits:2}),pc(+r[2])]));
+ window._L=L;drawStk();
+ const mini=a=>a.map(x=>`<div class="card" style="padding:12px"><b>${esc(x[0])}</b><div class="num" style="font:600 19px Outfit,sans-serif">${x[1]}</div><div class="num ${x[2]>=0?'up':'dn'}">${x[2]>=0?'+':''}${(+x[2]).toFixed(2)}%</div></div>`).join('');
+ if(L.fx)$('#livefx').innerHTML=mini(L.fx.map(f=>[f[0],(f[0].includes('Bitcoin')?'₹':'')+(+f[1]).toLocaleString('en-IN',{maximumFractionDigits:f[1]<10?4:2}),f[2]]));
+ if(L.com)$('#livecom').innerHTML=mini(L.com.map(c=>[c[0]+' · '+c[1],'₹'+Math.round(c[2]).toLocaleString('en-IN'),c[3]]));
  $('#lasth').textContent='Previous close and sectors';
  if(L.com&&L.com.length){const m={};L.com.forEach(c=>m[c[0]]=c);document.querySelectorAll('#comm [data-cm]').forEach(el=>{const c=m[el.dataset.cm.replace(' mini','')];if(c&&c[2]){el.querySelector('.cp').textContent='₹'+Math.round(c[2]).toLocaleString('en-IN');const ch=el.querySelector('.cc');ch.textContent=(c[3]>=0?'+':'')+c[3].toFixed(2)+'% · intl $'+c[4];ch.className='note cc '+(c[3]>=0?'up':'dn')}});$('#commnote').textContent='International prices converted to ₹ at USD/INR '+(L.usdinr||'')+', updated '+(L.at||'')+'. MCX prices differ because of import duty and taxes; check mcxindia.com for exact MCX prices.'}}
-let liveTs=0;function loadLive(){if(!window.fetch)return;const use=L=>{if(L&&L.ts&&L.ts>=liveTs){liveTs=L.ts;try{applyLive(L)}catch(e){}}};
+let liveTs=0;let lsort='az';function drawStk(){const L=window._L;if(!L||!L.stk)return;let a=L.stk.slice();if(lsort==='up')a.sort((x,y)=>y[2]-x[2]);else if(lsort==='dn')a.sort((x,y)=>x[2]-y[2]);else a.sort((x,y)=>x[0]<y[0]?-1:1);
+ tbl('#livestk',['Stock','Price','Change'],a.map(r=>[esc(r[0]),(+r[1]).toLocaleString('en-IN',{minimumFractionDigits:2}),pc(+r[2])]))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lsort]');if(b){lsort=b.dataset.lsort;document.querySelectorAll('[data-lsort]').forEach(x=>x.classList.toggle('on',x===b));drawStk()}});
+function loadLive(){if(!window.fetch)return;const use=L=>{if(L&&L.ts&&L.ts>=liveTs){liveTs=L.ts;try{applyLive(L)}catch(e){}}};
  fetch('https://raw.githubusercontent.com/01PEACEFULTRADING/mfs-app/live/live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(use).catch(()=>{});
  fetch('data/live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(use).catch(()=>{})}
 /* COMMODITIES */
@@ -912,7 +920,7 @@ function adView(){const b=$('#adbody');if(store.role!=='admin'){b.innerHTML=`<di
  let h=`<div class="chips">${T.map(t=>`<button class="chip ${t===atab?'on':''}" data-atab="${t}">${t}${t==='Approvals'&&pend.length+lv.length+rs.length+acc.length?' ('+(pend.length+lv.length+rs.length+acc.length)+')':''}</button>`).join('')}</div>`;
  if(atab==='Dashboard'){const L=H.leads;h+=`<div class="idx">${[['Active employees',E.filter(e=>e.status==='active').length],['Pending approvals',pend.length+lv.length+rs.length+acc.length],['Open leads',L.filter(l=>!/Won|Lost/.test(l.status)).length],['Won this month',L.filter(l=>l.status==='Won').length],['Present today',H.att.filter(a=>a.date===today()).length]].map(x=>`<div class="card"><b>${x[0]}</b><div class="v num">${x[1]}</div></div>`).join('')}</div>
   <div class="card sec"><h3>Leads by product</h3><div class="bars">${[...new Set(L.map(l=>l.prod))].map(p=>{const n=L.filter(l=>l.prod===p).length;return `<div class="row"><span>${esc(p)}</span><span class="trk"><i style="left:0;width:${n/L.length*100}%;background:var(--leaf)"></i></span><span class="num">${n}</span></div>`}).join('')||'<p class="note">No leads yet</p>'}</div></div>`}
- if(atab==='Algo admin')h+=`<div class="grid"><div class="card hl"><h3>Algo admin portal</h3><p>Clients, strategies, deployments, wallets and P&amp;L for Peaceful Trading by MFS.</p><a class="btn" href="https://mallepu-admin.tradetron.tech" target="_blank" rel="noopener">Open algo admin portal</a></div><div class="card"><h3>Client algo portal</h3><p>See exactly what clients see.</p><a class="btn gold" href="https://mallepufinancialsolutions.com" target="_blank" rel="noopener">Open client portal</a></div></div>`;
+ if(atab==='Algo admin')h+=`<div class="pbar"><b style="flex:1">Algo admin portal</b><button class="chip" data-preload="adalgof">↻ Reload</button><a class="chip" href="https://mallepu-admin.tradetron.tech" target="_blank" rel="noopener">Open full screen</a><a class="chip" href="#algo">Client view</a></div><div class="portal"><iframe id="adalgof" title="Algo admin portal" src="https://mallepu-admin.tradetron.tech" data-src="https://mallepu-admin.tradetron.tech"></iframe></div>`;
  if(atab==='Approvals'){h+=`<div class="grid">`;
   h+=pend.map(e=>`<div class="card hl"><h3>New joiner: ${esc(e.name)}</h3><p class="note" style="margin-top:0">${e.id} · ${esc(e.phone)} · ${esc(e.email)}<br>Docs: ${(e.docs||[]).map(esc).join(', ')||'none'} · Expects ₹${(+e.expect).toLocaleString('en-IN')}</p><div class="row2">${inp('a_des_'+e.id,'Designation','Relationship Executive')}${inp('a_fix_'+e.id,'Fixed pay (₹/month)','5000','number')}${inp('a_tgt_'+e.id,'Total on target (₹/month)',e.expect||20000,'number')}${inp('a_join_'+e.id,'Joining date',today(),'date')}</div><div class="chips"><button class="btn" data-approve="${e.id}">Approve and send offer</button><button class="chip" data-reject="${e.id}">Reject</button></div></div>`).join('');
   h+=acc.map(e=>`<div class="card hl"><h3>${esc(e.name)} accepted the offer</h3><p>OTP accepted ${esc(e.otpAt)}. Joining ${fdate(e.join)}.</p><button class="btn" data-appt="${e.id}">Release appointment letter</button></div>`).join('');

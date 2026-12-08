@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -47,6 +48,9 @@ class MainActivity : Activity() {
             allowFileAccess = false
             userAgentString = "$userAgentString MFSMitraApp/${BuildConfig.VERSION_NAME}"
         }
+        // keep the algo portal signed in when it runs inside the app
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
         val home = Uri.parse(BuildConfig.BASE_URL).host
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {

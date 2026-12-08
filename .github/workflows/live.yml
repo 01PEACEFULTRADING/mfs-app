@@ -1,4 +1,4 @@
-name: Live market prices (every 2 min in market hours)
+name: Live market prices (every minute in market hours)
 
 # GitHub delays cron runs, so each run keeps looping every 2 minutes until the market closes
 # (or ~5h45m, the job limit). Extra start times make sure a loop is always running from 9:00 AM IST.
@@ -47,5 +47,5 @@ jobs:
               git push -q -f origin live && git update-ref -d HEAD 2>/dev/null; git rm -q --cached live.json 2>/dev/null
               echo "pushed at $now"
             fi
-            sleep 120
+            sleep 55
           done
