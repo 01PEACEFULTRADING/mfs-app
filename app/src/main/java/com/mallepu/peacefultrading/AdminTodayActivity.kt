@@ -32,21 +32,25 @@ import java.util.concurrent.Executors
 import kotlin.math.abs
 
 /**
- * Admin only: every client strategy that traded today.
- * Strategies with open positions are listed first, closed ones below.
- * Read-only: tapping a card opens that client's deployments page in the admin portal,
- * where the owner decides what to do.
+ * Admin only: the Live Monitor (main screen of the admin app).
+ * Deployments that need attention (error / exit pending / blocked) come first with the reason and a fix,
+ * then strategies with open positions, then closed ones.
+ * Actions (Exit, Pause, Resume, Clear Errors & Retry) are done with Tradetron's own buttons:
+ * "Manage" opens that deployment in the admin portal. The app never places or cancels orders by itself.
  */
 class AdminTodayActivity : AppCompatActivity() {
 
     data class Leg(val raw: String, val instrument: String, val netQty: Double, val entry: Double, val ltp: Double, val pnl: Double, val lastTime: String)
     data class Row(
         val strategyId: Long, val user: String, val email: String, val strategy: String, val status: String,
-        val execution: String, val pnl: Double, val legs: List<Leg>, val profileUrl: String
+        val execution: String, val pnl: Double, val legs: List<Leg>, val profileUrl: String, val phone: String = ""
     ) {
         val open get() = legs.any { abs(it.netQty) > 0.0001 }
     }
-    data class Result(val ok: Boolean, val rows: List<Row> = emptyList(), val loggedOut: Boolean = false, val error: String = "")
+    data class Result(
+        val ok: Boolean, val rows: List<Row> = emptyList(), val loggedOut: Boolean = false, val error: String = "",
+        val attention: List<Issue> = emptyList(), val phones: Map<Long, String> = emptyMap()
+    )
 
     private val base = MainActivity.ADMIN_BASE
     private val ui = Handler(Looper.getMainLooper())
@@ -192,7 +196,20 @@ class AdminTodayActivity : AppCompatActivity() {
                 page++
             } while (page <= last && page <= 40)
 
-            Result(true, build(info, positions.values.toList()))
+            // Deployments that need attention (error / exit pending / blocked), even with no position today,
+            // with the reason read from each one's notification log.
+            val attention = info.values.filter { ErrorWatch.isProblem(it.optString("status")) }.map { s ->
+                val sid = s.optLong("id")
+                val u = s.optJSONObject("user"); val t = s.optJSONObject("template")
+                val (why, at) = ErrorWatch.fetchReason(base, sid)
+                Issue(
+                    sid, u?.optString("name").orEmpty().ifBlank { "Client" }, u?.optString("email").orEmpty(),
+                    Fmt.shortName(t?.optString("name").orEmpty().ifBlank { "Strategy #$sid" }), s.optString("status"),
+                    s.optString("profile_url").ifBlank { "$base/all-deployed/list" }, why, at
+                )
+            }
+            val phones = info.mapValues { (_, s) -> phoneOf(s.optJSONObject("user")) }.filterValues { it.isNotBlank() }
+            Result(true, build(info, positions.values.toList()), attention = attention, phones = phones)
         } catch (e: LoggedOut) {
             Result(false, loggedOut = true)
         } catch (e: Exception) {
@@ -264,16 +281,22 @@ class AdminTodayActivity : AppCompatActivity() {
         summary.text = "Today's P&L: ${Fmt.inr(total)}   ·   ${open.size} open · ${closed.size} closed\nUpdated $upd (auto-refresh)"
         summary.setTextColor(color(if (total >= 0) R.color.profit_dark else R.color.loss_dark))
 
+        if (r.attention.isNotEmpty()) {
+            list.addView(header("⚠️  NEEDS ATTENTION (${r.attention.size})"))
+            r.attention.forEach { list.addView(attentionCard(it, r.phones[it.sid].orEmpty())) }
+        } else if (execution != "PAPER TRADING") {
+            list.addView(okBanner())
+        }
         if (r.rows.isEmpty()) {
             list.addView(note("No trades today for this view."))
             return
         }
         list.addView(header("🟢  OPEN POSITIONS (${open.size})"))
         if (open.isEmpty()) list.addView(note("No open positions right now."))
-        open.forEach { list.addView(card(it)) }
+        open.forEach { list.addView(card(it, r.phones[it.strategyId].orEmpty())) }
         list.addView(header("✅  CLOSED TODAY (${closed.size})"))
         if (closed.isEmpty()) list.addView(note("Nothing closed yet today."))
-        closed.forEach { list.addView(card(it)) }
+        closed.forEach { list.addView(card(it, r.phones[it.strategyId].orEmpty())) }
     }
 
     private fun header(t: String) = TextView(this).apply {
@@ -285,18 +308,14 @@ class AdminTodayActivity : AppCompatActivity() {
         text = t; textSize = 13f; setTextColor(color(R.color.muted)); setPadding(dp(4), dp(2), dp(4), dp(8))
     }
 
-    private fun card(r: Row): View {
+    private fun card(r: Row, phone: String = ""): View {
         val card = MaterialCardView(this).apply {
             radius = dp(14).toFloat(); cardElevation = 0f; strokeWidth = dp(1)
             strokeColor = color(if (r.open) R.color.brand_light else R.color.line)
             setCardBackgroundColor(color(R.color.white))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
             isClickable = true
-            setOnClickListener {
-                startActivity(Intent(this@AdminTodayActivity, MainActivity::class.java)
-                    .putExtra(MainActivity.EXTRA_URL, r.profileUrl)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-            }
+            setOnClickListener { openPortal(r.profileUrl) }
         }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
         card.addView(box)
@@ -356,11 +375,87 @@ class AdminTodayActivity : AppCompatActivity() {
             row.addView(bottom)
             box.addView(row)
         }
-        box.addView(TextView(this).apply {
-            text = "Tap to open this client's deployments in the portal ›"
-            textSize = 11.5f; setTextColor(color(R.color.brand)); setPadding(0, dp(8), 0, 0)
-        })
+        box.addView(actionRow(r.profileUrl, phone, r.user))
         return card
+    }
+
+    /* ---------------- Monitor: attention cards and actions ---------------- */
+
+    /** Opens the deployment in the admin portal, where Tradetron's own Exit / Pause / Resume / Clear Errors & Retry buttons are. */
+    private fun openPortal(url: String) {
+        startActivity(Intent(this, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_URL, url)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+    }
+
+    private fun phoneOf(u: JSONObject?): String {
+        if (u == null) return ""
+        for (k in listOf("mobile", "phone", "mobile_no", "phone_no", "contact_no", "contact", "mobile_number", "phone_number")) {
+            val v = u.optString(k).filter { it.isDigit() }
+            if (v.length >= 10) return v.takeLast(10)
+        }
+        return ""
+    }
+
+    private fun pillButton(label: String, bg: String, fg: String, onClick: () -> Unit) = TextView(this).apply {
+        text = label; textSize = 13f; setTypeface(typeface, Typeface.BOLD)
+        setTextColor(android.graphics.Color.parseColor(fg)); gravity = Gravity.CENTER
+        setPadding(dp(12), dp(8), dp(12), dp(8))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(18).toFloat(); setColor(android.graphics.Color.parseColor(bg))
+        }
+        isClickable = true
+        setOnClickListener { onClick() }
+        layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8); topMargin = dp(8) }
+    }
+
+    /** Manage (Exit · Pause · Resume · Retry in the portal) + WhatsApp client when a number is on file. */
+    private fun actionRow(url: String, phone: String, client: String): View {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        row.addView(pillButton("⚙ Manage · Exit / Pause / Retry", "#08263A", "#FFFFFF") { openPortal(url) })
+        if (phone.isNotBlank()) row.addView(pillButton("💬 WhatsApp", "#E6F4EA", "#137333") {
+            val msg = android.net.Uri.encode("Hi $client, this is MFS (Peaceful Trading). About your strategy today: ")
+            try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://wa.me/91$phone?text=$msg"))) } catch (_: Exception) { }
+        })
+        return android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) }
+    }
+
+    private fun attentionCard(i: Issue, phone: String): View {
+        val card = MaterialCardView(this).apply {
+            radius = dp(14).toFloat(); cardElevation = 0f; strokeWidth = dp(2)
+            strokeColor = android.graphics.Color.parseColor("#D93025")
+            setCardBackgroundColor(android.graphics.Color.parseColor("#FFF5F4"))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
+        }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
+        card.addView(box)
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        names.addView(TextView(this).apply { text = i.client; textSize = 15.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(color(R.color.ink)) })
+        names.addView(TextView(this).apply { text = i.strategy; textSize = 12.5f; setTextColor(color(R.color.muted)) })
+        top.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(statusChip(i.status))
+        box.addView(top)
+        fun line(label: String, value: String, bold: Boolean = false) = box.addView(TextView(this).apply {
+            text = "$label  $value"; textSize = 13f; setTextColor(color(R.color.ink)); setPadding(0, dp(6), 0, 0)
+            if (bold) setTypeface(typeface, Typeface.BOLD)
+        })
+        if (i.at.isNotBlank()) line("🕒", i.at)
+        line("❓ Why:", i.reason.ifBlank { ErrorWatch.meaning(i.status) }, true)
+        line("🛠 Fix:", ErrorWatch.hint(i.reason))
+        box.addView(actionRow(i.url, phone, i.client))
+        return card
+    }
+
+    private fun okBanner() = TextView(this).apply {
+        text = "✅  All live client deployments are OK — no error, exit pending or blocked."
+        textSize = 13f; setTypeface(typeface, Typeface.BOLD)
+        setTextColor(android.graphics.Color.parseColor("#137333"))
+        setPadding(dp(14), dp(10), dp(14), dp(10))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat(); setColor(android.graphics.Color.parseColor("#E6F4EA"))
+        }
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8); bottomMargin = dp(4) }
     }
 
     private fun num(v: Double) = String.format(Locale.US, "%.2f", v)

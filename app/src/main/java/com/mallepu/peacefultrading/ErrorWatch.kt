@@ -74,8 +74,10 @@ object ErrorWatch {
 
     /** Short, calm message for clients (no technical detail, no action asked from them). */
     fun clientText(i: Issue) =
-        "${i.strategy}: an order needs attention. Our team has been alerted and is checking it. " +
-            "Please don't change anything in your broker account. Call / WhatsApp 9505 789 689 if you have questions."
+        "${i.strategy}\nStatus: ${i.status}" + (if (i.at.isNotBlank()) "  ·  ${i.at}" else "") +
+            "\nReason: " + i.reason.ifBlank { "the broker did not complete an order." } +
+            "\nWhat to do: ${clientHint(i.reason)}" +
+            "\nQuestions? Call / WhatsApp 9505 789 689."
 
     private val errWords = Regex("(?i)(error|not_ok|reject|fail|insufficient|exception|invalid|margin|denied|timeout|timed out|rms|blocked)")
     private val emsg = Regex("""['"]emsg['"]\s*:\s*['"]([^'"]+)""")
@@ -108,7 +110,7 @@ object ErrorWatch {
     } catch (e: Exception) { "" }
 
     /** Reads the deployment's notification log in the admin portal and picks the newest error line. */
-    private fun fetchReason(base: String, sid: Long): Pair<String, String> = try {
+    fun fetchReason(base: String, sid: Long): Pair<String, String> = try {
         val arr = get(base, "/all-deployed/strategy/notification/$sid").optJSONArray("data") ?: JSONArray()
         var pick: JSONObject? = null
         for (i in 0 until arr.length()) {
@@ -206,6 +208,69 @@ object ErrorWatch {
             )
         }
         return out
+    }
+
+    /** Client-friendly next step, from the reason text. */
+    fun clientHint(reason: String): String {
+        val r = reason.lowercase()
+        return when {
+            Regex("margin|insufficient|fund|balance").containsMatchIn(r) -> "Please add funds to your Zebu trading account. Our team will retry the order after that."
+            Regex("token|session|login|auth|unauthori|expired").containsMatchIn(r) -> "Your broker login has expired. Please log in to your broker again from the app (Brokers). Our team will retry after that."
+            else -> "Our team has been alerted and is fixing it. Please don't change anything in your broker account."
+        }
+    }
+
+    /** Reads a client's own notification log (same data as the website's notification button). */
+    private fun clientReason(base: String, sid: Long): Pair<String, String> {
+        val paths = listOf(
+            "/end-points/deployed/strategy/notification/$sid",
+            "/end-points/deployed/notification/$sid",
+            "/end-points/strategy/notification/$sid"
+        )
+        for (p in paths) {
+            try {
+                val arr = get(base, p).optJSONArray("data") ?: continue
+                var pick: JSONObject? = null
+                for (i in 0 until arr.length()) {
+                    val m = arr.optJSONObject(i) ?: continue
+                    if (errWords.containsMatchIn(m.optString("message"))) { pick = m; break }
+                }
+                val m = pick ?: arr.optJSONObject(0) ?: continue
+                return cleanReason(m.optString("message")) to istTime(m.optString("timestamp"))
+            } catch (_: Exception) { }
+        }
+        return "" to ""
+    }
+
+    /** Client: the client's own deployments (same list the website dashboard loads), with reasons for any error. */
+    fun fetchClient(): Check {
+        val base = PnlFetcher.BASE
+        return try {
+            val out = ArrayList<Issue>()
+            var page = 1
+            var last = 1
+            do {
+                val d = get(base, "/end-points/deployed/list?page=$page").optJSONObject("data") ?: break
+                val arr = d.optJSONArray("data") ?: JSONArray()
+                for (i in 0 until arr.length()) {
+                    val s = arr.optJSONObject(i) ?: continue
+                    val st = s.optString("status")
+                    if (!isProblem(st)) continue
+                    val sid = s.optLong("id")
+                    val name = s.optJSONObject("template")?.optString("name").orEmpty()
+                        .ifBlank { s.optString("template_name") }.ifBlank { s.optString("name") }.ifBlank { "Strategy" }
+                    val (why, at) = clientReason(base, sid)
+                    out += Issue(sid, "", "", Fmt.shortName(name), st, "$base/dashboard", why, at)
+                }
+                last = d.optJSONObject("pagination")?.optInt("last_page", 1) ?: 1
+                page++
+            } while (page <= last && page <= 10)
+            Check(out)
+        } catch (e: LoggedOut) {
+            Check(null, loggedOut = true)
+        } catch (e: Exception) {
+            Check(null)
+        }
     }
 
     /* ----- memory: which issues were already reported ----- */

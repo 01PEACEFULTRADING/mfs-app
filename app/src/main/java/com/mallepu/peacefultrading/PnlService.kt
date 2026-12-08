@@ -22,6 +22,9 @@ import androidx.core.content.ContextCompat
  * entry and exit. Polls every 30 s in market hours, every 15 min otherwise.
  */
 class PnlService : Service() {
+    private var lastListCheck = 0L
+    private var listIssues: List<Issue> = emptyList()
+
 
     private lateinit var thread: HandlerThread
     private lateinit var handler: Handler
@@ -104,7 +107,14 @@ class PnlService : Service() {
         update(title, text, s)
 
         // ----- order-error alerts (always on: they matter even if trade alerts are off) -----
-        val (fresh, resolved) = ErrorWatch.update(this, s.issues)
+        // Check the client's deployment list (with reasons) once a minute; between checks keep the last result.
+        val nowMs = System.currentTimeMillis()
+        if (nowMs - lastListCheck >= 60_000L) {
+            lastListCheck = nowMs
+            ErrorWatch.fetchClient().issues?.let { listIssues = it }
+        }
+        val issues = (listIssues + s.issues).distinctBy { it.sid }
+        val (fresh, resolved) = ErrorWatch.update(this, issues)
         fresh.forEach { i ->
             ErrorWatch.notify(this, ErrorWatch.notifId(i), "⚠️ Order needs attention · ${i.strategy}", ErrorWatch.clientText(i), i.url)
         }

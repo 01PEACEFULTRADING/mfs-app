@@ -154,6 +154,10 @@ class MainActivity : AppCompatActivity() {
         } else {
             ReferralEngine.schedule(this)
             AdminWatchService.start(this)
+            // The admin app opens on the Live Monitor (positions, errors, actions); Dashboard stays one tap back.
+            if (savedInstanceState == null && intent.getStringExtra(EXTRA_URL) == null) {
+                startActivity(Intent(this, AdminTodayActivity::class.java))
+            }
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -195,10 +199,10 @@ class MainActivity : AppCompatActivity() {
         shownThisResume = false
         // Every time the app is opened, show any order that still needs attention again.
         shownIssueKeys = emptySet()
-        if (BuildConfig.IS_ADMIN) io.execute {
-            val r = ErrorWatch.fetchAdmin()
+        io.execute {
+            val r = if (BuildConfig.IS_ADMIN) ErrorWatch.fetchAdmin() else ErrorWatch.fetchClient()
             val list = r.issues ?: return@execute
-            ErrorWatch.update(this, list)
+            if (BuildConfig.IS_ADMIN) ErrorWatch.update(this, list)
             ui.post { showIssues(list, false) }
         }
         ui.removeCallbacks(poll)
@@ -462,7 +466,7 @@ class MainActivity : AppCompatActivity() {
                 MoreSheet.Featured("📇", "CRM – follow-ups & messages", "Website sign-ups + client contacts · WhatsApp · reminders", "#137333", "#FFFFFF") { startActivity(Intent(this, CrmActivity::class.java)) },
                 MoreSheet.Featured("📊", "Today's strategy results", "After market · internal review only", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, CrmResultsActivity::class.java)) },
                 MoreSheet.Featured("📋", "Client strategies (all created)", "Every client's strategy · status · validity · fees · code", "#0E3B53", "#FFFFFF") { startActivity(Intent(this, AdminStrategyFeesActivity::class.java)) },
-                MoreSheet.Featured("📈", "Today's Trading", "Open positions first, closed below", "#08263A", "#FFFFFF") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
+                MoreSheet.Featured("📈", "Live Monitor", "Errors first · open positions · closed · manage", "#08263A", "#FFFFFF") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
                 MoreSheet.Featured("🎁", "Referral rewards (auto)", "Daily 10 AM check · ₹ credits", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, AdminReferralsActivity::class.java)) }
             ),
             listOf(
