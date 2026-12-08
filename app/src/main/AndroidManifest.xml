@@ -83,6 +83,15 @@
                 android:value="Shows the user's own live trading P&amp;L and entry/exit alerts from their logged-in account" />
         </service>
 
+        <service
+            android:name=".AdminWatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Owner app: watches the owner's client deployments and alerts when a live order needs attention" />
+        </service>
+
         <receiver
             android:name=".BootReceiver"
             android:exported="true">

@@ -103,6 +103,15 @@ class PnlService : Service() {
         }
         update(title, text, s)
 
+        // ----- order-error alerts (always on: they matter even if trade alerts are off) -----
+        val (fresh, resolved) = ErrorWatch.update(this, s.issues)
+        fresh.forEach { i ->
+            ErrorWatch.notify(this, ErrorWatch.notifId(i), "⚠️ Order needs attention · ${i.strategy}", ErrorWatch.clientText(i), i.url)
+        }
+        resolved.forEach { i ->
+            ErrorWatch.notify(this, ErrorWatch.notifId(i), "✅ Order issue resolved · ${i.strategy}", "Everything is running normally again.", null)
+        }
+
         // ----- entry / exit alerts -----
         val nowOpen = s.open.associateBy { it.key }
         if (!initialised) {
@@ -204,7 +213,7 @@ class PnlService : Service() {
 /** Restarts live P&L after the phone reboots or the app updates. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (BuildConfig.IS_ADMIN) { ReferralEngine.schedule(context); CrmEngine.schedule(context); return }
+        if (BuildConfig.IS_ADMIN) { ReferralEngine.schedule(context); CrmEngine.schedule(context); AdminWatchService.start(context); return }
         if (Prefs.hasPin(context)) PnlService.start(context)
     }
 }
