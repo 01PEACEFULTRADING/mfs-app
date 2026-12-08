@@ -52,7 +52,8 @@ jobs:
           git config user.name "MFS Bot"
           git config user.email "peacefultradingbymfs@gmail.com"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
-          for f in live.json posts.json posted.json; do curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/live/$f?t=$(date +%s)" -o $f || true; done
+          # keep today's updates and images from the live branch
+          git fetch -q --depth 1 origin live && git checkout -q FETCH_HEAD -- . 2>/dev/null; git rm -r -q --cached . 2>/dev/null; ls
           while true; do
             now=$(TZ=Asia/Kolkata date +%H%M); dow=$(TZ=Asia/Kolkata date +%u)
             if [ "$dow" -gt 5 ] || [ "$now" -gt 2335 ]; then echo "MCX and currency markets closed ($now), stopping"; break; fi
