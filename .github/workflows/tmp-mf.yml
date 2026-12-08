@@ -1,8 +1,0 @@
-name: tmp mf check
-on: workflow_dispatch
-jobs:
-  c:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          for u in https://www.amfiindia.com/spages/NAVAll.txt https://portal.amfiindia.com/spages/NAVAll.txt "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=08-Dec-2025"; do echo "== $u"; curl -sL -A "Mozilla/5.0" "$u" -o f.txt -w "%{http_code} %{size_download}\n"; head -c 400 f.txt; echo; grep -m3 "Open Ended" f.txt; done

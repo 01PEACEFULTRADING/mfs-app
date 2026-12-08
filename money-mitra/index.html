@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MFS Money Mitra</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b5d3f">
+<meta name="theme-color" content="#0f1f3d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MFS Mitra">
@@ -20,7 +20,7 @@
    COLOUR deep emerald ground, leaf green, candle red, saffron gold accent
    TYPE Outfit 600 display + Inter text (+ Noto Telugu / Devanagari)
    LAYOUT app shell: brand bar, scrolling tab rail, one view at a time; cards wrap 1-3 columns */
-:root{color-scheme:light dark;--bg:light-dark(#f4f8f5,#06140f);--card:light-dark(#ffffff,#0d2219);--ink:light-dark(#0b1f17,#e8f3ec);--mut:light-dark(#4d6359,#98b3a6);--line:light-dark(#d7e5dc,#1d3a2d);--em:#0b5d3f;--em2:#063a28;--leaf:#1fb86a;--red:#e5484d;--gold:#f2a516;--soft:light-dark(#e6f4ec,#0f2c20)}
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fc,#0a0f1e);--card:light-dark(#ffffff,#121a2e);--ink:light-dark(#0f1a33,#e8ecf7);--mut:light-dark(#56607a,#9aa6c2);--line:light-dark(#dfe4f0,#232d47);--em:#1d5fd6;--em2:#0f1f3d;--leaf:#16a56a;--red:#e5484d;--gold:#f2a516;--soft:light-dark(#eef2fb,#18213a);--c1:#16a56a;--c2:#1d5fd6;--c3:#7c4dff;--c4:#f0782a;--c5:#0ea5a5;--c6:#e0457b;--c7:#c98a00;--c8:#3f51b5}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -35,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.top{background:linear-gradient(135deg,var(--em2),var(--em));color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.top{background:linear-gradient(120deg,#0f1f3d 0%,#173a6a 58%,#0b6b4a 100%);color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .brand{display:flex;align-items:center;gap:12px;padding:10px 0}
 .brand svg{width:44px;height:44px;flex:none}
 .bn b{display:block;font:700 17px/1.1 Outfit,sans-serif;letter-spacing:.02em}
@@ -62,7 +62,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .gate{display:none}.gated .gate{display:block}.gated .gbody{display:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:20;padding:16px}.modal.on{display:grid}
 .modal .card{max-width:480px;width:100%;max-height:90vh;overflow:auto}
-.hl{background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 30%,var(--card)),var(--card));border:1px solid var(--gold)}
+.hl{background:linear-gradient(135deg,color-mix(in srgb,var(--c2) 10%,var(--card)),color-mix(in srgb,var(--gold) 10%,var(--card)));border:1px solid color-mix(in srgb,var(--c2) 35%,var(--line))}
 .price{display:inline-block;background:var(--gold);color:#241500;font-weight:700;border-radius:99px;padding:2px 10px;font-size:13px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
@@ -73,7 +73,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
  <form id="loginf">
  <h2 style="font-size:26px">Log in to MFS</h2>
  <p class="lead">Use your registered email. Screeners, Company 360 and paid tools open after you accept the terms.</p>
+ <div class="f"><label for="lname">Your name</label><input id="lname" required placeholder="Full name"></div>
  <div class="f"><label for="lmail">Registered email</label><input id="lmail" type="email" required placeholder="you@example.com"></div>
+ <div class="row2"><div class="f"><label for="ldob">Date of birth (optional)</label><input id="ldob" type="date"></div><div class="f"><label for="lann">Wedding anniversary (optional)</label><input id="lann" type="date"></div></div>
  <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0"><input type="checkbox" id="lterms" required style="margin-top:4px">I accept the MFS terms and conditions. I understand all data and analysis are for information only, may be delayed or inaccurate, and that my investment decisions are my own responsibility.</label>
  <div class="chips"><button class="btn">Log in</button><button type="button" class="chip" id="lclose">Cancel</button></div>
  <p class="note">Preview only: the installed app sends an OTP to the email to confirm.</p>
@@ -104,15 +106,15 @@ td.r,th.r{text-align:right}
 .lockbox{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px}
 .lockbox div{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:14px 18px;max-width:300px;box-shadow:0 6px 24px rgba(0,0,0,.15)}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--em);font-weight:600}
-:root[data-theme=dark] .tag{color:#7ee2a8}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#7ee2a8}}
+:root[data-theme=dark] .tag{color:#9db8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#9db8ff}}
 .disc{font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);margin-top:28px;padding-top:12px}
 </style>
 <main class="wrap">
 
 <!-- HOME -->
 <style>
-.hero{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,#04261a 0%,#0b5d3f 55%,#138a5c 100%);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:330px}
+.hero{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#0f1f3d 0%,#22407a 50%,#0e7a57 100%);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:330px}
 .hero .txt{padding:clamp(20px,4vw,40px);display:flex;flex-direction:column;justify-content:center;gap:12px;z-index:1}
 .hero h1{font-size:clamp(30px,4.4vw,48px)}
 .hero p{margin:0;opacity:.88;max-width:42ch}
@@ -136,8 +138,8 @@ td.r,th.r{text-align:right}
  <div class="hero">
   <div class="txt">
    <span class="tag" style="background:rgba(255,255,255,.15);color:#fff;align-self:start">Trade smart, trade peacefully. Grow consistently.</span>
-   <h1>Every market, every money question, in one calm place</h1>
-   <p>Indices, commodities, screeners, company reports, calculators, insurance and a stock market course in Telugu, English and Hindi.</p>
+   <h1>Your financial supermarket: every money need, one trusted person</h1>
+   <p>Algo trading, stocks and IPOs, mutual funds, insurance, loans, bonds and learning, all in one app with Mr Kashi as your single point of contact.</p>
    <div class="chips"><a class="btn gold" href="#screeners" style="text-decoration:none">Open screeners</a><a class="btn" href="#learn" style="text-decoration:none;background:rgba(255,255,255,.16)">Start learning</a></div>
   </div>
   <div class="fig"><svg viewBox="0 0 520 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -161,7 +163,10 @@ td.r,th.r{text-align:right}
   </svg></div>
  </div>
  <a class="card hl sec" href="#algo" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0f7a50"/><rect x="11" y="22" width="5" height="14" rx="1" fill="#7ee2a8"/><rect x="21" y="15" width="5" height="21" rx="1" fill="#7ee2a8"/><rect x="31" y="10" width="5" height="26" rx="1" fill="#f2a516"/></svg><div style="flex:1"><b>Peaceful Trading AI Algo</b><div class="note" style="margin:0">Open your algo dashboard: strategies, positions and wallet.</div></div><span class="btn gold">Open</span></a>
+ <a class="card sec" href="https://oa.zebuetrade.com/?ref=ZR1931" target="_blank" rel="noopener" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border:2px solid var(--leaf)"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="6" fill="#0f7a50"/><rect x="10" y="16" width="16" height="3" rx="1.5" fill="#fff"/><rect x="10" y="23" width="24" height="3" rx="1.5" fill="#7ee2a8"/><rect x="10" y="30" width="12" height="3" rx="1.5" fill="#f2a516"/></svg><div style="flex:1"><b>Open your Demat &amp; trading account free</b><div class="note" style="margin:0">Zero account opening charges · ₹20 per executed order · via MFS (Zebu partner)</div></div><span class="btn">Open now</span></a>
  <div class="card hl sec" id="instc" style="display:none;align-items:center;gap:14px;flex-wrap:wrap"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0f7a50"/><circle cx="26" cy="15" r="4" fill="#fff"/><path d="M26 20c-5 0-7 5-7 9l-6 4h26l-6-4c0-4-2-9-7-9z" fill="#fff"/></svg><div style="flex:1;min-width:200px"><b>Install the MFS app on your phone</b><div class="note" id="insttxt" style="margin:0">Opens full screen from your home screen, like any app.</div></div><button class="btn gold" id="instb" style="display:none">Install app</button></div>
+ <style>.shop{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}.tile{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 13%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--tc) 30%,var(--line));text-decoration:none;color:inherit;min-height:120px;transition:transform .15s}.tile:hover{transform:translateY(-2px)}.tile .ti{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--tc);color:#fff;margin-bottom:4px}.tile .ti svg{width:28px;height:28px}.tile b{font:600 16px Outfit,sans-serif}.tile small{color:var(--mut);font-size:13px;line-height:1.3}</style>
+ <div class="sec"><h2 style="font-size:26px">MFS Financial Supermarket</h2><p class="lead" style="margin-bottom:12px">Pick any service like a shopping cart. One person, Mr Kashi, takes care of everything, so you never deal with many agents.</p><div class="shop"><a class="tile" href="#algo" style="--tc:var(--c1)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30 L16 20 L22 25 L32 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Algo trading</b><small>Rules-based trading on autopilot</small></a><a class="tile" href="#ipo" style="--tc:var(--c2)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 14 h20 v16 h-20z M14 20 h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Demat & IPOs</b><small>Free account · apply with UPI</small></a><a class="tile" href="#mf" style="--tc:var(--c3)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 8 a12 12 0 1 0 12 12 h-12z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Mutual funds</b><small>SIP, lumpsum, every scheme</small></a><a class="tile" href="#insure" style="--tc:var(--c4)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 8 l10 4 v8 c0 6-4 10-10 12 c-6-2-10-6-10-12 v-8z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Insurance</b><small>Life, health, ULIP quotes</small></a><a class="tile" href="#loans" style="--tc:var(--c5)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 26 h20 M14 26 v-10 M20 26 v-10 M26 26 v-10 M8 14 l12-6 12 6z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Loans</b><small>Against MF and shares</small></a><a class="tile" href="#fixed" style="--tc:var(--c7)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 28 h16 l-3-10 h-10z M16 18 a4 4 0 1 1 8 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Bonds · FD · Gold</b><small>Steady income options</small></a><a class="tile" href="#pms" style="--tc:var(--c8)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 30 v-8 M16 30 v-14 M22 30 v-10 M28 30 v-18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>PMS · AIF · SIF</b><small>For larger portfolios</small></a><a class="tile" href="#unlisted" style="--tc:var(--c6)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 8 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Unlisted · SME</b><small>Pre-IPO opportunities</small></a><a class="tile" href="#screeners" style="--tc:var(--c5)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M18 18 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M23 23 l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Screeners</b><small>Find stocks by rules</small></a><a class="tile" href="#review" style="--tc:var(--c3)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 30 l6-8 5 4 9-12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Portfolio review</b><small>Free MF health check</small></a><a class="tile" href="#calc" style="--tc:var(--c8)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 10 h16 v20 h-16z M15 14 h10 M15 19 h2 M19 19 h2 M23 19 h2 M15 24 h2 M19 24 h2 M23 24 h2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Calculators</b><small>SIP, EMI, tax, goals</small></a><a class="tile" href="#learn" style="--tc:var(--c4)"><span class="ti"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14 l12-6 12 6-12 6z M13 17 v6 c4 3 10 3 14 0 v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Learn</b><small>Telugu · English · Hindi</small></a></div></div>
  <div class="card sec" id="livec" style="display:none">
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:24px">Live market</h2><span class="st ok" id="livedot">● Live</span><span class="note" id="liveat" style="margin:0"></span></div>
   <div class="idx" id="liveidx" style="margin-top:10px"></div>
@@ -189,7 +194,7 @@ td.r,th.r{text-align:right}
 <!-- ALGO -->
 <section class="view" id="v-algo">
  <style>.portal{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card);height:calc(100svh - 190px);min-height:520px}.portal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}</style>
- <div class="pbar"><h1 style="font-size:28px;flex:1;min-width:220px">Peaceful Trading AI Algo</h1><button class="chip" data-preload="algof">↻ Reload</button><a class="chip" href="https://mallepufinancialsolutions.com" target="_blank" rel="noopener">Open full screen</a><a class="btn gold" target="_blank" rel="noopener" id="algowa">Talk to Mr Kashi</a></div>
+ <div class="pbar"><h1 style="font-size:28px;flex:1;min-width:220px">Peaceful Trading AI Algo</h1><button class="chip" data-preload="algof">↻ Reload</button><a class="chip" href="https://mallepufinancialsolutions.com" target="_blank" rel="noopener">Open full screen</a><a class="chip" href="https://oa.zebuetrade.com/?ref=ZR1931" target="_blank" rel="noopener">Open Demat account</a><a class="btn gold" target="_blank" rel="noopener" id="algowa">Talk to Mr Kashi</a></div>
  <div class="portal"><iframe id="algof" title="Peaceful Trading algo portal" data-src="https://mallepufinancialsolutions.com" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
  <p class="note">Log in with your algo account here. If login does not stay signed in on iPhone, use Open full screen.</p>
  <div class="grid sec">
@@ -198,6 +203,28 @@ td.r,th.r{text-align:right}
   <div class="card"><h3>Refer and earn</h3><p>Refer a friend who opens a broker account, loads the wallet and trades, and get wallet credit as per the current MFS offer.</p></div>
  </div>
  <p class="note">Algo trading involves market risk, including loss of capital. Strategies run by fixed rules; past or simulated results do not guarantee future results. MFS strategies are offered for information and execution only and are not investment advice.</p>
+</section>
+
+<!-- IPO -->
+<section class="view" id="v-ipo">
+ <h1 style="font-size:34px">IPOs</h1>
+ <p class="lead">Live and upcoming IPOs. Apply with UPI from your Demat account; open one free through MFS if you don't have it.</p>
+ <div class="chips"><a class="btn" href="https://oa.zebuetrade.com/?ref=ZR1931" target="_blank" rel="noopener">Open free Demat to apply</a><a class="chip" target="_blank" rel="noopener" id="ipowa">Help me apply</a></div>
+ <div class="card"><div class="scroll"><table id="ipot" class="stack"></table></div><p class="note">IPO dates and prices as announced (approximate). Status changes by date. Read the RHP before applying; listing gains are not guaranteed.</p></div>
+ <div class="grid sec"><div class="card"><h3>How to apply</h3><ol style="padding-left:20px;margin:6px 0 0"><li>Log in to your trading app and open IPO.</li><li>Choose the issue, lots and bid at cut-off price.</li><li>Approve the UPI mandate on your phone.</li><li>Allotment is about 3 days after closing; listing on the next working day.</li></ol></div>
+ <div class="card"><h3>Why IPOs</h3><p>A chance to invest early in growing companies. Check the business, promoters, debt, valuation compared with listed peers, and how the money raised will be used, not just grey-market buzz.</p></div></div>
+</section>
+
+<!-- UNLISTED / SME -->
+<section class="view" id="v-unlisted">
+ <h1 style="font-size:34px">Unlisted shares and SME stocks</h1>
+ <p class="lead">Pre-IPO shares of companies not yet on the stock exchange, and small and medium companies listed on NSE Emerge and BSE SME.</p>
+ <div class="grid">
+  <div class="card hl"><h3>Unlisted shares</h3><p>Bought through dealers and transferred to your Demat account. Prices are set by dealers, not the exchange. Listing has no fixed timeline: a company must file its DRHP and get SEBI approval first, which can take months or years.</p><p class="note">Lock-in: shares bought before an IPO are usually locked in for 6 months after listing. Taxed as unlisted shares (long-term after 24 months).</p><a class="btn" target="_blank" rel="noopener" id="unwa">Ask for today's available list</a></div>
+  <div class="card"><h3>SME IPOs and stocks</h3><p>Smaller, faster-growing companies. Minimum application is usually ₹1–2 lakh (2 lots). Trading is in lots, liquidity is lower and prices can swing sharply.</p><a class="btn" href="https://oa.zebuetrade.com/?ref=ZR1931" target="_blank" rel="noopener">Open Demat to invest</a></div>
+  <div class="card"><h3>What MFS checks before suggesting</h3><ul style="padding-left:20px;margin:6px 0 0"><li>Revenue and profit trend, 3–5 years</li><li>Debt and cash flow</li><li>Promoter background and shareholding</li><li>Valuation against listed peers</li><li>DRHP filing status and likely listing route</li></ul></div>
+ </div>
+ <div class="card sec"><h3>Risks to know</h3><p>Unlisted and SME shares can be hard to sell, have less public information, and may list below the price you paid or not list at all. Invest only money you can keep invested for 3–5 years.</p></div>
 </section>
 
 <!-- MARKETS -->
@@ -219,6 +246,12 @@ td.r,th.r{text-align:right}
   <div class="card"><h3>Near 52-week low</h3><div class="scroll"><table id="lo52"></table></div></div>
   <div class="card"><h3 id="volh">Volume shockers (× normal volume)</h3><div class="scroll"><table id="vol"></table></div></div>
  </div>
+ <div class="card sec"><h3>RBI policy rates</h3><div class="idx" style="margin-top:8px">
+  <div class="card"><b>Repo rate</b><div class="v num">6.00%</div><div class="num dn">+0.50% on 4 Dec 2026</div></div>
+  <div class="card"><b>Standing deposit facility</b><div class="v num">5.75%</div></div>
+  <div class="card"><b>MSF and bank rate</b><div class="v num">6.25%</div></div>
+  <div class="card"><b>Stance</b><div class="v" style="font-size:18px">Calibrated tightening</div></div></div>
+  <p class="note">The RBI raised the repo rate from 5.50% to 6.00% at its 2–4 Dec 2026 meeting to fight rising inflation. Higher rates usually mean costlier loans, better FD rates and pressure on bond prices. Next meeting: 3–5 Feb 2027. Source: RBI.</p></div>
  <div class="card sec"><h3>FII and DII flows, ₹ crore (cash market)</h3>
   <div class="chips" id="fiitab"><button class="chip on" data-fii="d">Day-wise</button><button class="chip" data-fii="m">Month-wise</button><button class="chip" data-fii="y">Year-wise</button></div>
   <div class="scroll"><table id="fiit"></table></div><p class="note" id="fiin"></p></div>
@@ -301,6 +334,8 @@ td.r,th.r{text-align:right}
  <div class="scr gbody">
   <div class="card cats" id="cats"></div>
   <div class="card">
+   <div class="chips" id="scix"></div>
+   <div class="chips"><select id="scsec" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px"><option value="">All sectors</option></select><span class="note" id="scupd" style="margin:0"></span></div>
    <div class="chips" id="tone"></div>
    <ul class="flist" id="flist"></ul>
    <div id="fres" class="sec"></div>
@@ -344,6 +379,10 @@ td.r,th.r{text-align:right}
   <div class="card hl"><h3>Is your mutual fund not performing?</h3><p>Share your statement (CAS) and get a free review: which funds are lagging their category, overlap, costs, and what to do next.</p><a class="btn" href="#review">Get free MF review</a></div>
   <div class="card"><h3>Move your funds to MFS</h3><p>Already invest elsewhere? Regular-plan funds can be moved to MFS with a <b>change of distributor</b> request on CAMS or KFintech. Units are not sold, so there is no tax and no exit load.</p><p class="note">Direct-plan units move only by switching, which counts as a sale and can attract tax. We will explain before you decide.</p><a class="btn" id="mftr" target="_blank" rel="noopener">Request transfer help</a></div>
  </div>
+ <div class="card sec hl"><h3>Why mutual funds</h3><p style="margin:6px 0 0">Professional management, diversification from ₹100, daily liquidity and SEBI regulation. A monthly SIP turns small savings into long-term wealth through compounding: ₹10,000 a month for 20 years at 12% can grow to about ₹1 crore.</p></div>
+ <div class="card sec"><h3>Schemes by category</h3><div class="chips"><select id="mfcatsel" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px;max-width:100%"></select><select id="mfplan" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px"><option value="R">Regular plans</option><option value="D">Direct plans</option></select><select id="mfsort" style="padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px"><option value="6">Sort by 3-year return</option><option value="5">Sort by 1-year return</option><option value="7">Sort by 5-year return</option></select></div>
+  <p class="note" id="mfcatupd" style="margin-top:0">Loads in the installed app.</p><div class="scroll" style="max-height:520px;overflow:auto"><table id="mfcatt" class="stack"></table></div>
+  <p class="note">MFS rating = rank of returns within the category (5 stars = top 20%, based on 3-year return, or 1-year for newer funds). Not an official rating; past returns don't guarantee future returns. Tap a scheme for its chart.</p></div>
  <div class="card sec"><h3>All mutual fund schemes</h3>
   <p class="note" style="margin-top:0">Search any scheme from every AMC: latest NAV, returns and NAV chart. Data from AMFI NAVs, approximate and may be delayed.</p>
   <form class="chips" id="mfsf"><input id="mfq" placeholder="e.g. Parag Parikh Flexi, SBI Small Cap, HDFC Balanced" style="flex:1;min-width:220px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px"><button class="btn">Search</button></form>
@@ -384,6 +423,7 @@ td.r,th.r{text-align:right}
 <section class="view" id="v-insure">
  <h1 style="font-size:34px">Insurance through MFS</h1>
  <p class="lead">Protect your family first, then grow money. Compare plans and get quotes from MFS partner insurers.</p>
+ <div class="card hl" style="margin-bottom:14px"><h3>Why insurance comes first</h3><p style="margin:6px 0 0">One hospital bill or the loss of an earning member can wipe out years of savings. A term plan gives your family a large cover (₹1 crore for roughly ₹1,000–1,500 a month at age 30) and health insurance protects your investments from medical costs. Protect first, then invest.</p></div>
  <div class="grid">
   <div class="card hl" style="border-top:6px solid var(--em)"><span class="tag">MFS partner</span><h3 style="margin-top:6px">Bajaj Life</h3><p>Term plans, ULIPs, child and retirement plans.</p><a class="btn" data-quote="Bajaj Life">Get a quote</a></div>
   <div class="card hl" style="border-top:6px solid var(--leaf)"><span class="tag">MFS partner</span><h3 style="margin-top:6px">SBI Life</h3><p>Term, ULIP, savings and pension plans.</p><a class="btn" data-quote="SBI Life">Get a quote</a></div>
@@ -435,8 +475,8 @@ td.r,th.r{text-align:right}
 .f label{font-size:14px;color:var(--mut)}
 .f input,.f select{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;min-height:44px}
 .res .big{font:700 clamp(32px,5vw,46px) Outfit,sans-serif;color:var(--em)}
-:root[data-theme=dark] .res .big{color:#7ee2a8}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .res .big{color:#7ee2a8}}
+:root[data-theme=dark] .res .big{color:#8fb0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .res .big{color:#8fb0ff}}
 .res .fig3{position:relative;min-height:240px;margin-top:10px}.fig3 svg{position:absolute;inset:0;width:100%;height:100%}
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin-top:8px}
 .split div{background:var(--soft);border-radius:10px;padding:8px 10px}.split small{display:block;color:var(--mut);font-size:12.5px}.split b{font:600 18px Outfit,sans-serif}
@@ -489,7 +529,7 @@ td.r,th.r{text-align:right}
 
 <!-- EMPLOYEE -->
 <style>
-.vcard{border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,#04261a,#0b5d3f 60%,#138a5c);max-width:420px;position:relative;overflow:hidden}
+.vcard{border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,#0f1f3d,#22407a 55%,#0e7a57);max-width:420px;position:relative;overflow:hidden}
 .vcard b{font:700 22px Outfit,sans-serif;display:block}
 .vcard .pr{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.vcard .pr span{background:rgba(255,255,255,.15);border-radius:99px;padding:3px 10px;font-size:12.5px}
 .st{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--soft)}
@@ -519,13 +559,14 @@ const cr=n=>{n=Math.round(n);return n>=1e7?'₹'+(n/1e7).toFixed(2)+' Cr':n>=1e5
 let store={};try{store=JSON.parse(localStorage.getItem('mfsmm')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('mfsmm',JSON.stringify(store))}catch(e){}};
 
-const TABS=[['home','Home'],['algo','Algo Trading'],['markets','Markets'],['commod','Commodities'],['screeners','Screeners',1],['company','Company 360',1],['signals','Signals',1],['ask','Ask MFS'],['mf','Mutual Funds'],['pms','PMS · AIF · SIF'],['compare','Compare'],['insure','Insurance'],['review','Portfolio Review'],['loans','Loans'],['fixed','Bonds · FD · Gold'],['calc','Calculators'],['learn','Learn'],['profile','Profile'],['emp','Employee',1],['admin','Admin',1]];
+const TABS=[['home','Home'],['algo','Algo Trading'],['markets','Markets'],['commod','Commodities'],['ipo','IPO'],['unlisted','Unlisted · SME'],['screeners','Screeners',1],['company','Company 360',1],['signals','Signals',1],['ask','Ask MFS'],['mf','Mutual Funds'],['pms','PMS · AIF · SIF'],['compare','Compare'],['insure','Insurance'],['review','Portfolio Review'],['loans','Loans'],['fixed','Bonds · FD · Gold'],['calc','Calculators'],['learn','Learn'],['profile','Profile'],['emp','Employee',1],['admin','Admin',1]];
+const ZEBU='https://oa.zebuetrade.com/?ref=ZR1931';
 const WA=t=>'https://wa.me/919505789689?text='+encodeURIComponent(t);
 $('#rail').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-t="${t[0]}">${t[1]}${t[2]?' <span class="lock">🔒</span>':''}</a>`).join('');
 function route(){const h=(location.hash||'#home').slice(1);const v=TABS.some(t=>t[0]===h)?h:'home';
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('#rail a').forEach(a=>{a.classList.toggle('on',a.dataset.t===v);if(a.dataset.t===v)a.scrollIntoView({block:'nearest',inline:'center'})});
- window.scrollTo(0,0);document.querySelectorAll('#v-'+v+' iframe[data-src]:not([src])').forEach(f=>f.src=f.dataset.src);if(v==='calc')calc();if(v==='company')fin();}
+ window.scrollTo(0,0);document.querySelectorAll('#v-'+v+' iframe[data-src]:not([src])').forEach(f=>f.src=f.dataset.src);if(v==='calc')calc();if(v==='screeners')scLoad();if(v==='mf')mfCats();if(v==='company')fin();}
 addEventListener('hashchange',route);
 
 /* HOME data: NSE/BSE close 4 Dec 2026 */
@@ -604,7 +645,7 @@ const SC={
  'Recovery from year low':{ico:'rec',t:{'MFS':['Highest recovery from year low','Near 52-week low but above 20-day average','Down 40%+ from high, profit growing']}},
  'Technical':{ico:'ma',t:{Bullish:['Highest recovery from year low','Highest recovery from week low','Positive breakouts past resistance','Both RSI and MFI strongly overbought','MACD crossed above zero line','MACD crossed above signal line','RSI bullish','MFI overbought','Overbought by rate of change (ROC)'],Bearish:['Highest fall from year high','Highest fall from week high','Negative breakdowns past support','Both RSI and MFI strongly oversold','MACD crossed below zero line','MACD crossed below signal line','RSI bearish','MFI oversold','Oversold by rate of change (ROC)']}},
  'Price and volume':{ico:'pv',t:{Bullish:['Top gainers','New 52-week high','Near 52-week high','High volume, high gain','Day open = lowest point of day','Price up and volume up'],Bearish:['Top losers','New 52-week low','Near 52-week low','High volume top losers','Day open = highest point of day'],Neutral:['Volume shockers']}},
- 'Moving average':{ico:'ma',t:{Bullish:['Golden crossover (end of day)','Uptrend, likely to cross above SMA','Price above 5 / 10 / 20 / 30 / 50 / 100 / 150 / 200-day SMA','Price above 5 / 10 / 12 / 20 / 26 / 50 / 100 / 200 EMA','30-day SMA crossing over 200-day SMA, price above open'],Bearish:['Death crossover (end of day)','Downtrend, likely to cross below SMA','Price below 5 / 10 / 20 / 30 / 50 / 100 / 150 / 200-day SMA','Price below 5 / 10 / 12 / 20 / 26 / 50 / 100 / 200 EMA']}},
+ 'Moving average':{ico:'ma',t:{Bullish:['Golden crossover (end of day)','Uptrend, likely to cross above 50-day SMA',...[5,10,20,30,50,100,150,200].map(n=>'Price above '+n+'-day SMA'),...[5,10,12,20,26,50,100,200].map(n=>'Price above '+n+' EMA'),'30-day SMA above 200-day SMA, price up today'],Bearish:['Death crossover (end of day)','Downtrend, likely to cross below 50-day SMA',...[5,10,20,30,50,100,150,200].map(n=>'Price below '+n+'-day SMA'),...[5,10,12,20,26,50,100,200].map(n=>'Price below '+n+' EMA')]}},
  'Candlestick':{ico:'cs',t:{Bullish:['White marubozu','Bullish harami','Bullish harami cross','Bullish engulfing','Inverted hammer','Hammer','Piercing line','Upside tasuki gap','Morning star','Three white soldiers','Bullish kicking','Abandoned baby bottom','Dragonfly doji'],Bearish:['Black marubozu','Bearish harami','Bearish harami cross','Bearish engulfing','Hanging man','Shooting star','Dark cloud cover','Downside tasuki gap','Abandoned baby top','Identical three crows'],Neutral:['Candlestick strength']}},
  'Fundamental + technical':{ico:'ft',t:{Bullish:['High Piotroski score with good ROCE, ROE, EPS','Growth factor: rising ROE, momentum, earnings yield','High Piotroski score, SMA and RSI','Strong QoQ EPS growth, latest quarter','Nifty 500 with P/E below 3, 5 and 10-year average','CANSLIM mini','Health check: rising operating cash flow','Best bargains: growth above, valuation below','Value stocks: high ROCE, low P/E','Benjamin Graham value screen','Superstar investors raised stake','Jim Slater Zulu principle','Revenue up every quarter for 8 quarters','Profit up every quarter for 4 quarters','Highest returns, consistent over 5 years','MFS debt-free quality (D/E 0, ROE > 15%)'],Bearish:['Red flags: large swings between profit and loss','Red flags: weakening technicals and price decline']}},
  'Shareholding changes':{ico:'sh',t:{Bullish:['Promoter holding up 2%+ QoQ/YoY','MFs and FII/DII raised stake last quarter','Promoter buying, price above 100-day SMA, week positive','Promoters buying growth stocks'],Bearish:['Promoter pledges increased the most','Highest promoter pledges','Highest FII holdings']}},
@@ -616,10 +657,10 @@ let cat=Object.keys(SC)[0],tone=null;store.stars=store.stars||[];
 function scr(){
  $('#cats').innerHTML=Object.keys(SC).map(k=>`<button class="${k===cat?'on':''}" data-c="${esc(k)}"><svg class="ico" viewBox="0 0 28 22">${ICO[SC[k].ico]}</svg>${k}</button>`).join('');
  const T=SC[cat].t,ks=Object.keys(T);if(!ks.includes(tone))tone=ks[0];
- $('#tone').innerHTML=(cat==='Recovery from year low'?['Nifty 500','Midcap 100','Smallcap 100','Nifty Alpha 50','F&O stocks'].map(x=>`<button class="chip ${x==='Nifty Alpha 50'?'on':''}" data-ix>${x}</button>`).join(''):ks.map(k=>`<button class="chip ${k===tone?'on':''}" data-tone="${k}">${k}</button>`).join(''));
+ $('#tone').innerHTML=ks.length>1?ks.map(k=>`<button class="chip ${k===tone?'on':''}" data-tone="${k}">${k}</button>`).join(''):'';
  $('#flist').innerHTML=T[tone].map(f=>`<li data-f="${esc(f)}"><span style="flex:1">${f}</span><button class="star ${store.stars.includes(f)?'on':''}" data-s="${esc(f)}" aria-label="Star">★</button></li>`).join('');
  $('#fres').innerHTML='';}
-function showRes(f){const r=RES[f];
+function showRes(f){if(runScreen(f))return;const r=RES[f];
  if(r){$('#fres').innerHTML=`<h3>${esc(f)}</h3><div class="scroll"><table><tr><th>Stock</th><th class="r">LTP</th><th class="r">Day change</th><th class="r">%</th></tr>${r.rows.map(x=>`<tr><td>${x[0]}</td><td class="r num">${x[1]}</td><td class="r num">${x[2]}</td><td class="r num">${x[3]}</td></tr>`).join('')}</table></div><p class="note">${r.note}. Data only, not a recommendation.</p>`}
  else $('#fres').innerHTML=`<div class="locked card" style="min-height:160px"><div class="blur"><h3>${esc(f)}</h3><p>AAAAA · 000.00 · +0.00%</p><p>BBBBB · 000.00 · +0.00%</p><p>CCCCC · 000.00 · −0.00%</p></div><div class="lockbox"><div><b>${store.unlock?'Results load from the live data feed':'Pro screener'}</b><p class="note">${store.unlock?'Connected in Phase 3.':'Price to be announced.'}</p>${store.unlock?'':'<button class="btn gold" data-unlock>Unlock (demo)</button>'}</div></div></div>`;
  $('#fres').scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -727,6 +768,70 @@ async function mfDetail(code){const d=$('#mfdet');d.innerHTML='<p class="note">L
  catch(e){d.innerHTML='<p class="note">Could not load this scheme. Please try again.</p>'}}
 $('#mfsf').onsubmit=e=>{e.preventDefault();mfSearch($('#mfq').value.trim())};
 document.addEventListener('click',e=>{const q=e.target.closest('[data-mfq]');if(q){$('#mfq').value=q.dataset.mfq;mfSearch(q.dataset.mfq)}const c=e.target.closest('[data-mfc]');if(c)mfDetail(c.dataset.mfc)});
+/* SCREENER ENGINE (data/screens.json: Nifty 500 daily technicals) */
+let SCD=null,scIdx='n500';const IXN={n50:'Nifty 50',nn50:'Nifty Next 50',n100:'Nifty 100',mid150:'Midcap 150',small250:'Smallcap 250',n500:'Nifty 500'};
+const pf=v=>v==null?'—':(v>0?'+':'')+(+v).toFixed(2)+'%';
+const SF=(()=>{const F={},up=(n,f,sort,m)=>F[n]={f,sort,m};
+ const rec=[r=>r.lo52>0,(a,b)=>b.c/b.lo52-a.c/a.lo52,r=>'+'+((r.c/r.lo52-1)*100).toFixed(1)+'% from 52W low'];
+ up('Highest recovery from year low',...rec);up('Highest recovery from week low',r=>r.low>0,(a,b)=>b.c/b.low-a.c/a.low,r=>'+'+((r.c/r.low-1)*100).toFixed(1)+'% from week low');
+ up('Near 52-week low but above 20-day average',r=>r.c<=r.lo52*1.15&&r.c>r.sma[20],(a,b)=>a.c/a.lo52-b.c/b.lo52,r=>((r.c/r.lo52-1)*100).toFixed(1)+'% above low');
+ up('Down 40%+ from high, profit growing',r=>r.c<=r.hi52*0.6,(a,b)=>a.c/a.hi52-b.c/b.hi52,r=>((r.c/r.hi52-1)*100).toFixed(1)+'% from high (check profits in Company 360)');
+ up('Positive breakouts past resistance',r=>r.c>=r.hi52*0.98&&r.d1>0,(a,b)=>b.d1-a.d1,r=>'Near 52W high '+r.hi52);
+ up('Both RSI and MFI strongly overbought',r=>r.rsi>70&&r.mfi>80,(a,b)=>b.rsi-a.rsi,r=>'RSI '+r.rsi+' · MFI '+r.mfi);
+ up('MACD crossed above zero line',r=>r.macdp<=0&&r.macd>0,(a,b)=>b.d1-a.d1,r=>'MACD '+r.macd);
+ up('MACD crossed above signal line',r=>r.macdp<=r.macdsp&&r.macd>r.macds,(a,b)=>b.d1-a.d1,r=>'MACD '+r.macd+' > '+r.macds);
+ up('RSI bullish',r=>r.rsi>50&&r.rsip<=50,(a,b)=>b.rsi-a.rsi,r=>'RSI '+r.rsip+' → '+r.rsi);
+ up('MFI overbought',r=>r.mfi>80,(a,b)=>b.mfi-a.mfi,r=>'MFI '+r.mfi);
+ up('Overbought by rate of change (ROC)',r=>r.roc>10,(a,b)=>b.roc-a.roc,r=>'ROC '+pf(r.roc));
+ up('Highest fall from year high',r=>r.hi52>0,(a,b)=>a.c/a.hi52-b.c/b.hi52,r=>((r.c/r.hi52-1)*100).toFixed(1)+'% from 52W high');
+ up('Highest fall from week high',r=>r.hiw>0,(a,b)=>a.c/a.hiw-b.c/b.hiw,r=>((r.c/r.hiw-1)*100).toFixed(1)+'% from week high');
+ up('Negative breakdowns past support',r=>r.c<=r.lo52*1.02&&r.d1<0,(a,b)=>a.d1-b.d1,r=>'Near 52W low '+r.lo52);
+ up('Both RSI and MFI strongly oversold',r=>r.rsi<30&&r.mfi<20,(a,b)=>a.rsi-b.rsi,r=>'RSI '+r.rsi+' · MFI '+r.mfi);
+ up('MACD crossed below zero line',r=>r.macdp>=0&&r.macd<0,(a,b)=>a.d1-b.d1,r=>'MACD '+r.macd);
+ up('MACD crossed below signal line',r=>r.macdp>=r.macdsp&&r.macd<r.macds,(a,b)=>a.d1-b.d1,r=>'MACD '+r.macd+' < '+r.macds);
+ up('RSI bearish',r=>r.rsi<50&&r.rsip>=50,(a,b)=>a.rsi-b.rsi,r=>'RSI '+r.rsip+' → '+r.rsi);
+ up('MFI oversold',r=>r.mfi<20,(a,b)=>a.mfi-b.mfi,r=>'MFI '+r.mfi);
+ up('Oversold by rate of change (ROC)',r=>r.roc<-10,(a,b)=>a.roc-b.roc,r=>'ROC '+pf(r.roc));
+ up('Top gainers',r=>true,(a,b)=>b.d1-a.d1,r=>'1 week '+pf(r.w1));up('Top losers',r=>true,(a,b)=>a.d1-b.d1,r=>'1 week '+pf(r.w1));
+ up('New 52-week high',r=>r.c>=r.hi52*0.999,(a,b)=>b.d1-a.d1,r=>'52W high '+r.hi52);up('Near 52-week high',r=>r.c>=r.hi52*0.95,(a,b)=>b.c/b.hi52-a.c/a.hi52,r=>((r.c/r.hi52-1)*100).toFixed(1)+'% from high');
+ up('New 52-week low',r=>r.c<=r.lo52*1.001,(a,b)=>a.d1-b.d1,r=>'52W low '+r.lo52);up('Near 52-week low',r=>r.c<=r.lo52*1.05,(a,b)=>a.c/a.lo52-b.c/b.lo52,r=>'+'+((r.c/r.lo52-1)*100).toFixed(1)+'% above low');
+ up('High volume, high gain',r=>r.volx>2&&r.d1>2,(a,b)=>b.volx-a.volx,r=>'Volume ×'+r.volx);up('High volume top losers',r=>r.volx>2&&r.d1<-2,(a,b)=>b.volx-a.volx,r=>'Volume ×'+r.volx);
+ up('Day open = lowest point of day',r=>r.openlow&&r.d1>0,(a,b)=>b.d1-a.d1,r=>'Opened at low');up('Day open = highest point of day',r=>r.openhigh&&r.d1<0,(a,b)=>a.d1-b.d1,r=>'Opened at high');
+ up('Price up and volume up',r=>r.d1>0&&r.volx>1.2,(a,b)=>b.volx-a.volx,r=>'Volume ×'+r.volx);up('Volume shockers',r=>r.volx>2,(a,b)=>b.volx-a.volx,r=>'Volume ×'+r.volx+' of 20-day average');
+ up('Golden crossover (end of day)',r=>r.s50p<=r.s200p&&r.sma[50]>r.sma[200],(a,b)=>b.d1-a.d1,r=>'50-day SMA crossed above 200-day');
+ up('Death crossover (end of day)',r=>r.s50p>=r.s200p&&r.sma[50]<r.sma[200],(a,b)=>a.d1-b.d1,r=>'50-day SMA crossed below 200-day');
+ up('Uptrend, likely to cross above 50-day SMA',r=>r.c<r.sma[50]&&r.c>r.sma[50]*0.98&&r.d1>0,(a,b)=>b.c/b.sma[50]-a.c/a.sma[50],r=>'50-day SMA '+r.sma[50]);
+ up('Downtrend, likely to cross below 50-day SMA',r=>r.c>r.sma[50]&&r.c<r.sma[50]*1.02&&r.d1<0,(a,b)=>a.c/a.sma[50]-b.c/b.sma[50],r=>'50-day SMA '+r.sma[50]);
+ [5,10,20,30,50,100,150,200].forEach(n=>{up('Price above '+n+'-day SMA',r=>r.sma[n]&&r.c>r.sma[n],(a,b)=>b.c/b.sma[n]-a.c/a.sma[n],r=>((r.c/r.sma[n]-1)*100).toFixed(1)+'% above SMA '+r.sma[n]);up('Price below '+n+'-day SMA',r=>r.sma[n]&&r.c<r.sma[n],(a,b)=>a.c/a.sma[n]-b.c/b.sma[n],r=>((r.c/r.sma[n]-1)*100).toFixed(1)+'% below SMA '+r.sma[n])});
+ [5,10,12,20,26,50,100,200].forEach(n=>{up('Price above '+n+' EMA',r=>r.ema[n]&&r.c>r.ema[n],(a,b)=>b.c/b.ema[n]-a.c/a.ema[n],r=>'EMA '+r.ema[n]);up('Price below '+n+' EMA',r=>r.ema[n]&&r.c<r.ema[n],(a,b)=>a.c/a.ema[n]-b.c/b.ema[n],r=>'EMA '+r.ema[n])});
+ up('30-day SMA above 200-day SMA, price up today',r=>r.sma[30]>r.sma[200]&&r.d1>0,(a,b)=>b.d1-a.d1,r=>'SMA30 '+r.sma[30]+' > SMA200 '+r.sma[200]);
+ const P=(n,k,extra)=>up(n,r=>r.pat.includes(k)&&(!extra||extra(r)),(a,b)=>b.volx-a.volx,r=>'Today · volume ×'+r.volx);
+ P('White marubozu','wmaru');P('Black marubozu','bmaru');P('Bullish engulfing','bengulf');P('Bearish engulfing','sengulf');P('Bullish harami','bharami');P('Bearish harami','sharami');
+ P('Hammer','hammer',r=>r.w1<0);P('Hanging man','hammer',r=>r.w1>0);P('Inverted hammer','star',r=>r.w1<0);P('Shooting star','star',r=>r.w1>0);P('Dragonfly doji','doji',r=>r.pat.includes('hammer'));P('Candlestick strength','doji');
+ return F})();
+function scLoad(){if(SCD||!window.fetch)return;fetch('data/screens.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const C=j.cols;SCD=j.rows.map(a=>{const o={};C.forEach((c,i)=>o[c]=a[i]);return o});$('#scupd').textContent='Data: NSE close, updated '+j.updated;
+ const secs=[...new Set(SCD.map(r=>r.ind))].sort();$('#scsec').innerHTML='<option value="">All sectors</option>'+secs.map(x=>`<option>${esc(x)}</option>`).join('');scIx()}).catch(()=>{})}
+function scIx(){$('#scix').innerHTML=Object.entries(IXN).map(([k,v])=>`<button class="chip ${k===scIdx?'on':''}" data-scix="${k}">${v}</button>`).join('')}
+let lastF=null;
+function runScreen(f){const F=SF[f];if(!F)return false;lastF=f;if(!SCD){$('#fres').innerHTML='<p class="note">Screener data loads in the installed app (01peacefultrading.github.io/mfs-app).</p>';scLoad();return true}
+ const sec=$('#scsec').value;const L=SCD.filter(r=>r.idx.includes(scIdx)&&(!sec||r.ind===sec)).filter(r=>{try{return F.f(r)}catch(e){return false}}).sort(F.sort);
+ $('#fres').innerHTML=`<h3>${esc(f)}</h3><p class="note" style="margin-top:0">${IXN[scIdx]}${sec?' · '+esc(sec):''} · ${L.length} stocks</p>`+(L.length?`<div class="scroll"><table class="stack"><tr><th>Stock</th><th>Sector</th><th class="r">Close</th><th class="r">Day</th><th>Detail</th></tr>${L.slice(0,60).map(r=>`<tr><td><b>${esc(r.sym)}</b><br><span class="note">${esc(r.name)}</span></td><td>${esc(r.ind)}</td><td class="r num">${(+r.c).toLocaleString('en-IN',{minimumFractionDigits:2})}</td><td class="r num ${r.d1>=0?'up':'dn'}">${pf(r.d1)}</td><td>${F.m(r)}</td></tr>`).join('')}</table></div>`:'<p>No stocks match today.</p>')+'<p class="note">Facts from NSE closing prices, approximate. Not a buy or sell recommendation.</p>';
+ $('#fres').scrollIntoView({block:'nearest',behavior:'smooth'});return true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scix]');if(b){scIdx=b.dataset.scix;scIx();if(lastF)runScreen(lastF)}});
+document.addEventListener('change',e=>{if(e.target.id==='scsec'&&lastF)runScreen(lastF)});
+scIx();
+/* IPO */
+const IPO=[['Encube Ethicals','2026-12-03','2026-12-07','625–657',22,'2,830'],['Travelstack Tech','2026-12-04','2026-12-08','166–175',85,'662'],['Integris Medtech','2026-12-04','2026-12-08','450–473',31,'1,112'],['TMC Transformers India','2026-12-04','2026-12-08','611–642',23,'550'],['Gujarat Victory Forgings','2026-12-07','2026-12-09','142–152',98,'281'],['Milestone Gears','2026-12-08','2026-12-10','211–222',67,'975'],['Mehta Hitech Industries','2026-12-08','2026-12-10','225–240',60,'153'],['Veritas Finance','2026-12-09','2026-12-11','333–351',42,'1,183'],['InCred Holdings','2026-12-09','2026-12-11','123–130',115,'1,494']];
+function renderIPO(){const t=today(),stt=(a,b)=>t<a?['Upcoming','wait']:t>b?['Closed','no']:t===b?['Closes today','ok']:['Open now','ok'];
+ $('#ipot').innerHTML='<tr><th>Company</th><th>Dates</th><th>Price band (₹)</th><th>Lot</th><th>Issue size</th><th>Status</th><th></th></tr>'+IPO.map(i=>{const [s_,c]=stt(i[1],i[2]);return `<tr><td><b>${i[0]}</b></td><td>${fdate(i[1])} – ${fdate(i[2])}</td><td class="num">${i[3]}</td><td>${i[4]} shares</td><td>₹${i[5]} Cr</td><td><span class="st ${c}">${s_}</span></td><td>${s_==='Closed'?'':`<a class="chip" href="${ZEBU}" target="_blank" rel="noopener">Apply</a>`}</td></tr>`}).join('');
+ $('#ipowa').href=WA('Hi Mr Kashi, please help me apply for an IPO.');$('#unwa').href=WA('Hi Mr Kashi, please share the current list of unlisted shares and SME opportunities with prices.')}
+/* MF CATEGORIES (data/mf.json from AMFI) */
+let MFD=null;function mfCats(){if(MFD||!window.fetch)return;fetch('data/mf.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;MFD=j;const ks=Object.keys(j.cats).sort();
+ $('#mfcatsel').innerHTML=ks.map(k=>`<option ${/Flexi Cap/.test(k)?'selected':''}>${esc(k)}</option>`).join('');$('#mfcatupd').textContent=`${ks.length} categories · NAV and returns from AMFI, updated ${j.updated}`;mfCatShow()}).catch(()=>{})}
+function mfCatShow(){if(!MFD)return;const k=$('#mfcatsel').value,pl=$('#mfplan').value,sk=+$('#mfsort').value;let L=(MFD.cats[k]||[]).filter(x=>x[9]===pl);L.sort((a,b)=>(b[sk]??-999)-(a[sk]??-999));
+ const st=n=>n?'<span style="color:var(--gold);letter-spacing:1px">'+'★'.repeat(n)+'</span><span style="opacity:.25">'+'★'.repeat(5-n)+'</span>':'—';
+ $('#mfcatt').innerHTML='<tr><th>Scheme</th><th class="r">NAV</th><th class="r">1Y</th><th class="r">3Y</th><th class="r">5Y</th><th>MFS rating</th><th></th></tr>'+L.slice(0,80).map(x=>`<tr><td data-mfc="${+x[0]}" style="cursor:pointer"><b>${esc(x[2])}</b><br><span class="note">${esc(x[1])}</span></td><td class="r num">${(+x[3]).toFixed(2)}</td><td class="r num">${pf(x[5])}</td><td class="r num">${pf(x[6])}</td><td class="r num">${pf(x[7])}</td><td>${st(x[8])}</td><td><a class="chip" target="_blank" rel="noopener" href="${WA('Hi Mr Kashi, I want to invest in '+x[2]+' through MFS (ARN-146610).')}">Invest</a></td></tr>`).join('')}
+document.addEventListener('change',e=>{if(['mfcatsel','mfplan','mfsort'].includes(e.target.id))mfCatShow()});
 /* COMPARE */
 const CMP={'Mutual fund (equity)':['₹100 SIP','Expense ratio 0.2–2%','None (ELSS 3 yrs)','12.5% LTCG above ₹1.25 L; 20% STCG','No','Market','SEBI'],'ULIP':['About ₹2,500/month','Premium allocation, mortality, fund charges','5 years','Tax-free maturity if premium ≤ ₹2.5 L/yr','Yes, life cover','Market','IRDAI'],'Term plan + MF SIP':['About ₹1,000 + ₹500','Term premium + MF expense','None','MF tax rules','Yes, high cover','Market (SIP part)','IRDAI + SEBI'],'PMS':['₹50 lakh','1–2.5% + profit share','Agreement-based','Each trade taxed','No','High','SEBI'],'AIF':['₹1 crore','Management + carry','3–10 years','Pass-through or fund level','No','High','SEBI'],'SIF':['₹10 lakh','MF-like expense ratio','Scheme-based','Like MFs','No','High','SEBI'],'Fixed deposit':['₹1,000','None visible','Penalty on early exit','Interest at slab rate','No','Low (bank risk)','RBI'],'Sukanya Samriddhi':['₹250 a year','None','Till girl is 21 (partial at 18)','Tax-free (EEE), 80C','No','Govt-backed','Govt of India']};
 const CMPH=['Minimum','Costs','Lock-in','Tax','Insurance cover','Risk','Regulator'];
@@ -768,7 +873,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fii]');if(
 /* LOGIN */
 function gate(){const u=store.user;document.querySelectorAll('#v-screeners,#v-company').forEach(v=>v.classList.toggle('gated',!u));$('#who').textContent=u?u.split('@')[0]:'Log in';const pl=document.getElementById('plog');if(pl)pl.innerHTML=u?`Logged in as <b>${esc(u)}</b>. Terms accepted. <button class="chip" id="lout">Log out</button>`:'<button class="btn" data-login>Log in with registered email</button>'}
 document.addEventListener('click',e=>{if(e.target.closest('[data-login]')){if(e.target.id==='who'&&(store.user||store.role)){location.hash=store.role==='emp'?'emp':store.role==='admin'?'admin':'profile';return}$('#login').classList.add('on');$('#lmail').focus()}if(e.target.id==='lclose')$('#login').classList.remove('on');if(e.target.id==='lout'){delete store.user;save();gate()}});
-$('#loginf').onsubmit=e=>{e.preventDefault();store.user=$('#lmail').value.trim();store.terms=new Date().toLocaleString('en-IN');save();$('#login').classList.remove('on');gate()};
+$('#loginf').onsubmit=e=>{e.preventDefault();store.user=$('#lmail').value.trim();store.uname=$('#lname').value.trim();store.dob=$('#ldob').value;store.ann=$('#lann').value;store.terms=new Date().toLocaleString('en-IN');save();$('#login').classList.remove('on');gate()};
 
 /* INSURANCE */
 const INS=[['Life insurers','Term, ULIP, savings, child, pension','LIC, HDFC Life, SBI Life (MFS partner), ICICI Prudential Life, Axis Max Life, Bajaj Life (MFS partner), Tata AIA Life, Kotak Life, Aditya Birla Sun Life Insurance, PNB MetLife, Canara HSBC Life, IndiaFirst Life, Star Union Dai-ichi Life, Bandhan Life, Edelweiss Life, Ageas Federal Life, Pramerica Life, Shriram Life, Generali Central Life, Aviva Life, Bharti AXA Life, Sahara Life, Acko Life, Go Digit Life, CreditAccess Life','var(--em)'],['Health insurers','Family floater, senior citizen, critical illness, top-up','Care Health (MFS partner), Star Health, Niva Bupa, Aditya Birla Health, ManipalCigna, Galaxy Health, Narayana Health Insurance, plus health plans from general insurers below','var(--leaf)'],['General insurers','Motor, home, travel, shop, crop, health','New India Assurance, United India, Oriental, National Insurance, ICICI Lombard, Bajaj General, HDFC ERGO, Tata AIG, SBI General, Go Digit, Acko, IFFCO Tokio, Cholamandalam MS, Reliance General, Royal Sundaram, Generali Central, Liberty General, Magma General, Zurich Kotak, Universal Sompo, Shriram General, Navi General, Zuno, Kshema, ECGC, Agriculture Insurance Co.','var(--gold)']];
@@ -975,6 +1080,12 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='emp')e
 empView();adView();
 loadLive();setInterval(loadLive,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
 window.fetch&&fetch('data/market.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(D=>{try{applyMarket(D);fii('d')}catch(e){}}).catch(()=>{});
+renderIPO();
+/* GREETINGS: birthday and anniversary pop-up */
+{const md=today().slice(5),nm=store.uname||'';let g=null;
+ if(store.dob&&store.dob.slice(5)===md)g=['Happy Birthday'+(nm?', '+nm:'')+'!','Wishing you health, happiness and a prosperous year ahead. Thank you for trusting PEACEFUL TRADING BY MFS.','birthday'];
+ else if(store.ann&&store.ann.slice(5)===md)g=['Happy Anniversary'+(nm?', '+nm:'')+'!','Warm wishes to you and your family on your special day, from Mr Kashi and team MFS.','anniversary'];
+ if(g&&store.greeted!==today()){const m=document.createElement('div');m.className='modal on';m.innerHTML=`<div class="card" style="text-align:center;background:linear-gradient(160deg,#04261a,#0b5d3f);color:#fff;border:0"><div style="font-size:54px">${g[2]==='birthday'?'🎂':'💐'}</div><h2 style="font-size:30px;margin:8px 0">${esc(g[0])}</h2><p>${g[1]}</p><div class="chips" style="justify-content:center"><a class="btn gold" target="_blank" rel="noopener" href="${WA('Thank you Mr Kashi for the '+g[2]+' wishes!')}">Say thanks</a><button class="chip" style="color:#fff" id="gclose">Close</button></div></div>`;document.body.appendChild(m);m.querySelector('#gclose').onclick=()=>m.remove();store.greeted=today();save()}}
 /* INSTALL (PWA) */
 {let dp=null;const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const hosted=/github\.io|peacefultradingbymfs/.test(location.host);
  if(!sa&&hosted){$('#instc').style.display='flex';if(ios)$('#insttxt').textContent='In Safari, tap Share, then "Add to Home Screen".';else $('#insttxt').textContent='Open this link in Chrome. If the button does not appear, tap ⋮ menu, then "Install app" or "Add to Home screen".'}

@@ -5,22 +5,26 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "mf.json"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124 Safari/537.36"}
 def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90).read().decode("utf-8", "replace")
 txt = get("https://www.amfiindia.com/spages/NAVAll.txt")
-cat = amc = None; S = {}
+cat = amc = None; S = {}; hdr = None
 for line in txt.splitlines():
     line = line.strip()
     if not line: continue
     if ";" not in line:
         m = re.match(r"Open Ended Schemes\s*\((.*)\)", line)
-        if m: cat = m.group(1).strip(); continue
+        if m: cat = re.sub(r"\s+", " ", m.group(1)).strip(); continue
         if line.startswith(("Close Ended", "Interval Fund")): cat = None; continue
         amc = line; continue
-    p = line.split(";")
-    if len(p) < 6 or not cat or p[0] == "Scheme Code": continue
-    name = p[3]
-    if not re.search(r"growth", name, re.I) or re.search(r"idcw|dividend|bonus", name, re.I): continue
-    try: nav = float(p[4])
+    p = [x.strip() for x in line.split(";")]
+    if p[0] == "Scheme Code": hdr = {k.lower(): i for i, k in enumerate(p)}; continue
+    if not cat or not hdr or not p[0].isdigit(): continue
+    g = lambda k, d="": p[hdr[k]] if k in hdr and hdr[k] < len(p) else d
+    name, plan, opt = g("scheme name"), g("plan"), g("option")
+    lab = (name + " " + plan + " " + opt)
+    if not re.search(r"growth", lab, re.I) or re.search(r"idcw|dividend|bonus", opt or name, re.I): continue
+    try: nav = float(g("net asset value"))
     except: continue
-    S[p[0]] = {"c": cat, "a": amc, "n": name, "v": nav, "d": p[5], "pl": "D" if re.search(r"direct", name, re.I) else "R"}
+    S[p[0]] = {"c": cat, "a": amc, "n": name if re.search(r"growth", name, re.I) else f"{name} - {plan} - {opt}".strip(" -"), "v": nav, "d": g("date"),
+               "pl": "D" if re.search(r"direct", plan or name, re.I) else "R"}
 print("schemes", len(S))
 today = dt.date.today()
 def hist(years):
@@ -28,11 +32,12 @@ def hist(years):
         d = today.replace(year=today.year - years) - dt.timedelta(days=back)
         try:
             t = get(f"https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt={d:%d-%b-%Y}")
-            out = {}
+            out = {}; hh = None
             for line in t.splitlines():
-                q = line.split(";")
-                if len(q) >= 5 and q[0].isdigit():
-                    try: out[q[0]] = float(q[4])
+                q = [x.strip() for x in line.split(";")]
+                if q and q[0] == "Scheme Code": hh = {k.lower(): i for i, k in enumerate(q)}; continue
+                if hh and len(q) > hh.get("net asset value", 99) and q[0].isdigit():
+                    try: out[q[0]] = float(q[hh["net asset value"]])
                     except: pass
             if len(out) > 1000: print("hist", years, d, len(out)); return out, (today - d).days / 365.25
         except Exception as e: print("hist err", years, d, e)
