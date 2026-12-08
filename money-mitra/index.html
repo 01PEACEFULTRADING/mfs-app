@@ -166,7 +166,7 @@ td.r,th.r{text-align:right}
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:24px">Live market</h2><span class="st ok" id="livedot">● Live</span><span class="note" id="liveat" style="margin:0"></span></div>
   <div class="idx" id="liveidx" style="margin-top:10px"></div>
   <h3 style="margin-top:16px">Popular stocks</h3><div class="scroll"><table id="livestk"></table></div>
-  <p class="note">Prices refresh every few minutes during market hours and may be delayed 10–20 minutes. Approximate; check nseindia.com for exact prices.</p>
+  <p class="note">Prices refresh about every 2 minutes during market hours (9:15 AM–3:30 PM) and may be a few minutes behind the exchange. Approximate; check nseindia.com for exact prices.</p>
  </div>
  <div class="sec">
   <h2 id="lasth">Markets at the last close</h2>
@@ -571,12 +571,14 @@ const fdl=s=>{const [y,m,d]=s.split('-');return new Date(+y,+m-1,+d).toLocaleDat
 /* LIVE INTRADAY (data/live.json, refreshed every ~10 min in market hours) */
 function spark(a,up){if(!a||a.length<3)return '';const mn=Math.min(...a),mx=Math.max(...a),W=120,H=34;const d=a.map((v,i)=>(i?'L':'M')+(i/(a.length-1)*W).toFixed(1)+' '+(H-2-(v-mn)/(mx-mn||1)*(H-4)).toFixed(1)).join('');return `<svg width="100%" height="34" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="margin-top:6px"><path d="${d}" fill="none" stroke="${up?'var(--leaf)':'var(--red)'}" stroke-width="2"/></svg>`}
 function applyLive(L){if(!L||!L.idx||!L.idx.length)return;const age=(Date.now()/1000-(L.ts||0))/60,ist=new Date(Date.now()+(330+new Date().getTimezoneOffset())*6e4),open=ist.getDay()>0&&ist.getDay()<6&&(ist.getHours()*60+ist.getMinutes())>=555&&(ist.getHours()*60+ist.getMinutes())<=930;
- $('#livec').style.display='';$('#livedot').textContent=open&&age<40?'● Live':'● Market closed';$('#livedot').className='st '+(open&&age<40?'ok':'wait');$('#liveat').textContent='Last updated '+(L.at||'');
+ $('#livec').style.display='';$('#livedot').textContent=open&&age<15?'● Live':open?'● Updating…':'● Market closed';$('#livedot').className='st '+(open&&age<15?'ok':'wait');$('#liveat').textContent='Last updated '+(L.at||'');
  $('#liveidx').innerHTML=L.idx.map(i=>`<div class="card"><b>${esc(i[0])}</b><div class="v num">${(+i[1]).toLocaleString('en-IN',{minimumFractionDigits:2})}</div><div class="num ${i[2]>=0?'up':'dn'}">${i[2]>=0?'+':''}${(+i[2]).toFixed(2)} (${i[3]>=0?'+':''}${(+i[3]).toFixed(2)}%)</div>${spark(i[5],i[2]>=0)}</div>`).join('');
  if(L.stk)tbl('#livestk',['Stock','Price','Change'],L.stk.map(r=>[esc(r[0]),(+r[1]).toLocaleString('en-IN',{minimumFractionDigits:2}),pc(+r[2])]));
  $('#lasth').textContent='Previous close and sectors';
  if(L.com&&L.com.length){const m={};L.com.forEach(c=>m[c[0]]=c);document.querySelectorAll('#comm [data-cm]').forEach(el=>{const c=m[el.dataset.cm.replace(' mini','')];if(c&&c[2]){el.querySelector('.cp').textContent='₹'+Math.round(c[2]).toLocaleString('en-IN');const ch=el.querySelector('.cc');ch.textContent=(c[3]>=0?'+':'')+c[3].toFixed(2)+'% · intl $'+c[4];ch.className='note cc '+(c[3]>=0?'up':'dn')}});$('#commnote').textContent='International prices converted to ₹ at USD/INR '+(L.usdinr||'')+', updated '+(L.at||'')+'. MCX prices differ because of import duty and taxes; check mcxindia.com for exact MCX prices.'}}
-function loadLive(){window.fetch&&fetch('data/live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{try{applyLive(L)}catch(e){}}).catch(()=>{})}
+let liveTs=0;function loadLive(){if(!window.fetch)return;const use=L=>{if(L&&L.ts&&L.ts>=liveTs){liveTs=L.ts;try{applyLive(L)}catch(e){}}};
+ fetch('https://raw.githubusercontent.com/01PEACEFULTRADING/mfs-app/live/live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(use).catch(()=>{});
+ fetch('data/live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(use).catch(()=>{})}
 /* COMMODITIES */
 const COM=[['Gold','MCX · per 10 g','#f2a516'],['Gold mini','MCX · per 10 g','#f2a516'],['Silver','MCX · per kg','#9aa7b0'],['Silver mini','MCX · per kg','#9aa7b0'],['Crude oil','MCX · per barrel','#3b3b3b'],['Crude oil mini','MCX · per barrel','#3b3b3b'],['Natural gas','MCX · per mmBtu','#4f8ff7'],['Natural gas mini','MCX · per mmBtu','#4f8ff7'],['Lead','MCX · per kg','#5d6a73'],['Nickel','MCX · per kg','#8f9ea8'],['Copper','MCX · per kg','#c96a32'],['Aluminium','MCX · per kg','#7c8b96'],['Zinc','MCX · per kg','#6d7f8a'],['Cotton','MCX · per bale','#cfc6b4'],['Jeera','NCDEX · per quintal','#9a7a3c'],['Turmeric','NCDEX · per quintal','#e0a100'],['Guar seed','NCDEX · per quintal','#7f9a3c'],['Soybean','NCDEX · per quintal','#b59a4a']];
 $('#comm').innerHTML=COM.map(c=>`<div class="card" data-cm="${c[0]}" style="display:flex;gap:14px;align-items:center"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="${c[2]}" opacity=".2"/><circle cx="23" cy="23" r="12" fill="${c[2]}"/><circle cx="19" cy="19" r="4" fill="#fff" opacity=".45"/></svg><div style="flex:1"><b style="font:600 18px Outfit,sans-serif">${c[0]}</b><div class="note" style="margin:0">${c[1]}</div></div><div style="text-align:right"><div class="num cp" style="font:600 20px Outfit,sans-serif">—</div><div class="note cc" style="margin:0">Feed pending</div></div></div>`).join('');
@@ -963,7 +965,7 @@ const _gate=gate;gate=function(){_gate();const w=$('#who');if(store.role==='emp'
 document.addEventListener('click',e=>{if(e.target.id==='lout2'||e.target.id==='lout'){delete store.role;delete store.empId;save();gate();empView();adView()}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='emp')empView();if(h==='admin')adView()});
 empView();adView();
-loadLive();setInterval(loadLive,60000);
+loadLive();setInterval(loadLive,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
 window.fetch&&fetch('data/market.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(D=>{try{applyMarket(D);fii('d')}catch(e){}}).catch(()=>{});
 /* INSTALL (PWA) */
 {let dp=null;const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const hosted=/github\.io|peacefultradingbymfs/.test(location.host);

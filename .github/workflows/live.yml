@@ -1,36 +1,51 @@
-name: Live market prices (every 10 min in market hours)
+name: Live market prices (every 2 min in market hours)
 
+# GitHub delays cron runs, so each run keeps looping every 2 minutes until the market closes
+# (or ~5h45m, the job limit). Extra start times make sure a loop is always running from 9:00 AM IST.
 on:
   schedule:
-    - cron: '*/10 3-10 * * 1-5'   # 8:30 AM to 4:20 PM IST, Mon-Fri
+    - cron: '25 3 * * 1-5'
+    - cron: '45 3 * * 1-5'
+    - cron: '15 4 * * 1-5'
+    - cron: '0 5 * * 1-5'
+    - cron: '0 6 * * 1-5'
+    - cron: '0 7 * * 1-5'
+    - cron: '0 8 * * 1-5'
+    - cron: '30 8 * * 1-5'
+    - cron: '0 9 * * 1-5'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: live
+  group: live-loop
   cancel-in-progress: false
 
 jobs:
   live:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
-          path: src
-      - uses: actions/checkout@v4
-        with:
-          ref: gh-pages
-          path: site
-      - name: Fetch prices
-        run: python3 src/tools/fetch_live.py site/data/live.json
-      - name: Publish live.json
+      - name: Loop until market close
         run: |
-          cd site
+          set +e
+          start=$(date +%s)
+          mkdir -p out && cd out
+          git init -q -b live
           git config user.name "MFS Bot"
           git config user.email "peacefultradingbymfs@gmail.com"
-          git add data/live.json
-          git commit -q -m "Live prices $(date -u +%H:%M)" || exit 0
-          git push -q origin gh-pages
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          while true; do
+            now=$(TZ=Asia/Kolkata date +%H%M); dow=$(TZ=Asia/Kolkata date +%u)
+            if [ "$dow" -gt 5 ] || [ "$now" -gt 1540 ]; then echo "market closed ($now), stopping"; break; fi
+            if [ $(( $(date +%s) - start )) -gt 20700 ]; then echo "job time limit near, next run continues"; break; fi
+            if [ "$now" -ge 0900 ] || [ -z "$first" ]; then first=1
+              python3 ../tools/fetch_live.py live.json && \
+              git add live.json && git commit -q --allow-empty -m "live $(date -u +%H:%M)" && \
+              git push -q -f origin live && git update-ref -d HEAD 2>/dev/null; git rm -q --cached live.json 2>/dev/null
+              echo "pushed at $now"
+            fi
+            sleep 120
+          done
