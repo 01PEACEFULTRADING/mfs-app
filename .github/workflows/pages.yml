@@ -22,6 +22,17 @@ jobs:
           mkdir -p money-mitra/data
           curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/gh-pages/data/market.json" -o money-mitra/data/market.json || echo "no previous data"
           curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/gh-pages/data/live.json" -o money-mitra/data/live.json || echo "no live data"
+      - name: Keep last screener and fund data
+        run: |
+          for f in screens mf; do curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/gh-pages/data/$f.json" -o money-mitra/data/$f.json || echo "no $f"; done
+      - name: Screener data (Nifty 500 technicals)
+        continue-on-error: true
+        timeout-minutes: 20
+        run: python3 tools/fetch_screens.py money-mitra/data/screens.json
+      - name: Mutual fund schemes, NAV and returns (AMFI)
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python3 tools/fetch_mf.py money-mitra/data/mf.json
       - name: Update market data from NSE (end of day)
         continue-on-error: true
         run: python3 tools/fetch_market.py money-mitra/data/market.json
