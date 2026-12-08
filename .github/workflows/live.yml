@@ -49,6 +49,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ZAPIER_YT_HOOK: ${{ secrets.ZAPIER_YT_HOOK }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e

@@ -101,6 +101,18 @@ post = {"id": f"{day}-{kind}", "kind": kind, "title": title, "at": ist.strftime(
 posts = [post] + [p for p in posts if p.get("id") != post["id"]][:30]
 json.dump(posts, open(os.path.join(here, "posts.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 posted["done"].append(kind); json.dump(posted, open(os.path.join(here, "posted.json"), "w"))
+hook = os.environ.get("ZAPIER_YT_HOOK")
+if hook and vid:
+    try:
+        rep = os.environ.get("GITHUB_REPOSITORY", "")
+        payload = {"kind": kind, "date": ist.strftime("%d %b %Y"), "title": title,
+                   "video_en": f"https://github.com/{rep}/releases/download/videos/{kind}-en.mp4",
+                   "video_te": f"https://github.com/{rep}/releases/download/videos/{kind}-te.mp4",
+                   "video_hi": f"https://github.com/{rep}/releases/download/videos/{kind}-hi.mp4",
+                   "id": post["id"]}
+        urllib.request.urlopen(urllib.request.Request(hook, json.dumps(payload).encode(), {"Content-Type": "application/json"}), timeout=30)
+        print("youtube hook sent")
+    except Exception as e: print("yt hook", e)
 tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
 if tok and chat:
     def tg(method, data, files=None):
