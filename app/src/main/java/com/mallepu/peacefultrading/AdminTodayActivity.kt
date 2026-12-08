@@ -315,9 +315,14 @@ class AdminTodayActivity : AppCompatActivity() {
         })
         box.addView(top)
 
-        if (r.status.isNotBlank() || r.email.isNotBlank()) box.addView(TextView(this).apply {
-            text = listOf(r.status, r.email).filter { it.isNotBlank() }.joinToString("  ·  ")
-            textSize = 12f; setTextColor(color(R.color.muted)); setPadding(0, dp(4), 0, dp(4))
+        if (r.status.isNotBlank() || r.email.isNotBlank()) box.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, dp(4), 0, dp(4))
+            if (r.status.isNotBlank()) addView(statusChip(r.status))
+            if (r.email.isNotBlank()) addView(TextView(this@AdminTodayActivity).apply {
+                text = r.email; textSize = 12f; setTextColor(color(R.color.muted)); setPadding(dp(8), 0, 0, 0)
+            })
         })
 
         r.legs.sortedByDescending { abs(it.netQty) > 0.0001 }.forEach { l ->
@@ -362,4 +367,26 @@ class AdminTodayActivity : AppCompatActivity() {
     private fun fmtQty(v: Double) = if (v % 1.0 == 0.0) v.toLong().toString() else String.format(Locale.US, "%.2f", v)
     private fun color(id: Int) = ContextCompat.getColor(this, id)
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+    /** Running / Active / Paused / Error … as a coloured pill, so problems stand out. */
+    private fun statusChip(status: String): TextView {
+        val k = status.lowercase().replace('_', '-').replace(' ', '-')
+        val (label, bg, fg) = when {
+            k.contains("error") || k.contains("blocked") -> Triple("⚠ $status", "#D93025", "#FFFFFF")
+            k.contains("exit-pending") -> Triple("⚠ $status", "#FCE8E6", "#C5221F")
+            k.contains("live-entered") || k.contains("tranching") -> Triple("● Running", "#E6F4EA", "#137333")
+            k.contains("active") -> Triple("● Active", "#E8F0FE", "#174EA6")
+            k.contains("pause") -> Triple("❚❚ Paused", "#FEF7E0", "#B06000")
+            k.contains("exited") || k.contains("closed") -> Triple("✓ Closed", "#F1F3F4", "#5F6368")
+            else -> Triple(status, "#F1F3F4", "#5F6368")
+        }
+        return TextView(this).apply {
+            text = label; textSize = 12f; setTypeface(typeface, Typeface.BOLD)
+            setTextColor(android.graphics.Color.parseColor(fg))
+            setPadding(dp(10), dp(3), dp(10), dp(3))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat(); setColor(android.graphics.Color.parseColor(bg))
+            }
+        }
+    }
 }

@@ -193,6 +193,14 @@ class MainActivity : AppCompatActivity() {
         }
         web.onResume()
         shownThisResume = false
+        // Every time the app is opened, show any order that still needs attention again.
+        shownIssueKeys = emptySet()
+        if (BuildConfig.IS_ADMIN) io.execute {
+            val r = ErrorWatch.fetchAdmin()
+            val list = r.issues ?: return@execute
+            ErrorWatch.update(this, list)
+            ui.post { showIssues(list, false) }
+        }
         ui.removeCallbacks(poll)
         if (!BuildConfig.IS_ADMIN) ui.post(poll)
         ui.removeCallbacks(adminIssuePoll)
@@ -581,13 +589,18 @@ class MainActivity : AppCompatActivity() {
             MaterialAlertDialogBuilder(this)
                 .setTitle("⚠️ Order needs attention")
                 .setMessage(issues.joinToString("\n\n") { ErrorWatch.clientText(it) })
-                .setPositiveButton("WhatsApp MFS") { _, _ -> openExternal(Uri.parse(WHATSAPP)) }
-                .setNegativeButton("OK", null)
-                .setNeutralButton("Dashboard") { _, _ -> go(i.url) }
+                .setPositiveButton("View on dashboard") { _, _ -> go(i.url) }
+                .setNeutralButton("WhatsApp MFS") { _, _ -> openExternal(Uri.parse(WHATSAPP)) }
+                .setNegativeButton("Close", null)
                 .show()
             return
         }
-        val msg = issues.joinToString("\n\n") { "• ${it.client} – ${it.strategy}\n   Status: ${it.status}\n   ${ErrorWatch.meaning(it.status)}" } +
+        val msg = issues.joinToString("\n\n") {
+            "• ${it.client} – ${it.strategy}\n" +
+                "   Status: ${it.status}" + (if (it.at.isNotBlank()) "  ·  ${it.at}" else "") + "\n" +
+                "   Why: " + it.reason.ifBlank { ErrorWatch.meaning(it.status) } + "\n" +
+                "   Fix: ${ErrorWatch.hint(it.reason)}"
+        } +
             "\n\n" + ErrorWatch.ADMIN_GUIDE
         val names = issues.map { "${it.client} · ${it.strategy}" }.toTypedArray()
         MaterialAlertDialogBuilder(this)
@@ -599,7 +612,7 @@ class MainActivity : AppCompatActivity() {
                     .setItems(names) { _, w -> go(issues[w].url) }.show()
             }
             .setNeutralButton("Error Monitor") { _, _ -> go("$BASE/error/monitor") }
-            .setNegativeButton("Later", null)
+            .setNegativeButton("Close", null)
             .show()
     }
 

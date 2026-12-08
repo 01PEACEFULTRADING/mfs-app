@@ -28,18 +28,22 @@ data class Issue(
     val email: String,
     val strategy: String,
     val status: String,
-    val url: String
+    val url: String,
+    val reason: String = "",
+    val at: String = ""
 ) {
     val key: String get() = "$sid|$status"
 
     fun toJson(): JSONObject = JSONObject()
         .put("sid", sid).put("client", client).put("email", email)
         .put("strategy", strategy).put("status", status).put("url", url)
+        .put("reason", reason).put("at", at)
 
     companion object {
         fun fromJson(j: JSONObject) = Issue(
             j.optLong("sid"), j.optString("client"), j.optString("email"),
-            j.optString("strategy"), j.optString("status"), j.optString("url")
+            j.optString("strategy"), j.optString("status"), j.optString("url"),
+            j.optString("reason"), j.optString("at")
         )
     }
 }
@@ -73,10 +77,52 @@ object ErrorWatch {
         "${i.strategy}: an order needs attention. Our team has been alerted and is checking it. " +
             "Please don't change anything in your broker account. Call / WhatsApp 9505 789 689 if you have questions."
 
+    private val errWords = Regex("(?i)(error|not_ok|reject|fail|insufficient|exception|invalid|margin|denied|timeout|timed out|rms|blocked)")
+    private val emsg = Regex("""['"]emsg['"]\s*:\s*['"]([^'"]+)""")
+
+    /** Makes a raw engine / broker log line readable. */
+    fun cleanReason(raw: String): String {
+        emsg.find(raw)?.let { return it.groupValues[1].trim().take(220) }
+        var t = raw.replace(Regex("^\\d{2}:\\d{2}:\\d{2},\\d+ - [A-Z]+ - \\d+ \\| \\d+ :?"), "").trim()
+        t = t.replace(Regex("\\s+"), " ")
+        return t.take(220)
+    }
+
+    /** Suggested next step for the owner, from the reason text. */
+    fun hint(reason: String): String {
+        val r = reason.lowercase()
+        return when {
+            Regex("margin|insufficient|fund|balance").containsMatchIn(r) -> "Likely low funds/margin in the client's Zebu account: ask them to add funds, then Clear Errors and Retry."
+            Regex("token|session|login|auth|unauthori|expired").containsMatchIn(r) -> "Broker login expired: the client must log in to the broker again in the portal, then Clear Errors and Retry."
+            Regex("price|band|circuit|ltp|freeze|tick").containsMatchIn(r) -> "Price band / limit price issue: check the option's price at the broker, then Retry or Cancel."
+            Regex("rms|block|not allowed|ban").containsMatchIn(r) -> "Broker RMS rejected it: check the client's account limits at Zebu before retrying."
+            Regex("timeout|timed out|connection|network").containsMatchIn(r) -> "Broker did not answer in time: check at Zebu whether the order went through before retrying."
+            else -> "Open the notification log, check the client's positions at Zebu, then choose Retry, Cancel or Completed Manually."
+        }
+    }
+
+    private fun istTime(utc: String): String = try {
+        val inF = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        val outF = java.text.SimpleDateFormat("dd MMM, hh:mm a", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata") }
+        outF.format(inF.parse(utc.take(19))!!)
+    } catch (e: Exception) { "" }
+
+    /** Reads the deployment's notification log in the admin portal and picks the newest error line. */
+    private fun fetchReason(base: String, sid: Long): Pair<String, String> = try {
+        val arr = get(base, "/all-deployed/strategy/notification/$sid").optJSONArray("data") ?: JSONArray()
+        var pick: JSONObject? = null
+        for (i in 0 until arr.length()) {
+            val m = arr.optJSONObject(i) ?: continue
+            if (errWords.containsMatchIn(m.optString("message"))) { pick = m; break }
+        }
+        val m = pick ?: arr.optJSONObject(0)
+        if (m == null) "" to "" else cleanReason(m.optString("message")) to istTime(m.optString("timestamp"))
+    } catch (e: Exception) { "" to "" }
+
     /** What each option in the portal's Manage menu does. The owner chooses; the app never clicks it. */
     const val ADMIN_GUIDE =
         "Open the deployment in the portal → Manage / Notification log, read the reason, then choose:\n" +
-            "• Try Again – sends the same order to the broker again (use when the cause is fixed: margin added, token refreshed).\n" +
+            "• Clear Errors and Retry – sends the same order to the broker again (use when the cause is fixed: margin added, broker login refreshed).\n" +
             "• Cancel – drops the order; the strategy carries on without it (use when the order is no longer wanted).\n" +
             "• Completed Manually – you placed or closed it yourself at the broker; Tradetron marks it done.\n" +
             "Check the client's positions at Zebu first, so nothing stays open by mistake."
@@ -123,13 +169,15 @@ object ErrorWatch {
                     val sid = s.optLong("id")
                     val u = s.optJSONObject("user")
                     val t = s.optJSONObject("template")
+                    val (why, at) = fetchReason(base, sid)
                     out += Issue(
                         sid,
                         u?.optString("name").orEmpty().ifBlank { "Client" },
                         u?.optString("email").orEmpty(),
                         Fmt.shortName(t?.optString("name").orEmpty().ifBlank { "Strategy #$sid" }),
                         st,
-                        s.optString("profile_url").ifBlank { "$base/all-deployed/list" }
+                        s.optString("profile_url").ifBlank { "$base/all-deployed/list" },
+                        why, at
                     )
                 }
                 last = d.optJSONObject("pagination")?.optInt("last_page", 1) ?: 1
@@ -271,7 +319,9 @@ class AdminWatchService : Service() {
             ErrorWatch.notify(
                 this, ErrorWatch.notifId(i),
                 "⚠️ ${i.client} · ${i.strategy}",
-                "Status: ${i.status}\n${ErrorWatch.meaning(i.status)}\nTap to open it in the portal and choose Try Again / Cancel / Completed Manually.",
+                "Status: ${i.status}" + (if (i.at.isNotBlank()) " · ${i.at}" else "") +
+                    (if (i.reason.isNotBlank()) "\nWhy: ${i.reason}" else "\n${ErrorWatch.meaning(i.status)}") +
+                    "\nFix: ${ErrorWatch.hint(i.reason)}",
                 i.url
             )
         }
