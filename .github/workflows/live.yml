@@ -4,6 +4,8 @@ name: Live market prices (every minute, 9 AM to 11:30 PM IST)
 # (or ~5h45m, the job limit). Extra start times make sure a loop is always running from 9:00 AM IST.
 on:
   schedule:
+    - cron: '45 1 * * 1-5'
+    - cron: '15 2 * * 1-5'
     - cron: '25 3 * * 1-5'
     - cron: '45 3 * * 1-5'
     - cron: '15 4 * * 1-5'
@@ -36,7 +38,12 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+      - name: Image library
+        run: python3 -c 'import PIL' 2>/dev/null || pip3 install --quiet --break-system-packages pillow || pip3 install --quiet pillow
       - name: Loop until market close
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           set +e
           start=$(date +%s)
@@ -45,14 +52,17 @@ jobs:
           git config user.name "MFS Bot"
           git config user.email "peacefultradingbymfs@gmail.com"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          for f in live.json posts.json posted.json; do curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/live/$f?t=$(date +%s)" -o $f || true; done
           while true; do
             now=$(TZ=Asia/Kolkata date +%H%M); dow=$(TZ=Asia/Kolkata date +%u)
             if [ "$dow" -gt 5 ] || [ "$now" -gt 2335 ]; then echo "MCX and currency markets closed ($now), stopping"; break; fi
             if [ $(( $(date +%s) - start )) -gt 20700 ]; then echo "job time limit near, next run continues"; break; fi
-            if [ "$now" -ge 0900 ] || [ -z "$first" ]; then first=1
-              python3 ../tools/fetch_live.py live.json && \
-              git add live.json && git commit -q --allow-empty -m "live $(date -u +%H:%M)" && \
-              git push -q -f origin live && git update-ref -d HEAD 2>/dev/null; git rm -q --cached live.json 2>/dev/null
+            if [ "$now" -ge 0725 ] || [ -z "$first" ]; then first=1
+              python3 ../tools/fetch_live.py live.json
+              python3 ../tools/make_posts.py . || echo "posts step failed"
+              ls post-*.png 2>/dev/null | sort | head -n -6 | xargs -r rm -f
+              git add -A && git commit -q --allow-empty -m "live $(date -u +%H:%M)" && \
+              git push -q -f origin live && git update-ref -d HEAD 2>/dev/null; git rm -r -q --cached . 2>/dev/null
               echo "pushed at $now"
             fi
             sleep 55
