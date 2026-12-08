@@ -174,7 +174,7 @@ td.r,th.r{text-align:right}
   <h3 style="margin-top:16px">Commodities (international, in ₹)</h3><div class="idx" id="livecom"></div>
   <div style="display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap"><h3>Nifty 50 stocks</h3><div class="chips" style="margin:0"><button class="chip on" data-lsort="az">A–Z</button><button class="chip" data-lsort="up">Top gainers</button><button class="chip" data-lsort="dn">Top losers</button></div></div>
   <div class="scroll" style="max-height:420px;overflow:auto"><table id="livestk"></table></div>
-  <p class="note">Prices refresh about every minute during market hours (9:15 AM–3:30 PM) and may be a few minutes behind the exchange. Commodity prices are international rates converted to ₹; MCX prices differ due to duty and taxes. Approximate; check nseindia.com for exact prices.</p>
+  <p class="note">Prices refresh about every minute: stocks 9:15 AM–3:30 PM, commodities and currencies until 11:30 PM and may be a few minutes behind the exchange. Commodity prices are international rates converted to ₹; MCX prices differ due to duty and taxes. Approximate; check nseindia.com for exact prices.</p>
  </div>
  <div class="sec">
   <h2 id="lasth">Markets at the last close</h2>
@@ -203,6 +203,18 @@ td.r,th.r{text-align:right}
   <div class="card"><h3>Refer and earn</h3><p>Refer a friend who opens a broker account, loads the wallet and trades, and get wallet credit as per the current MFS offer.</p></div>
  </div>
  <p class="note">Algo trading involves market risk, including loss of capital. Strategies run by fixed rules; past or simulated results do not guarantee future results. MFS strategies are offered for information and execution only and are not investment advice.</p>
+</section>
+
+<!-- ETF -->
+<section class="view" id="v-etf">
+ <h1 style="font-size:34px">ETFs (exchange-traded funds)</h1>
+ <p class="lead">Buy a whole index, gold or silver like a single share, at very low cost. Live prices below.</p>
+ <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="flex:1">Live ETF prices</h3><span class="note" id="etfat" style="margin:0">Loads in the installed app</span></div><div class="scroll"><table id="etft" class="stack"></table></div></div>
+ <div class="grid sec">
+  <div class="card hl"><h3>Why ETFs</h3><p>Lowest cost way to own the market: expense ratios are often 0.05–0.5% a year. Trades all day on NSE/BSE at live prices, fully transparent holdings, no minimum beyond one unit.</p></div>
+  <div class="card"><h3>ETF vs index fund</h3><p>An ETF needs a Demat account and trades at live prices; an index mutual fund works on daily NAV and allows SIP without Demat. Both track the same index.</p><a class="btn" href="https://oa.zebuetrade.com/?ref=ZR1931" target="_blank" rel="noopener">Open Demat to buy ETFs</a></div>
+  <div class="card"><h3>Tax</h3><p>Equity ETFs: 20% if sold within 12 months, 12.5% on gains above ₹1.25 lakh after that. Gold, silver and international ETFs: 12.5% after 24 months, slab rate before.</p></div>
+ </div>
 </section>
 
 <!-- IPO -->
@@ -559,7 +571,7 @@ const cr=n=>{n=Math.round(n);return n>=1e7?'₹'+(n/1e7).toFixed(2)+' Cr':n>=1e5
 let store={};try{store=JSON.parse(localStorage.getItem('mfsmm')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('mfsmm',JSON.stringify(store))}catch(e){}};
 
-const TABS=[['home','Home'],['algo','Algo Trading'],['markets','Markets'],['commod','Commodities'],['ipo','IPO'],['unlisted','Unlisted · SME'],['screeners','Screeners',1],['company','Company 360',1],['signals','Signals',1],['ask','Ask MFS'],['mf','Mutual Funds'],['pms','PMS · AIF · SIF'],['compare','Compare'],['insure','Insurance'],['review','Portfolio Review'],['loans','Loans'],['fixed','Bonds · FD · Gold'],['calc','Calculators'],['learn','Learn'],['profile','Profile'],['emp','Employee',1],['admin','Admin',1]];
+const TABS=[['home','Home'],['algo','Algo Trading'],['markets','Markets'],['commod','Commodities'],['ipo','IPO'],['unlisted','Unlisted · SME'],['screeners','Screeners',1],['company','Company 360',1],['signals','Signals',1],['ask','Ask MFS'],['mf','Mutual Funds'],['pms','PMS · AIF · SIF'],['compare','Compare'],['insure','Insurance'],['review','Portfolio Review'],['loans','Loans'],['etf','ETFs'],['fixed','Bonds · FD · Gold'],['calc','Calculators'],['learn','Learn'],['profile','Profile'],['emp','Employee',1],['admin','Admin',1]];
 const ZEBU='https://oa.zebuetrade.com/?ref=ZR1931';
 const WA=t=>'https://wa.me/919505789689?text='+encodeURIComponent(t);
 $('#rail').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-t="${t[0]}">${t[1]}${t[2]?' <span class="lock">🔒</span>':''}</a>`).join('');
@@ -614,13 +626,14 @@ const fdl=s=>{const [y,m,d]=s.split('-');return new Date(+y,+m-1,+d).toLocaleDat
 /* LIVE INTRADAY (data/live.json, refreshed every ~10 min in market hours) */
 function spark(a,up){if(!a||a.length<3)return '';const mn=Math.min(...a),mx=Math.max(...a),W=120,H=34;const d=a.map((v,i)=>(i?'L':'M')+(i/(a.length-1)*W).toFixed(1)+' '+(H-2-(v-mn)/(mx-mn||1)*(H-4)).toFixed(1)).join('');return `<svg width="100%" height="34" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="margin-top:6px"><path d="${d}" fill="none" stroke="${up?'var(--leaf)':'var(--red)'}" stroke-width="2"/></svg>`}
 function applyLive(L){if(!L||!L.idx||!L.idx.length)return;const age=(Date.now()/1000-(L.ts||0))/60,ist=new Date(Date.now()+(330+new Date().getTimezoneOffset())*6e4),open=ist.getDay()>0&&ist.getDay()<6&&(ist.getHours()*60+ist.getMinutes())>=555&&(ist.getHours()*60+ist.getMinutes())<=930;
- $('#livec').style.display='';$('#livedot').textContent=open&&age<15?'● Live':open?'● Updating…':'● Market closed';$('#livedot').className='st '+(open&&age<15?'ok':'wait');$('#liveat').textContent='Last updated '+(L.at||'');
+ $('#livec').style.display='';const mins=ist.getHours()*60+ist.getMinutes(),late=ist.getDay()>0&&ist.getDay()<6&&mins>930&&mins<=1415;$('#livedot').textContent=open&&age<15?'● Live':open?'● Updating…':late&&age<15?'● Stocks closed · commodities & currencies live':'● Market closed';$('#livedot').className='st '+((open||late)&&age<15?'ok':'wait');$('#liveat').textContent='Last updated '+(L.at||'');
  $('#liveidx').innerHTML=L.idx.map(i=>`<div class="card"><b>${esc(i[0])}</b><div class="v num">${(+i[1]).toLocaleString('en-IN',{minimumFractionDigits:2})}</div><div class="num ${i[2]>=0?'up':'dn'}">${i[2]>=0?'+':''}${(+i[2]).toFixed(2)} (${i[3]>=0?'+':''}${(+i[3]).toFixed(2)}%)</div>${spark(i[5],i[2]>=0)}</div>`).join('');
  window._L=L;drawStk();
  const mini=a=>a.map(x=>`<div class="card" style="padding:12px"><b>${esc(x[0])}</b><div class="num" style="font:600 19px Outfit,sans-serif">${x[1]}</div><div class="num ${x[2]>=0?'up':'dn'}">${x[2]>=0?'+':''}${(+x[2]).toFixed(2)}%</div></div>`).join('');
  if(L.fx)$('#livefx').innerHTML=mini(L.fx.map(f=>[f[0],(f[0].includes('Bitcoin')?'₹':'')+(+f[1]).toLocaleString('en-IN',{maximumFractionDigits:f[1]<10?4:2}),f[2]]));
  if(L.com)$('#livecom').innerHTML=mini(L.com.map(c=>[c[0]+' · '+c[1],'₹'+Math.round(c[2]).toLocaleString('en-IN'),c[3]]));
  $('#lasth').textContent='Previous close and sectors';
+ if(L.etf&&L.etf.length){$('#etfat').textContent='Updated '+(L.at||'')+' · may be a few minutes delayed';$('#etft').innerHTML='<tr><th>ETF</th><th>Tracks</th><th class="r">Price (₹)</th><th class="r">Day</th></tr>'+L.etf.map(e=>`<tr><td><b>${esc(e[0])}</b></td><td>${esc(e[1])}</td><td class="r num">${(+e[2]).toLocaleString('en-IN',{minimumFractionDigits:2})}</td><td class="r num ${e[3]>=0?'up':'dn'}">${e[3]>=0?'+':''}${(+e[3]).toFixed(2)}%</td></tr>`).join('')}
  if(L.com&&L.com.length){const m={};L.com.forEach(c=>m[c[0]]=c);document.querySelectorAll('#comm [data-cm]').forEach(el=>{const c=m[el.dataset.cm.replace(' mini','')];if(c&&c[2]){el.querySelector('.cp').textContent='₹'+Math.round(c[2]).toLocaleString('en-IN');const ch=el.querySelector('.cc');ch.textContent=(c[3]>=0?'+':'')+c[3].toFixed(2)+'% · intl $'+c[4];ch.className='note cc '+(c[3]>=0?'up':'dn')}});$('#commnote').textContent='International prices converted to ₹ at USD/INR '+(L.usdinr||'')+', updated '+(L.at||'')+'. MCX prices differ because of import duty and taxes; check mcxindia.com for exact MCX prices.'}}
 let liveTs=0;let lsort='az';function drawStk(){const L=window._L;if(!L||!L.stk)return;let a=L.stk.slice();if(lsort==='up')a.sort((x,y)=>y[2]-x[2]);else if(lsort==='dn')a.sort((x,y)=>x[2]-y[2]);else a.sort((x,y)=>x[0]<y[0]?-1:1);
  tbl('#livestk',['Stock','Price','Change'],a.map(r=>[esc(r[0]),(+r[1]).toLocaleString('en-IN',{minimumFractionDigits:2}),pc(+r[2])]))}
