@@ -10,8 +10,8 @@ for line in txt.splitlines():
     line = line.strip()
     if not line: continue
     if ";" not in line:
-        m = re.match(r"Open Ended Schemes\s*\((.*)\)", line)
-        if m: cat = re.sub(r"\s+", " ", m.group(1)).strip(); continue
+        m = re.match(r"(Open Ended Schemes|Specialized Investment Funds?|SIF)\s*\((.*)\)", line, re.I)
+        if m: cat = ("SIF - " if not m.group(1).lower().startswith("open") else "") + re.sub(r"\s+", " ", m.group(2)).strip(); continue
         if line.startswith(("Close Ended", "Interval Fund")): cat = None; continue
         amc = line; continue
     p = [x.strip() for x in line.split(";")]

@@ -87,7 +87,17 @@ try:
     d.text((60, W - 120), "For information only. Not investment advice.", font=r(28), fill="#9fb7e8"); d.text((60, W - 75), "Call / WhatsApp 9505 789 689", font=f(30), fill="#ffffff")
     img = f"post-{ist:%Y%m%d}-{kind}.png"; im.save(os.path.join(here, img))
 except Exception as e: print("image", e)
-post = {"id": f"{day}-{kind}", "kind": kind, "title": title, "at": ist.strftime("%d %b, %I:%M %p"), "en": en, "te": te, "hi": hi, "img": img}
+vid = None
+if kind in ("pre", "post"):
+    try:
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_video.py"), kind, os.path.join(here, "live.json"), os.path.join(here, "_vid")], check=True, timeout=600)
+        if os.environ.get("GH_TOKEN"):
+            files = [os.path.join(here, "_vid", f"{kind}-{l}.mp4") for l in ("en", "te", "hi")]
+            subprocess.run(["gh", "release", "upload", "videos", *files, "--clobber", "-R", os.environ.get("GITHUB_REPOSITORY", "")], check=True, timeout=300)
+            vid = kind
+    except Exception as e: print("video", e)
+post = {"id": f"{day}-{kind}", "kind": kind, "title": title, "at": ist.strftime("%d %b, %I:%M %p"), "en": en, "te": te, "hi": hi, "img": img, "vid": vid, "vt": int(ist.timestamp())}
 posts = [post] + [p for p in posts if p.get("id") != post["id"]][:30]
 json.dump(posts, open(os.path.join(here, "posts.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 posted["done"].append(kind); json.dump(posted, open(os.path.join(here, "posted.json"), "w"))
@@ -98,11 +108,14 @@ if tok and chat:
             if files:
                 import uuid; b = uuid.uuid4().hex; body = b""
                 for k, v in data.items(): body += f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
-                for k, (fn, content) in files.items(): body += f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"; filename=\"{fn}\"\r\nContent-Type: image/png\r\n\r\n".encode() + content + b"\r\n"
+                for k, (fn, content) in files.items(): body += f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"; filename=\"{fn}\"\r\nContent-Type: {'video/mp4' if fn.endswith('.mp4') else 'image/png'}\r\n\r\n".encode() + content + b"\r\n"
                 body += f"--{b}--\r\n".encode(); req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/{method}", data=body, headers={"Content-Type": f"multipart/form-data; boundary={b}"})
             else: req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/{method}", data=urllib.parse.urlencode(data).encode())
             urllib.request.urlopen(req, timeout=30); print("telegram", method, "ok")
         except Exception as e: print("telegram", method, e)
     if img: tg("sendPhoto", {"chat_id": chat, "caption": title + " · PEACEFUL TRADING BY MFS"}, {"photo": (img, open(os.path.join(here, img), "rb").read())})
+    if vid:
+        try: tg("sendVideo", {"chat_id": chat, "caption": title + " · English"}, {"video": (f"{kind}-en.mp4", open(os.path.join(here, "_vid", f"{kind}-en.mp4"), "rb").read())})
+        except Exception as e: print("tg video", e)
     tg("sendMessage", {"chat_id": chat, "text": en + "\n\n" + te + "\n\n" + hi, "disable_web_page_preview": "true"})
 print("posted", kind)

@@ -219,6 +219,19 @@ td.r,th.r{text-align:right}
  </div>
 </section>
 
+<!-- MLD -->
+<section class="view" id="v-mld">
+ <h1 style="font-size:34px">Market-linked debentures (MLDs)</h1>
+ <p class="lead">Bonds whose return depends on an index such as Nifty or a G-Sec yield, issued by NBFCs and companies. Often principal-protected if held to maturity.</p>
+ <div class="grid">
+  <div class="card hl"><h3>How they work</h3><p>You invest for a fixed term (usually 18 months to 5 years). At maturity you get your money back plus a payoff linked to the reference index, for example a share of Nifty's rise or a fixed coupon if the index stays above a level.</p></div>
+  <div class="card"><h3>Tax</h3><p>Since April 2023, gains on MLDs are taxed as short-term capital gains at your income tax slab rate, whatever the holding period.</p></div>
+  <div class="card"><h3>Risks</h3><p>Issuer credit risk (check the rating, prefer AAA/AA+), low liquidity before maturity, complex payoff. Principal protection depends on the issuer staying solvent.</p></div>
+ </div>
+ <div class="card sec"><h3>What to compare before investing</h3><div class="scroll"><table class="stack"><tr><th>Check</th><th>Why it matters</th></tr><tr><td><b>Issuer and credit rating</b></td><td>Your money depends on the issuer repaying</td></tr><tr><td><b>Reference index and payoff</b></td><td>Know exactly when you earn and when you don't</td></tr><tr><td><b>Participation / coupon</b></td><td>How much of the index gain you actually get</td></tr><tr><td><b>Tenure and early exit</b></td><td>Exits before maturity can be at a discount</td></tr><tr><td><b>Minimum investment</b></td><td>Varies by issue; check the term sheet</td></tr></table></div>
+ <div class="chips"><a class="btn" target="_blank" rel="noopener" id="mldwa">Ask for current MLD offers</a></div><p class="note">Current issues and term sheets are shared on request. Read the information memorandum before investing.</p></div>
+</section>
+
 <!-- IPO -->
 <section class="view" id="v-ipo">
  <h1 style="font-size:34px">IPOs</h1>
@@ -416,6 +429,7 @@ td.r,th.r{text-align:right}
  <div class="scroll card"><table id="pmst" class="stack"></table></div>
  <div class="card sec"><h3>PMS strategies</h3><p class="note" style="margin-top:0">Each PMS house runs one or more of these strategy styles. Tap Get details to see current options, performance and fees through MFS.</p><div class="scroll"><table id="pmss" class="stack"></table></div>
   <p style="margin-bottom:0"><b>Well-known PMS houses:</b> ASK Investment Managers, Marcellus, Motilal Oswal AMC, White Oak Capital, Abakkus, ICICI Prudential AMC, Kotak AMC, Nippon India, Aditya Birla Sun Life AMC, SBI Funds, Unifi Capital, Carnelian, Sameeksha, Buoyant Capital, 2Point2 Capital.</p><p class="note">India has 400+ SEBI-registered portfolio managers and 1,500+ AIFs. The complete official registers are on <a href="https://www.sebi.gov.in/intermediaries.html" target="_blank" rel="noopener">sebi.gov.in → Intermediaries</a> (Portfolio Managers, Alternative Investment Funds); fund-wise data loads into the app with the data feed.</p></div>
+ <div class="card sec hl"><h3>Performance and NAVs</h3><p>PMS and AIF do not publish daily NAVs like mutual funds. PMS managers report monthly returns to SEBI and APMI; AIFs report quarterly. MFS shares the latest month's performance, fees and AUM for any PMS or AIF on request, and SIF scheme NAVs appear under <a href="#mf">Mutual Funds → Schemes by category</a> (categories starting "SIF").</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/919505789689?text=Hi%20Mr%20Kashi%2C%20please%20share%20latest%20PMS%2FAIF%20performance%20and%20fees.">Get latest PMS / AIF performance</a></div>
  <div class="card sec"><h3>AIF strategies</h3><div class="scroll"><table id="aifs" class="stack"></table></div></div>
  <div class="card sec"><h3>SIF strategies</h3><div class="scroll"><table id="sifs" class="stack"></table></div></div>
  <div class="grid sec">
@@ -573,7 +587,7 @@ const cr=n=>{n=Math.round(n);return n>=1e7?'₹'+(n/1e7).toFixed(2)+' Cr':n>=1e5
 let store={};try{store=JSON.parse(localStorage.getItem('mfsmm')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('mfsmm',JSON.stringify(store))}catch(e){}};
 
-const TABS=[['home','Home'],['algo','Algo Trading'],['markets','Markets'],['commod','Commodities'],['ipo','IPO'],['unlisted','Unlisted · SME'],['screeners','Screeners',1],['company','Company 360',1],['signals','Signals',1],['ask','Ask MFS'],['mf','Mutual Funds'],['pms','PMS · AIF · SIF'],['compare','Compare'],['insure','Insurance'],['review','Portfolio Review'],['loans','Loans'],['etf','ETFs'],['fixed','Bonds · FD · Gold'],['calc','Calculators'],['learn','Learn'],['profile','Profile'],['emp','Employee',1],['admin','Admin',1]];
+const TABS=[['home','Home'],['algo','Algo Trading'],['markets','Markets'],['commod','Commodities'],['ipo','IPO'],['unlisted','Unlisted · SME'],['screeners','Screeners',1],['company','Company 360',1],['signals','Signals',1],['ask','Ask MFS'],['mf','Mutual Funds'],['pms','PMS · AIF · SIF'],['compare','Compare'],['insure','Insurance'],['review','Portfolio Review'],['loans','Loans'],['etf','ETFs'],['fixed','Bonds · FD · Gold'],['mld','MLDs'],['calc','Calculators'],['learn','Learn'],['profile','Profile'],['emp','Employee',1],['admin','Admin',1]];
 const ZEBU='https://oa.zebuetrade.com/?ref=ZR1931';
 const WA=t=>'https://wa.me/919505789689?text='+encodeURIComponent(t);
 $('#rail').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-t="${t[0]}">${t[1]}${t[2]?' <span class="lock">🔒</span>':''}</a>`).join('');
@@ -628,7 +642,7 @@ const fdl=s=>{const [y,m,d]=s.split('-');return new Date(+y,+m-1,+d).toLocaleDat
 /* MARKET UPDATES FEED (posts.json on the live branch) */
 const RAW='https://raw.githubusercontent.com/01PEACEFULTRADING/mfs-app/live/';let POSTS=[],pIdx=0,pLang='en';
 function drawPosts(){if(!POSTS.length)return;$('#postc').style.display='';const p=POSTS[pIdx];$('#ptabs').innerHTML=POSTS.slice(0,6).map((x,i)=>`<button class="chip ${i===pIdx?'on':''}" data-pi="${i}">${esc(x.title)} · ${esc(x.at)}</button>`).join('');
- const txt=p[pLang]||p.en;$('#pbody').innerHTML=`<div class="grid">${p.img?`<img src="${RAW+encodeURIComponent(p.img)}" alt="${esc(p.title)}" style="width:100%;border-radius:14px">`:''}<div><pre class="doc ${pLang==='en'?'':pLang}" style="max-height:none">${esc(txt)}</pre><div class="chips"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Share to WhatsApp</a><a class="chip" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent('https://01peacefultrading.github.io/mfs-app/')}&text=${encodeURIComponent(txt)}">Telegram</a><button class="chip" data-pcopy>Copy</button></div></div></div>`;
+ const txt=p[pLang]||p.en;const vsrc=p.vid?'https://github.com/01PEACEFULTRADING/mfs-app/releases/download/videos/'+p.vid+'-'+pLang+'.mp4?v='+(p.vt||''):'';$('#pbody').innerHTML=`<div class="grid">${vsrc?`<video controls playsinline preload="metadata" poster="${p.img?RAW+encodeURIComponent(p.img):''}" src="${vsrc}" style="width:100%;max-height:70vh;border-radius:14px;background:#000"></video>`:''}${!vsrc&&p.img?`<img src="${RAW+encodeURIComponent(p.img)}" alt="${esc(p.title)}" style="width:100%;border-radius:14px">`:''}<div><pre class="doc ${pLang==='en'?'':pLang}" style="max-height:none">${esc(txt)}</pre><div class="chips"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Share to WhatsApp</a>${vsrc?`<a class="chip" href="${vsrc}" target="_blank" rel="noopener">Download video</a>`:''}<a class="chip" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent('https://01peacefultrading.github.io/mfs-app/')}&text=${encodeURIComponent(txt)}">Telegram</a><button class="chip" data-pcopy>Copy</button></div></div></div>`;
  document.querySelectorAll('#plang button').forEach(b=>b.classList.toggle('on',b.dataset.pl===pLang))}
 function loadPosts(){window.fetch&&fetch(RAW+'posts.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.length){const keep=POSTS[pIdx]&&POSTS[pIdx].id;POSTS=j;pIdx=Math.max(0,POSTS.findIndex(x=>x.id===keep));drawPosts()}}).catch(()=>{})}
 document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('[data-pi]')){pIdx=+b.dataset.pi;drawPosts()}if(b=t.closest('#plang button')){pLang=b.dataset.pl;drawPosts()}if(t.closest('[data-pcopy]')){const x=POSTS[pIdx][pLang]||POSTS[pIdx].en;navigator.clipboard?.writeText(x).then(()=>{t.textContent='Copied'},()=>docShow(x))}});
@@ -846,7 +860,7 @@ scIx();
 const IPO=[['Encube Ethicals','2026-12-03','2026-12-07','625–657',22,'2,830'],['Travelstack Tech','2026-12-04','2026-12-08','166–175',85,'662'],['Integris Medtech','2026-12-04','2026-12-08','450–473',31,'1,112'],['TMC Transformers India','2026-12-04','2026-12-08','611–642',23,'550'],['Gujarat Victory Forgings','2026-12-07','2026-12-09','142–152',98,'281'],['Milestone Gears','2026-12-08','2026-12-10','211–222',67,'975'],['Mehta Hitech Industries','2026-12-08','2026-12-10','225–240',60,'153'],['Veritas Finance','2026-12-09','2026-12-11','333–351',42,'1,183'],['InCred Holdings','2026-12-09','2026-12-11','123–130',115,'1,494']];
 function renderIPO(){const t=today(),stt=(a,b)=>t<a?['Upcoming','wait']:t>b?['Closed','no']:t===b?['Closes today','ok']:['Open now','ok'];
  $('#ipot').innerHTML='<tr><th>Company</th><th>Dates</th><th>Price band (₹)</th><th>Lot</th><th>Issue size</th><th>Status</th><th></th></tr>'+IPO.map(i=>{const [s_,c]=stt(i[1],i[2]);return `<tr><td><b>${i[0]}</b></td><td>${fdate(i[1])} – ${fdate(i[2])}</td><td class="num">${i[3]}</td><td>${i[4]} shares</td><td>₹${i[5]} Cr</td><td><span class="st ${c}">${s_}</span></td><td>${s_==='Closed'?'':`<a class="chip" href="${ZEBU}" target="_blank" rel="noopener">Apply</a>`}</td></tr>`}).join('');
- $('#ipowa').href=WA('Hi Mr Kashi, please help me apply for an IPO.');$('#unwa').href=WA('Hi Mr Kashi, please share the current list of unlisted shares and SME opportunities with prices.')}
+ document.getElementById('mldwa').href=WA('Hi Mr Kashi, please share current MLD offers with term sheets.');$('#ipowa').href=WA('Hi Mr Kashi, please help me apply for an IPO.');$('#unwa').href=WA('Hi Mr Kashi, please share the current list of unlisted shares and SME opportunities with prices.')}
 /* MF CATEGORIES (data/mf.json from AMFI) */
 let MFD=null;function mfCats(){if(MFD||!window.fetch)return;fetch('data/mf.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;MFD=j;const ks=Object.keys(j.cats).sort();
  $('#mfcatsel').innerHTML=ks.map(k=>`<option ${/Flexi Cap/.test(k)?'selected':''}>${esc(k)}</option>`).join('');$('#mfcatupd').textContent=`${ks.length} categories · NAV and returns from AMFI, updated ${j.updated}`;mfCatShow()}).catch(()=>{})}

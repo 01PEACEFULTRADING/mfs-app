@@ -38,12 +38,18 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
-      - name: Image library
-        run: python3 -c 'import PIL' 2>/dev/null || pip3 install --quiet --break-system-packages pillow || pip3 install --quiet pillow
+      - name: Image, font and video tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core libraqm0 ffmpeg >/dev/null || true
+          python3 -c 'import PIL' 2>/dev/null || pip3 install --quiet --break-system-packages pillow || pip3 install --quiet pillow
+          gh release view videos -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create videos -R "$GITHUB_REPOSITORY" --title "MFS daily market videos" --notes "Latest pre-market and market-close videos (English, Telugu, Hindi). Information only." --prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Loop until market close
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           start=$(date +%s)
@@ -61,7 +67,7 @@ jobs:
             if [ "$now" -ge 0725 ] || [ -z "$first" ]; then first=1
               python3 ../tools/fetch_live.py live.json
               python3 ../tools/make_posts.py . || echo "posts step failed"
-              ls post-*.png 2>/dev/null | sort | head -n -6 | xargs -r rm -f
+              ls post-*.png 2>/dev/null | sort | head -n -6 | xargs -r rm -f; rm -rf _vid
               git add -A && git commit -q --allow-empty -m "live $(date -u +%H:%M)" && \
               git push -q -f origin live && git update-ref -d HEAD 2>/dev/null; git rm -r -q --cached . 2>/dev/null
               echo "pushed at $now"
