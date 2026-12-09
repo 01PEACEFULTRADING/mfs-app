@@ -67,6 +67,7 @@
     <string name="nav_today">Today</string>
     <string name="nav_deployed">Deployed</string>
     <string name="nav_users">Clients</string>
+    <string name="nav_crm">CRM</string>
     <string name="today_title">Today\'s Trading</string>
     <string name="set_ticker">Market ticker</string>
     <string name="set_ticker_sub">NIFTY, BANK NIFTY, SENSEX, gold, silver, USD/INR and daily updates at the top</string>

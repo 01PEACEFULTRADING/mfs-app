@@ -2,7 +2,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/nav_admin_home" android:icon="@drawable/ic_home" android:title="@string/nav_home" />
     <item android:id="@+id/nav_admin_today" android:icon="@drawable/ic_stat_trend" android:title="@string/nav_today" />
-    <item android:id="@+id/nav_admin_deployed" android:icon="@drawable/ic_chart" android:title="@string/nav_deployed" />
+    <item android:id="@+id/nav_admin_crm" android:icon="@drawable/ic_reports" android:title="@string/nav_crm" />
     <item android:id="@+id/nav_admin_users" android:icon="@drawable/ic_people" android:title="@string/nav_users" />
     <item android:id="@+id/nav_more" android:icon="@drawable/ic_more" android:title="@string/nav_more" />
 </menu>

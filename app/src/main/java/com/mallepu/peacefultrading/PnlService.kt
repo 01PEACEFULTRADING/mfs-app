@@ -96,7 +96,7 @@ class PnlService : Service() {
         loggedOutNotified = false
         everOk = true
 
-        val title = "${Fmt.dot(s.pnl)} P&L ${Fmt.inr(s.pnl)}"
+        val title = "${Fmt.dot(s.pnl)} P&L ${Fmt.inr(s.pnl)}" + (if (s.capital > 0) String.format(java.util.Locale.US, " (%s%.2f%% of %s)", if (s.pnl >= 0) "+" else "", s.pnl / s.capital * 100, Fmt.inr(s.capital)) else "")
         val text = buildString {
             append(if (s.open.isEmpty()) "No open positions" else "${s.open.size} open position(s)")
             append(if (marketOpen) " · Live" else " · Market closed")

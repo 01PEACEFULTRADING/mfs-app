@@ -448,6 +448,11 @@ class CrmActivity : SimpleScreen() {
     private var qEmail = false
     private var waitingReturn = false
 
+    // Call list: go through today's follow-ups one by one (call, then note what they said, then next)
+    private var calls: List<CrmPerson> = emptyList()
+    private var cIndex = 0
+    private var callWaiting = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         build("📇 MFS CRM")
@@ -476,6 +481,7 @@ class CrmActivity : SimpleScreen() {
     override fun onResume() {
         super.onResume()
         if (waitingReturn) { waitingReturn = false; askSent() }
+        else if (callWaiting && cIndex < calls.size) { callWaiting = false; updateDialog(calls[cIndex], "Call") { cIndex++; render() } }
     }
 
     private fun sync() {
@@ -581,6 +587,36 @@ class CrmActivity : SimpleScreen() {
         fun small(t: String, click: () -> Unit) = button(t, outlined = true, click = click).apply {
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4) }; textSize = 12f
         }
+
+        if (calls.isNotEmpty() && cIndex < calls.size) {
+            val p = calls[cIndex]
+            val (cc, cb) = card(R.color.brand)
+            cb.addView(text("📞 Call list · ${cIndex + 1} of ${calls.size}", 14f, true, R.color.brand_deep))
+            cb.addView(text(p.name, 17f, true, top = 4))
+            cb.addView(text(listOf(p.mobile.takeIf { it.isNotBlank() }?.let { "+91 $it" }, p.group, CrmStore.status(this, p).label).filterNotNull().joinToString(" · "), 12.5f, colorId = R.color.muted, top = 2))
+            CrmStore.comments(this, p.key).lastOrNull()?.let { (t, c) -> cb.addView(text("Last note ${CrmDate.stamp(t)}: $c", 12.5f, colorId = R.color.ink, top = 4)) }
+            cb.addView(button("📞 Call ${CrmData.firstName(p.name)} now") {
+                if (p.mobile.isBlank()) { updateDialog(p, null) { cIndex++; render() }; return@button }
+                CrmStore.update(this, p.key, null, null, null, contacted = true)
+                callWaiting = true; CrmContact.call(this, p.mobile)
+            })
+            val cr = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            cr.addView(small("💬 WhatsApp") { pickTemplate(p) })
+            cr.addView(small("📝 Note") { updateDialog(p, null) { cIndex++; render() } })
+            cr.addView(small("⏭ Skip") { cIndex++; render() })
+            cr.addView(small("⏹ Stop") { calls = emptyList(); render() })
+            cb.addView(cr)
+            header.addView(cc)
+        } else {
+            val dueList = all.filter { val n = CrmStore.next(this, it.key); (n.isNotBlank() && n <= today) && it.mobile.isNotBlank() }
+            val start = if (dueList.isNotEmpty()) dueList else filtered().filter { it.mobile.isNotBlank() }.take(30)
+            if (start.isNotEmpty()) header.addView(button(
+                if (dueList.isNotEmpty()) "▶ Start calling · ${dueList.size} due today" else "▶ Start calling this list (${start.size})"
+            ) { calls = start; cIndex = 0; render() })
+            if (calls.isNotEmpty() && cIndex >= calls.size) {
+                header.addView(text("🎉 Call list finished: ${calls.size} people. Great work!", 13.5f, true, R.color.profit_dark, 6))
+            }
+        }
         row.addView(small("💬 Message group") { startGroup(false) })
         row.addView(small("✉️ Email group") { startGroup(true) })
         header.addView(row)
@@ -671,7 +707,7 @@ class CrmActivity : SimpleScreen() {
     }
 
     /** Status + next follow-up + comment. */
-    private fun updateDialog(p: CrmPerson, via: String?) {
+    private fun updateDialog(p: CrmPerson, via: String?, onDone: (() -> Unit)? = null) {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
         var status = CrmStore.status(this, p)
         var next = CrmStore.next(this, p.key)
@@ -709,9 +745,9 @@ class CrmActivity : SimpleScreen() {
                 if (next.isNotBlank() && status != CrmStatus.CONVERTED && !status.hidden && status == CrmStatus.NEW) status = CrmStatus.FOLLOW_UP
                 if (status.hidden || status == CrmStatus.CONVERTED) next = ""
                 CrmStore.update(this, p.key, status, next, c)
-                render()
+                if (onDone != null) onDone() else render()
             }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Cancel") { _, _ -> onDone?.invoke() }.show()
     }
 
     private fun templateNames() = CrmTemplates.DEFAULTS.map { it.title }.toTypedArray()
@@ -861,6 +897,7 @@ object CrmEngine {
     const val CH_CRM = "crm"
     private const val RC_MORNING = 601
     private const val RC_RESULTS = 602
+    private val NUDGES = listOf(603 to (11 to 30), 604 to (14 to 30), 605 to (18 to 0))
 
     data class StratResult(val name: String, val count: Int, val total: Double) { val avg get() = if (count > 0) total / count else 0.0 }
 
@@ -925,6 +962,7 @@ object CrmEngine {
         if (!BuildConfig.IS_ADMIN) return
         at(c, RC_MORNING, 9, 0)
         at(c, RC_RESULTS, 15, 45)
+        NUDGES.forEach { (rc, t) -> at(c, rc, t.first, t.second) }
     }
 
     private fun at(c: Context, rc: Int, h: Int, m: Int) {
@@ -944,7 +982,7 @@ object CrmEngine {
     }
 
     fun run(c: Context, rc: Int) {
-        if (rc == RC_MORNING) morning(c) else afterMarket(c)
+        when (rc) { RC_MORNING -> morning(c); RC_RESULTS -> afterMarket(c); else -> nudge(c, rc) }
     }
 
     private fun weekday(): Boolean {
@@ -960,11 +998,22 @@ object CrmEngine {
         val due = all.count { val n = CrmStore.next(c, it.key); n.isNotBlank() && n <= today }
         val notTrading = all.count { it.notTrading && CrmStore.status(c, it) in setOf(CrmStatus.NEW, CrmStatus.NOT_CONTACTED) }
         val lines = mutableListOf<String>()
-        if (due > 0) lines += "⏰ $due follow-up(s) due today"
+        if (due > 0) lines += "⏰ $due follow-up(s) due today: " + all.filter { val n = CrmStore.next(c, it.key); n.isNotBlank() && n <= today }.take(5).joinToString(", ") { CrmData.firstName(it.name) }
         if (fresh > 0) lines += "🆕 $fresh new website sign-up(s)"
         if (notTrading > 0) lines += "🌐 $notTrading sign-ups not trading yet – not contacted"
         if (lines.isEmpty()) return
         notify(c, RC_MORNING, "MFS CRM – today's work", lines.joinToString("\n"), Intent(c, CrmActivity::class.java).putExtra("filter", "⏰ Today"))
+    }
+
+    /** Through the day: remind about follow-ups still pending today, with the first few names. */
+    private fun nudge(c: Context, rc: Int) {
+        val all = CrmData.merge(CrmData.cachedWebsite(c), CrmData.readContacts(c))
+        val today = CrmDate.today()
+        val pending = all.filter { val n = CrmStore.next(c, it.key); n.isNotBlank() && n <= today }
+        if (pending.isEmpty()) return
+        val names = pending.take(5).joinToString(", ") { CrmData.firstName(it.name) } + if (pending.size > 5) " +${pending.size - 5} more" else ""
+        notify(c, rc, "📞 ${pending.size} call(s) still pending today", "$names\nTap to start your call list and update notes.",
+            Intent(c, CrmActivity::class.java).putExtra("filter", "⏰ Today"))
     }
 
     private fun afterMarket(c: Context) {

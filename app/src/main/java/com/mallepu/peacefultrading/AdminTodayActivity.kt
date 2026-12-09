@@ -42,11 +42,20 @@ class AdminTodayActivity : AppCompatActivity() {
     data class Leg(val raw: String, val instrument: String, val netQty: Double, val entry: Double, val ltp: Double, val pnl: Double, val lastTime: String)
     data class Row(
         val strategyId: Long, val user: String, val email: String, val strategy: String, val status: String,
-        val execution: String, val pnl: Double, val legs: List<Leg>, val profileUrl: String
+        val execution: String, val pnl: Double, val legs: List<Leg>, val profileUrl: String, val capital: Double = 0.0
     ) {
         val open get() = legs.any { abs(it.netQty) > 0.0001 }
+        val isError get() = status.contains("Error", true)
     }
-    data class Result(val ok: Boolean, val rows: List<Row> = emptyList(), val loggedOut: Boolean = false, val error: String = "")
+    /** One client with all of their strategies (NIFTY, BANK NIFTY, SENSEX…) in one card. */
+    data class ClientGroup(val key: String, val user: String, val email: String, val rows: List<Row>) {
+        val pnl get() = rows.sumOf { it.pnl }
+        val capital get() = rows.sumOf { it.capital }
+        val open get() = rows.any { it.open }
+        val errors get() = rows.filter { it.isError }
+    }
+    data class Result(val ok: Boolean, val rows: List<Row> = emptyList(), val loggedOut: Boolean = false, val error: String = "",
+                      val errorRows: List<Row> = emptyList())
 
     private val base = MainActivity.ADMIN_BASE
     private val ui = Handler(Looper.getMainLooper())
@@ -192,7 +201,16 @@ class AdminTodayActivity : AppCompatActivity() {
                 page++
             } while (page <= last && page <= 40)
 
-            Result(true, build(info, positions.values.toList()))
+            val rows = build(info, positions.values.toList())
+            val withPos = rows.map { it.strategyId }.toSet()
+            val errorOnly = info.values.filter { it.optString("status").contains("Error", true) && it.optLong("id") !in withPos }.map { s ->
+                Row(s.optLong("id"), s.optJSONObject("user")?.optString("name").orEmpty().ifBlank { "Client" },
+                    s.optJSONObject("user")?.optString("email").orEmpty(),
+                    Fmt.shortName(s.optJSONObject("template")?.optString("name").orEmpty().ifBlank { "Strategy #${s.optLong("id")}" }),
+                    s.optString("status"), s.optString("deployment_type"), 0.0, emptyList(),
+                    s.optString("profile_url").ifBlank { "$base/all-deployed/list" }, capitalOf(s))
+            }
+            Result(true, rows, errorRows = errorOnly)
         } catch (e: LoggedOut) {
             Result(false, loggedOut = true)
         } catch (e: Exception) {
@@ -228,11 +246,26 @@ class AdminTodayActivity : AppCompatActivity() {
                 (s?.optString("deployment_type") ?: ps.first().optString("deployment")).orEmpty(),
                 legs.sumOf { it.pnl },
                 legs,
-                s?.optString("profile_url").orEmpty().ifBlank { "$base/all-deployed/list" }
+                s?.optString("profile_url").orEmpty().ifBlank { "$base/all-deployed/list" },
+                capitalOf(s)
             )
         }
         return rows.sortedWith(compareByDescending<Row> { it.open }.thenBy { it.pnl })
     }
+
+    /** Capital of one deployment: the portal's capital field, else the "CAPITAL50K" style tag in the strategy name. */
+    private fun capitalOf(s: JSONObject?): Double {
+        if (s == null) return 0.0
+        val c = s.optDouble("capital", 0.0).let { if (it.isNaN()) 0.0 else it }
+        if (c > 0) return c
+        val name = s.optJSONObject("template")?.optString("name").orEmpty()
+        val m = Regex("CAPITAL\\s*([0-9.]+)\\s*(K|L|LAKH|LAC|CR)?", RegexOption.IGNORE_CASE).find(name) ?: return 0.0
+        val n = m.groupValues[1].toDoubleOrNull() ?: return 0.0
+        return n * when (m.groupValues[2].uppercase()) { "K" -> 1_000.0; "L", "LAKH", "LAC" -> 1_00_000.0; "CR" -> 1_00_00_000.0; else -> 1.0 }
+    }
+
+    private fun pct(pnl: Double, capital: Double): String =
+        if (capital <= 0) "" else String.format(Locale.US, "%s%.2f%%", if (pnl >= 0) "+" else "", pnl / capital * 100)
 
     /** Quantity with sign: buys positive, sells negative (works whether the feed signs it or not). */
     private fun signedQty(p: JSONObject): Double {
@@ -257,23 +290,125 @@ class AdminTodayActivity : AppCompatActivity() {
             else "Could not load: ${r.error}. Pull down to retry."
             return
         }
-        val open = r.rows.filter { it.open }
-        val closed = r.rows.filter { !it.open }
+        val all = r.rows + r.errorRows
+        val groups = all.groupBy { it.email.ifBlank { it.user }.lowercase() }
+            .map { (k, rs) -> ClientGroup(k, rs.first().user, rs.first().email, rs.sortedWith(compareByDescending<Row> { it.isError }.thenByDescending { it.open })) }
+        val errorGroups = groups.filter { it.errors.isNotEmpty() }
+        val openGroups = groups.filter { it.errors.isEmpty() && it.open }
+        val closedGroups = groups.filter { it.errors.isEmpty() && !it.open && it.rows.any { r2 -> r2.legs.isNotEmpty() } }
         val total = r.rows.sumOf { it.pnl }
+        val cap = r.rows.sumOf { it.capital }
         val upd = SimpleDateFormat("hh:mm:ss a", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Kolkata") }.format(Date())
-        summary.text = "Today's P&L: ${Fmt.inr(total)}   ·   ${open.size} open · ${closed.size} closed\nUpdated $upd (auto-refresh)"
+        summary.text = "Today's P&L: ${Fmt.inr(total)}" + (if (cap > 0) "  (${pct(total, cap)} on capital ${Fmt.inr(cap)})" else "") +
+            "\n${errorGroups.size} with errors · ${openGroups.size} open · ${closedGroups.size} closed clients · Updated $upd"
         summary.setTextColor(color(if (total >= 0) R.color.profit_dark else R.color.loss_dark))
 
-        if (r.rows.isEmpty()) {
-            list.addView(note("No trades today for this view."))
-            return
+        if (groups.isEmpty()) { list.addView(note("No trades today for this view.")); return }
+        if (errorGroups.isNotEmpty()) {
+            list.addView(header("⚠️  ERRORS – CHECK NOW (${errorGroups.size})"))
+            errorGroups.sortedBy { it.user.lowercase() }.forEach { list.addView(clientCard(it)) }
         }
-        list.addView(header("🟢  OPEN POSITIONS (${open.size})"))
-        if (open.isEmpty()) list.addView(note("No open positions right now."))
-        open.forEach { list.addView(card(it)) }
-        list.addView(header("✅  CLOSED TODAY (${closed.size})"))
-        if (closed.isEmpty()) list.addView(note("Nothing closed yet today."))
-        closed.forEach { list.addView(card(it)) }
+        list.addView(header("🟢  OPEN POSITIONS (${openGroups.size} clients)"))
+        if (openGroups.isEmpty()) list.addView(note("No open positions right now."))
+        openGroups.sortedBy { it.pnl }.forEach { list.addView(clientCard(it)) }
+        list.addView(header("✅  CLOSED TODAY (${closedGroups.size} clients)"))
+        if (closedGroups.isEmpty()) list.addView(note("Nothing closed yet today."))
+        closedGroups.sortedBy { it.pnl }.forEach { list.addView(clientCard(it)) }
+    }
+
+    /** One card per client: name, total P&L, capital and %, then each strategy below it. */
+    private fun clientCard(g: ClientGroup): View {
+        val err = g.errors.isNotEmpty()
+        val card = MaterialCardView(this).apply {
+            radius = dp(14).toFloat(); cardElevation = 0f; strokeWidth = dp(if (err) 2 else 1)
+            strokeColor = color(when { err -> R.color.loss; g.open -> R.color.brand_light; else -> R.color.line })
+            setCardBackgroundColor(color(R.color.white))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
+        }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
+        card.addView(box)
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        names.addView(TextView(this).apply { text = (if (err) "⚠️ " else "👤 ") + g.user; textSize = 16.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(color(if (err) R.color.loss_dark else R.color.ink)) })
+        names.addView(TextView(this).apply {
+            text = listOf(g.email, "${g.rows.size} strateg" + (if (g.rows.size == 1) "y" else "ies")).filter { it.isNotBlank() }.joinToString("  ·  ")
+            textSize = 12f; setTextColor(color(R.color.muted))
+        })
+        top.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
+        val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
+        right.addView(TextView(this).apply {
+            text = Fmt.inr(g.pnl); textSize = 16f; setTypeface(typeface, Typeface.BOLD); gravity = Gravity.END
+            setTextColor(color(if (g.pnl >= 0) R.color.profit_dark else R.color.loss_dark))
+        })
+        if (g.capital > 0) right.addView(TextView(this).apply {
+            text = "${pct(g.pnl, g.capital)} of ${Fmt.inr(g.capital)}"; textSize = 12f; gravity = Gravity.END
+            setTextColor(color(if (g.pnl >= 0) R.color.profit_dark else R.color.loss_dark))
+        })
+        top.addView(right)
+        box.addView(top)
+        g.rows.forEach { box.addView(strategyBlock(it)) }
+        return card
+    }
+
+    private fun strategyBlock(r: Row): View {
+        val blk = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(8))
+            setBackgroundColor(color(if (r.isError) R.color.loss_bg else R.color.surface))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
+            isClickable = true
+            setOnClickListener {
+                startActivity(Intent(this@AdminTodayActivity, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_URL, r.profileUrl)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            }
+        }
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        head.addView(TextView(this).apply {
+            text = r.strategy + (if (r.execution.isNotBlank()) "  ·  " + (if (r.execution.startsWith("LIVE")) "LIVE" else "PAPER") else "")
+            textSize = 13.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(color(R.color.brand_deep))
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(TextView(this).apply {
+            text = Fmt.inr(r.pnl) + (if (r.capital > 0) "  " + pct(r.pnl, r.capital) else "")
+            textSize = 13f; setTypeface(typeface, Typeface.BOLD)
+            setTextColor(color(if (r.pnl >= 0) R.color.profit_dark else R.color.loss_dark))
+        })
+        blk.addView(head)
+        val meta = listOf(r.status.let { if (r.isError) "⚠️ $it" else it }, if (r.capital > 0) "Capital ${Fmt.inr(r.capital)}" else "").filter { it.isNotBlank() }
+        if (meta.isNotEmpty()) blk.addView(TextView(this).apply {
+            text = meta.joinToString("  ·  "); textSize = 12f
+            setTextColor(color(if (r.isError) R.color.loss_dark else R.color.muted)); setPadding(0, dp(2), 0, dp(2))
+        })
+        if (r.legs.isEmpty() && r.isError) blk.addView(TextView(this).apply { text = "No trade today. Tap to open and fix in the portal ›"; textSize = 12f; setTextColor(color(R.color.loss_dark)) })
+        r.legs.sortedByDescending { abs(it.netQty) > 0.0001 }.forEach { l ->
+            val isOpen = abs(l.netQty) > 0.0001
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(6), dp(8), dp(6))
+                setBackgroundColor(color(if (isOpen) R.color.profit_bg else R.color.white))
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }
+            }
+            row.addView(TextView(this).apply {
+                text = (if (isOpen) "● OPEN  " else "○ closed  ") + l.instrument
+                textSize = 12.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(color(if (isOpen) R.color.ink else R.color.muted))
+            })
+            val qty = if (isOpen) (if (l.netQty > 0) "BUY " else "SELL ") + fmtQty(abs(l.netQty)) else "Qty 0"
+            row.addView(TextView(this).apply {
+                text = "$qty · Entry ${num(l.entry)} · LTP ${num(l.ltp)}" + (if (l.lastTime.isNotBlank()) " · ${l.lastTime}" else "")
+                textSize = 11.5f; setTextColor(color(R.color.muted))
+            })
+            val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            bottom.addView(TextView(this).apply {
+                text = "P&L ${Fmt.inr(l.pnl)}"; textSize = 12f
+                setTextColor(color(if (l.pnl >= 0) R.color.profit_dark else R.color.loss_dark))
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            bottom.addView(TextView(this).apply {
+                text = "📈 Chart"; textSize = 12.5f; setTypeface(typeface, Typeface.BOLD)
+                setTextColor(color(R.color.brand)); setPadding(dp(10), dp(4), dp(4), dp(4))
+                setOnClickListener { ChartActivity.open(this@AdminTodayActivity, l.raw, true, r.strategyId, "${r.user} · ${r.strategy}") }
+            })
+            row.addView(bottom)
+            blk.addView(row)
+        }
+        return blk
     }
 
     private fun header(t: String) = TextView(this).apply {
@@ -283,79 +418,6 @@ class AdminTodayActivity : AppCompatActivity() {
 
     private fun note(t: String) = TextView(this).apply {
         text = t; textSize = 13f; setTextColor(color(R.color.muted)); setPadding(dp(4), dp(2), dp(4), dp(8))
-    }
-
-    private fun card(r: Row): View {
-        val card = MaterialCardView(this).apply {
-            radius = dp(14).toFloat(); cardElevation = 0f; strokeWidth = dp(1)
-            strokeColor = color(if (r.open) R.color.brand_light else R.color.line)
-            setCardBackgroundColor(color(R.color.white))
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
-            isClickable = true
-            setOnClickListener {
-                startActivity(Intent(this@AdminTodayActivity, MainActivity::class.java)
-                    .putExtra(MainActivity.EXTRA_URL, r.profileUrl)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-            }
-        }
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
-        card.addView(box)
-
-        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        names.addView(TextView(this).apply { text = r.user; textSize = 15.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(color(R.color.ink)) })
-        names.addView(TextView(this).apply {
-            text = r.strategy + (if (r.execution.isNotBlank()) "  ·  " + (if (r.execution.startsWith("LIVE")) "LIVE" else "PAPER") else "")
-            textSize = 12.5f; setTextColor(color(R.color.muted))
-        })
-        top.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(TextView(this).apply {
-            text = Fmt.inr(r.pnl); textSize = 15f; setTypeface(typeface, Typeface.BOLD)
-            setTextColor(color(if (r.pnl >= 0) R.color.profit_dark else R.color.loss_dark))
-        })
-        box.addView(top)
-
-        if (r.status.isNotBlank() || r.email.isNotBlank()) box.addView(TextView(this).apply {
-            text = listOf(r.status, r.email).filter { it.isNotBlank() }.joinToString("  ·  ")
-            textSize = 12f; setTextColor(color(R.color.muted)); setPadding(0, dp(4), 0, dp(4))
-        })
-
-        r.legs.sortedByDescending { abs(it.netQty) > 0.0001 }.forEach { l ->
-            val isOpen = abs(l.netQty) > 0.0001
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(10), dp(8), dp(10), dp(8))
-                setBackgroundColor(color(if (isOpen) R.color.profit_bg else R.color.surface))
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) }
-            }
-            row.addView(TextView(this).apply {
-                text = (if (isOpen) "● OPEN  " else "○ closed  ") + l.instrument
-                textSize = 13f; setTypeface(typeface, Typeface.BOLD)
-                setTextColor(color(if (isOpen) R.color.ink else R.color.muted))
-            })
-            val qty = if (isOpen) (if (l.netQty > 0) "BUY " else "SELL ") + fmtQty(abs(l.netQty)) else "Qty 0"
-            row.addView(TextView(this).apply {
-                text = "$qty   ·   Entry ${num(l.entry)}   ·   LTP ${num(l.ltp)}" + (if (l.lastTime.isNotBlank()) "   ·   ${l.lastTime}" else "")
-                textSize = 12f; setTextColor(color(R.color.muted))
-            })
-            val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            bottom.addView(TextView(this).apply {
-                text = "P&L ${Fmt.inr(l.pnl)}"; textSize = 12.5f
-                setTextColor(color(if (l.pnl >= 0) R.color.profit_dark else R.color.loss_dark))
-            }, LinearLayout.LayoutParams(0, -2, 1f))
-            bottom.addView(TextView(this).apply {
-                text = "📈 Chart"; textSize = 13f; setTypeface(typeface, Typeface.BOLD)
-                setTextColor(color(R.color.brand)); setPadding(dp(10), dp(4), dp(4), dp(4))
-                setOnClickListener { ChartActivity.open(this@AdminTodayActivity, l.raw, true, r.strategyId, "${r.user} · ${r.strategy}") }
-            })
-            row.addView(bottom)
-            box.addView(row)
-        }
-        box.addView(TextView(this).apply {
-            text = "Tap to open this client's deployments in the portal ›"
-            textSize = 11.5f; setTextColor(color(R.color.brand)); setPadding(0, dp(8), 0, 0)
-        })
-        return card
     }
 
     private fun num(v: Double) = String.format(Locale.US, "%.2f", v)

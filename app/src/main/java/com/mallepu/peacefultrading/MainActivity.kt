@@ -335,7 +335,7 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_admin_home -> go("$BASE/dashboard")
                 R.id.nav_admin_today -> { startActivity(Intent(this, AdminTodayActivity::class.java)); return@setOnItemSelectedListener false }
-                R.id.nav_admin_deployed -> go("$BASE/all-deployed/list")
+                R.id.nav_admin_crm -> { startActivity(Intent(this, CrmActivity::class.java)); return@setOnItemSelectedListener false }
                 R.id.nav_admin_users -> { startActivity(Intent(this, AdminClientsActivity::class.java)); return@setOnItemSelectedListener false }
                 R.id.nav_home -> go("$BASE/dashboard")
                 R.id.nav_strategies -> go("$BASE/strategies")
@@ -350,6 +350,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_more -> showMore()
                 R.id.nav_admin_today -> startActivity(Intent(this, AdminTodayActivity::class.java))
                 R.id.nav_admin_users -> startActivity(Intent(this, AdminClientsActivity::class.java))
+                R.id.nav_admin_crm -> startActivity(Intent(this, CrmActivity::class.java))
                 R.id.nav_referrals -> startActivity(Intent(this, ReferralsActivity::class.java))
                 else -> web.reload()
             }
@@ -360,7 +361,6 @@ class MainActivity : AppCompatActivity() {
         if (BuildConfig.IS_ADMIN) {
             val aid = when {
                 url.contains("/dashboard") -> R.id.nav_admin_home
-                url.contains("/all-deployed") -> R.id.nav_admin_deployed
                 else -> return
             }
             if (nav.selectedItemId != aid) { navFromCode = true; nav.selectedItemId = aid; navFromCode = false }
@@ -443,6 +443,8 @@ class MainActivity : AppCompatActivity() {
             ),
             listOf(
                 "Reports" to listOf(
+                    MoreSheet.Tile("⚠️", "Errors (client-wise)", "#D93025") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
+                    MoreSheet.Tile("🗃", "All Deployed", "#2B8FBF", p("/all-deployed/list")),
                     MoreSheet.Tile("📌", "Open Positions", "#D93025", p("/reports/open/positions")),
                     MoreSheet.Tile("🔁", "Trades", "#2B8FBF", p("/reports/trades")),
                     MoreSheet.Tile("💹", "User PNLs", "#1E8E3E", p("/reports/user/pnl")),
@@ -508,7 +510,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         pnlChip.visibility = View.VISIBLE
-        pnlChip.text = "P&L ${Fmt.inr(s.pnl)}"
+        val pctTxt = if (s.capital > 0) String.format(java.util.Locale.US, " (%s%.2f%%)", if (s.pnl >= 0) "+" else "", s.pnl / s.capital * 100) else ""
+        pnlChip.text = "P&L ${Fmt.inr(s.pnl)}$pctTxt" + (if (s.capital > 0) " · Cap ${Fmt.inr(s.capital)}" else "")
         val up = s.pnl >= 0
         pnlChip.setBackgroundResource(if (up) R.drawable.chip_profit else R.drawable.chip_loss)
         pnlChip.setTextColor(ContextCompat.getColor(this, if (up) R.color.profit_dark else R.color.loss_dark))
@@ -524,7 +527,7 @@ class MainActivity : AppCompatActivity() {
                 s.open.isNotEmpty() -> "  ·  ${s.open.size} open"
                 else -> ""
             }
-            flash("${Fmt.dot(s.pnl)} Today's P&L: ${Fmt.inr(s.pnl)}$extra", up)
+            flash("${Fmt.dot(s.pnl)} Today's P&L: ${Fmt.inr(s.pnl)}$pctTxt" + (if (s.capital > 0) " on capital ${Fmt.inr(s.capital)}" else "") + extra, up)
             shownThisResume = true
         }
         lastPnl = s.pnl
