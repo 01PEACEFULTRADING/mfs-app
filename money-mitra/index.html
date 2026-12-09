@@ -4,13 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MFS Money Mitra</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f1f3d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MFS Mitra">
-<link rel="apple-touch-icon" href="icons/apple-180.png">
-<link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -32,6 +25,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1f3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MFS Mitra">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="icon" href="icons/icon-192.png">
 </head>
 <body>
 <style>
@@ -195,10 +195,9 @@ td.r,th.r{text-align:right}
 
 <!-- ALGO -->
 <section class="view" id="v-algo">
- <style>.portal{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card);height:calc(100svh - 190px);min-height:520px}.portal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}</style>
- <div class="pbar"><h1 style="font-size:28px;flex:1;min-width:220px">Peaceful Trading AI Algo</h1><button class="chip" data-preload="algof">↻ Reload</button><a class="chip" href="https://mallepufinancialsolutions.com" target="_blank" rel="noopener">Open full screen</a><a class="chip" href="https://oa.zebuetrade.com/?ref=ZR1931" target="_blank" rel="noopener">Open Demat account</a><a class="btn gold" target="_blank" rel="noopener" id="algowa">Talk to Mr Kashi</a></div>
- <div class="portal"><iframe id="algof" title="Peaceful Trading algo portal" data-src="https://mallepufinancialsolutions.com" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
- <p class="note">Log in with your algo account here. If login does not stay signed in on iPhone, use Open full screen.</p>
+<style>.launch{border-radius:22px;padding:26px;background:linear-gradient(135deg,#0f1f3d,#0f7a50);color:#fff;display:flex;flex-direction:column;gap:14px}.launch .btn{font-size:19px;padding:16px 22px;text-align:center}.launch small{opacity:.85}</style>
+ <h1 style="font-size:28px">Peaceful Trading AI Algo</h1>
+ <div class="launch sec"><b style="font-size:21px">Log in to your algo dashboard</b><small>Strategies, positions, P&amp;L and wallet. It opens full screen so your login stays signed in. In the app, press the phone's Back button to return to MFS Money Mitra.</small><a class="btn gold algo-go" href="https://mallepufinancialsolutions.com">Open Algo Login →</a><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="chip" href="https://oa.zebuetrade.com/?ref=ZR1931" target="_blank" rel="noopener">Open Demat account</a><a class="chip" target="_blank" rel="noopener" id="algowa">Talk to Mr Kashi</a></div></div>
  <div class="grid sec">
   <div class="card"><h3>How it works</h3><ol style="margin:6px 0 0;padding-left:20px"><li>Register on the portal and accept the strategy terms by email OTP.</li><li>Open a broker account (Zebu) and link it.</li><li>Load your wallet and subscribe to a strategy.</li><li>Trades run automatically by rules; you watch from the app.</li></ol></div>
   <div class="card"><h3>Paper trade first</h3><p>Try strategies free with paper trading before using real money, and learn the logic in the Learn tab.</p><a class="btn" href="#learn">Learn the indicators</a></div>
@@ -618,7 +617,7 @@ tbl('#hi52',['Stock','LTP','52W high'],[['PTCIL','27,625.00','27,720.00'],['DIVI
 tbl('#lo52',['Stock','LTP','52W low'],[['SWIGGY','177.36','174.10'],['KEC','283.75','281.15'],['CREDITACC','939.00','926.15'],['BATAINDIA','597.90','593.40'],['INOXWIND','51.90','51.50']]);
 tbl('#vol',['Stock','Change','Volume'],[['OLAELEC',pc(18.27),'×20.6'],['SWANCORP',pc(5.86),'×16.2'],['BLS',pc(1.83),'×14.6'],['BALRAMCHIN',pc(3.40),'×9.8'],['TIMKEN',pc(-3.64),'×8.7']]);
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-preload]');if(b){const f=document.getElementById(b.dataset.preload);f.src=f.dataset.src}});
+document.addEventListener('click',e=>{const g=e.target.closest('.algo-go');if(g&&!/MFSMitraApp/.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches){e.preventDefault();window.open(g.href,'_blank','noopener');return}const b=e.target.closest('[data-preload]');if(b){const f=document.getElementById(b.dataset.preload);f.src=f.dataset.src}});
 $('#algowa').href=WA('Hi Mr Kashi, I want to start algo trading with Peaceful Trading by MFS.');
 
 /* LIVE DATA: market.json is refreshed from NSE after every market close by the MFS server job */
@@ -1061,7 +1060,7 @@ function adView(){const b=$('#adbody');if(store.role!=='admin'){b.innerHTML=`<di
  let h=`<div class="chips">${T.map(t=>`<button class="chip ${t===atab?'on':''}" data-atab="${t}">${t}${t==='Approvals'&&pend.length+lv.length+rs.length+acc.length?' ('+(pend.length+lv.length+rs.length+acc.length)+')':''}</button>`).join('')}</div>`;
  if(atab==='Dashboard'){const L=H.leads;h+=`<div class="idx">${[['Active employees',E.filter(e=>e.status==='active').length],['Pending approvals',pend.length+lv.length+rs.length+acc.length],['Open leads',L.filter(l=>!/Won|Lost/.test(l.status)).length],['Won this month',L.filter(l=>l.status==='Won').length],['Present today',H.att.filter(a=>a.date===today()).length]].map(x=>`<div class="card"><b>${x[0]}</b><div class="v num">${x[1]}</div></div>`).join('')}</div>
   <div class="card sec"><h3>Leads by product</h3><div class="bars">${[...new Set(L.map(l=>l.prod))].map(p=>{const n=L.filter(l=>l.prod===p).length;return `<div class="row"><span>${esc(p)}</span><span class="trk"><i style="left:0;width:${n/L.length*100}%;background:var(--leaf)"></i></span><span class="num">${n}</span></div>`}).join('')||'<p class="note">No leads yet</p>'}</div></div>`}
- if(atab==='Algo admin')h+=`<div class="pbar"><b style="flex:1">Algo admin portal</b><button class="chip" data-preload="adalgof">↻ Reload</button><a class="chip" href="https://mallepu-admin.tradetron.tech" target="_blank" rel="noopener">Open full screen</a><a class="chip" href="#algo">Client view</a></div><div class="portal"><iframe id="adalgof" title="Algo admin portal" src="https://mallepu-admin.tradetron.tech" data-src="https://mallepu-admin.tradetron.tech"></iframe></div>`;
+ if(atab==='Algo admin')h+=`<div class="launch sec"><b style="font-size:21px">Algo admin portal</b><small>Opens full screen so the login stays signed in. Press Back to return.</small><a class="btn gold algo-go" href="https://mallepu-admin.tradetron.tech">Open Algo Admin →</a><a class="chip" href="#algo">Client view</a></div>`;
  if(atab==='Approvals'){h+=`<div class="grid">`;
   h+=pend.map(e=>`<div class="card hl"><h3>New joiner: ${esc(e.name)}</h3><p class="note" style="margin-top:0">${e.id} · ${esc(e.phone)} · ${esc(e.email)}<br>Docs: ${(e.docs||[]).map(esc).join(', ')||'none'} · Expects ₹${(+e.expect).toLocaleString('en-IN')}</p><div class="row2">${inp('a_des_'+e.id,'Designation','Relationship Executive')}${inp('a_fix_'+e.id,'Fixed pay (₹/month)','5000','number')}${inp('a_tgt_'+e.id,'Total on target (₹/month)',e.expect||20000,'number')}${inp('a_join_'+e.id,'Joining date',today(),'date')}</div><div class="chips"><button class="btn" data-approve="${e.id}">Approve and send offer</button><button class="chip" data-reject="${e.id}">Reject</button></div></div>`).join('');
   h+=acc.map(e=>`<div class="card hl"><h3>${esc(e.name)} accepted the offer</h3><p>OTP accepted ${esc(e.otpAt)}. Joining ${fdate(e.join)}.</p><button class="btn" data-appt="${e.id}">Release appointment letter</button></div>`).join('');

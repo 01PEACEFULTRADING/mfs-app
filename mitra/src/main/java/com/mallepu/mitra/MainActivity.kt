@@ -57,7 +57,8 @@ class MainActivity : Activity() {
                 val u = req.url
                 // MFS app, algo client portal and algo admin portal open inside the app
                 val inside = setOf(home, "mallepufinancialsolutions.com", "www.mallepufinancialsolutions.com", "mallepu-admin.tradetron.tech")
-                if (u.host in inside) return false
+                val h = u.host ?: ""
+                if (h in inside || h.endsWith(".tradetron.tech") || h == "tradetron.tech" || h.endsWith(".mallepufinancialsolutions.com")) return false
                 // WhatsApp, phone, email and other sites open in their own apps
                 return try { startActivity(Intent(Intent.ACTION_VIEW, u)); true } catch (e: Exception) { true }
             }
