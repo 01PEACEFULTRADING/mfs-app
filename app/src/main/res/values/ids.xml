@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <item name="nav_brokers" type="id" />
+    <item name="nav_positions" type="id" />
 </resources>

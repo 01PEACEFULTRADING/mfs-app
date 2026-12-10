@@ -64,6 +64,8 @@ class MainActivity : AppCompatActivity() {
     private var mobileJs: String? = null
     private var mobileCss: String? = null
     private var perfJs: String? = null
+    private var dashJs: String? = null
+    @Volatile private var lastSnap: Snapshot? = null
 
     private val ui = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
@@ -115,6 +117,7 @@ class MainActivity : AppCompatActivity() {
         tickerLine2 = findViewById(R.id.tickerLine2)
         mobileJs = try { assets.open("mobile.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
         web.addJavascriptInterface(ChartBridge(), "MFSApp")
+        dashJs = try { assets.open("dashchart.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
         perfJs = try { assets.open("perf.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
         mobileCss = try { assets.open("mfs-mobile.css").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
 
@@ -299,6 +302,31 @@ class MainActivity : AppCompatActivity() {
             ui.post { ChartActivity.open(this@MainActivity, t.replace(Regex("\\s+"), "_")) }
         }
 
+        /** Data for the small in-box chart: today's premium line, entry, LTP and the index line. */
+        @android.webkit.JavascriptInterface
+        fun chartData(id: String?, ins: String?) {
+            val rid = (id ?: "").takeIf { it.matches(Regex("[a-z0-9]{3,40}")) } ?: return
+            val instrument = (ins ?: "").takeIf { it.matches(Regex("[A-Za-z0-9 _.\\-]{3,80}")) } ?: return
+            io.execute {
+                val o = JSONObject().put("ins", instrument)
+                try {
+                    val legs = ArrayList<JSONObject>()
+                    lastSnap?.raw?.optJSONArray("combined_position")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { if (TickStore.key(it.optString("Instrument")) == TickStore.key(instrument)) legs += it } }
+                    val entry = legs.firstOrNull { it.optString("condition_type").equals("Entry", true) } ?: legs.firstOrNull()
+                    o.put("entry", entry?.optDouble("entry_price", entry.optDouble("price", 0.0)) ?: 0.0)
+                    o.put("ltp", legs.maxByOrNull { it.optString("entry_date") }?.optDouble("ltp", 0.0) ?: 0.0)
+                    o.put("pnl", legs.sumOf { it.optDouble("pnl", 0.0).let { v -> if (v.isNaN()) 0.0 else v } })
+                    val ticks = TickStore.get(instrument).map { it.second }
+                    val step = maxOf(1, ticks.size / 120)
+                    o.put("prem", org.json.JSONArray(ticks.filterIndexed { i, _ -> i % step == 0 || i == ticks.size - 1 }))
+                    val (sym, name) = ChartData.underlyingSymbol(instrument)
+                    o.put("idxName", name)
+                    o.put("idx", org.json.JSONArray(ChartData.candles(sym, "5m", "1d").map { it.c }))
+                } catch (_: Exception) { }
+                ui.post { web.evaluateJavascript("window.__mfsChartCb&&window.__mfsChartCb(${JSONObject.quote(rid)},$o)", null) }
+            }
+        }
+
         @android.webkit.JavascriptInterface
         fun builder() {
             ui.post { startActivity(Intent(this@MainActivity, StrategyBuilderActivity::class.java)) }
@@ -321,6 +349,26 @@ class MainActivity : AppCompatActivity() {
         if (!BuildConfig.IS_ADMIN && url.contains("/strategies")) perfJs?.let {
             web.evaluateJavascript("window.__mfsLang=${JSONObject.quote(Lang.current())};$it", null)
         }
+        if (!BuildConfig.IS_ADMIN && url.contains("/dashboard")) injectDashCharts()
+    }
+
+    /** Small "📈 Chart" button inside each running strategy box on the Dashboard (data from today's positions). */
+    private fun injectDashCharts() {
+        val js = dashJs ?: return
+        val raw = lastSnap?.raw ?: return
+        val names = HashMap<Long, String>()
+        val ss = raw.optJSONArray("summary_strategy")
+        for (i in 0 until (ss?.length() ?: 0)) ss?.optJSONObject(i)?.let { names[it.optLong("id")] = it.optString("template_name").trim().lowercase() }
+        val map = JSONObject()
+        val cp = raw.optJSONArray("combined_position")
+        for (i in 0 until (cp?.length() ?: 0)) {
+            val p = cp?.optJSONObject(i) ?: continue
+            val n = names[p.optLong("strategy_id")]?.takeIf { it.length >= 4 } ?: continue
+            val arr = map.optJSONArray(n) ?: org.json.JSONArray().also { map.put(n, it) }
+            val ins = p.optString("Instrument")
+            if (ins.isNotBlank() && (0 until arr.length()).none { arr.optString(it) == ins }) arr.put(ins)
+        }
+        web.evaluateJavascript("window.__mfsLang=${JSONObject.quote(Lang.current())};window.__mfsPos=$map;$js", null)
     }
 
     private fun openExternal(uri: Uri): Boolean = try {
@@ -378,6 +426,7 @@ class MainActivity : AppCompatActivity() {
         val id = when {
             url.contains("/dashboard") -> R.id.nav_home
             url.contains("/strategies") -> R.id.nav_strategies
+            url.contains("/broker-and-exchanges") -> R.id.nav_brokers
             url.contains("/referral") -> R.id.nav_referrals
             else -> return
         }
@@ -524,6 +573,9 @@ class MainActivity : AppCompatActivity() {
             return
         }
         pnlChip.visibility = View.VISIBLE
+        val firstSnap = lastSnap == null
+        lastSnap = s
+        if (firstSnap && web.url?.contains("/dashboard") == true) injectDashCharts()
         val pctTxt = if (s.capital > 0) String.format(java.util.Locale.US, " (%s%.2f%%)", if (s.pnl >= 0) "+" else "", s.pnl / s.capital * 100) else ""
         pnlChip.text = getString(R.string.pos_pnl) + " ${Fmt.inr(s.pnl)}$pctTxt" + (if (s.capital > 0) " · " + getString(R.string.pos_capital, Fmt.inr(s.capital)) else "")
         ErrorPopup.maybeShow(this, s.errors)

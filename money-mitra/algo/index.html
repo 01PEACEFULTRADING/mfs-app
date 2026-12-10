@@ -108,6 +108,7 @@ svg{display:block;width:100%}
       </div>
       <h2 data-t="quick"></h2>
       <div class="tiles" id="homeTiles"></div>
+      <div class="card" style="margin-top:12px"><div class="muted" data-t="dash_note"></div></div>
       <h2 data-t="perf_top"></h2>
       <div class="grid g2" id="homePerf"></div>
       <div class="btns"><a class="b o" data-go="strategies" data-t="see_all"></a></div>
@@ -126,16 +127,26 @@ svg{display:block;width:100%}
       <div class="grid g2" id="perfList" style="margin-top:10px"></div>
       <div class="card" style="margin-top:12px" id="sumOnly"></div>
       <div class="btns">
-        <a class="b" data-portal="/strategies" data-t="choose_portal"></a>
+        <a class="b" data-portal="/strategies" data-t="sub_deploy"></a>
         <a class="b o" href="../performance.html" target="_blank" rel="noopener" data-t="full_perf"></a>
       </div>
       <div class="note" data-t="perf_note"></div>
     </section>
 
-    <section id="s-account">
-      <h2 data-t="account"></h2>
-      <div class="card"><div class="muted" data-t="acc_note"></div></div>
-      <div class="tiles" id="accTiles" style="margin-top:12px"></div>
+    <section id="s-broker">
+      <h2 data-t="broker_tab_t"></h2>
+      <div class="card hero">
+        <h3>🔑 <span data-t="broker_h"></span></h3>
+        <p data-t="broker_p"></p>
+        <div class="btns"><a class="b w" data-portal="/broker-and-exchanges" data-t="open_broker"></a></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3 data-t="steps_t"></h3>
+        <ol style="margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.7">
+          <li data-t="b1"></li><li data-t="b2"></li><li data-t="b3"></li><li data-t="b4"></li>
+        </ol>
+        <div class="note" data-t="b_note"></div>
+      </div>
     </section>
 
     <section id="s-more">
@@ -166,7 +177,7 @@ svg{display:block;width:100%}
 const BASE='https://mallepufinancialsolutions.com';
 const LIVE=['https://raw.githubusercontent.com/01PEACEFULTRADING/mfs-app/live/live.json','../data/live.json'];
 const T={
-en:{home:'Home',markets:'Markets',strategies:'Strategies & Performance',strat_tab:'Strategies',account:'My Account',acc_tab:'Account',more:'More',
+en:{dash_tab:'Dashboard',broker_tab:'Broker',broker_tab_t:'Broker & Exchanges',broker_h:'Daily login — do this every trading day',broker_p:'Your strategies can place orders only after your broker login (token) is generated for the day.',open_broker:'Open Broker & Exchanges ›',steps_t:'Every morning, before 9:15 AM',b1:'Tap “Open Broker & Exchanges”.',b2:'Log in to your account if asked.',b3:'Tap your broker and complete its login / generate the token.',b4:'Check it shows as connected — your strategies will run today.',b_note:'If the token is not generated, no orders are placed that day and the strategy may show an error.',sub_deploy:'Subscribe / Deploy ›',dash_note:'Your live P&L, running strategies and positions open on your secure dashboard. In the Android app, each running strategy also has a small 📈 Chart button inside its box.',home:'Home',markets:'Markets',strategies:'Strategies & Performance',strat_tab:'Strategies',account:'My Account',acc_tab:'Account',more:'More',
 hero_t:'Disciplined, rules-based trading',hero_p:'Strict stop-loss on every order, trailing stop-loss to protect profit, and no emotions. Runs in your own broker account.',
 goal:'🎯 Goal: 1% a day on capital — not guaranteed',login:'Log in / Dashboard',talk:'Talk to us',quick:'Quick actions',perf_top:'Strategy performance',see_all:'See all strategies & performance ›',
 mkt_note:'Public market data, may be a few minutes late.',choose_portal:'Choose & subscribe in your account ›',full_perf:'Full performance page',
@@ -180,7 +191,7 @@ ios_how:'On iPhone: tap the Share button ⬆️ in Safari, then “Add to Home S
 banner_ios:'<b>Install MFS AI ALGO:</b> tap Share ⬆️ below, then <b>Add to Home Screen</b>.',banner_other:'<b>Install MFS AI ALGO</b> on this device for one-tap access.',
 fraud:'⚠️ We never promise guaranteed returns. If anyone promises guaranteed returns in our name, it is not from us — we are not responsible. Beware of such people.',
 disc:'Disclaimer: Only for education and understanding. We are not selling or promoting any product, and nothing here is investment advice or a recommendation to buy or sell. Derivatives trading is very high risk and you can lose capital. Please speak with a certified professional financial adviser before any investment decision. Investments in securities markets are subject to market risks; read all related documents carefully.'},
-te:{home:'హోమ్',markets:'మార్కెట్',strategies:'స్ట్రాటజీలు & పనితీరు',strat_tab:'స్ట్రాటజీలు',account:'నా ఖాతా',acc_tab:'ఖాతా',more:'మరిన్ని',
+te:{dash_tab:'డ్యాష్‌బోర్డ్',broker_tab:'బ్రోకర్',broker_tab_t:'బ్రోకర్ & ఎక్స్ఛేంజ్',broker_h:'రోజువారీ లాగిన్ — ప్రతి ట్రేడింగ్ రోజు చేయండి',broker_p:'ఆ రోజుకు మీ బ్రోకర్ లాగిన్ (టోకెన్) జనరేట్ చేసిన తర్వాతే మీ స్ట్రాటజీలు ఆర్డర్లు పెట్టగలవు.',open_broker:'బ్రోకర్ & ఎక్స్ఛేంజ్ తెరవండి ›',steps_t:'ప్రతి ఉదయం, 9:15కి ముందు',b1:'“బ్రోకర్ & ఎక్స్ఛేంజ్ తెరవండి” నొక్కండి.',b2:'అడిగితే మీ ఖాతాలో లాగిన్ అవ్వండి.',b3:'మీ బ్రోకర్‌ను నొక్కి లాగిన్ పూర్తి చేయండి / టోకెన్ జనరేట్ చేయండి.',b4:'కనెక్ట్ అయినట్లు చూపిస్తుందో చూడండి — ఈరోజు మీ స్ట్రాటజీలు నడుస్తాయి.',b_note:'టోకెన్ జనరేట్ చేయకపోతే ఆ రోజు ఆర్డర్లు పడవు, స్ట్రాటజీ ఎర్రర్ చూపించవచ్చు.',sub_deploy:'సబ్‌స్క్రైబ్ / డిప్లాయ్ ›',dash_note:'మీ లైవ్ P&L, నడుస్తున్న స్ట్రాటజీలు, పొజిషన్లు మీ సురక్షిత డ్యాష్‌బోర్డ్‌లో తెరుచుకుంటాయి. Android యాప్‌లో ప్రతి నడుస్తున్న స్ట్రాటజీ బాక్స్‌లో చిన్న 📈 చార్ట్ బటన్ కూడా ఉంటుంది.',home:'హోమ్',markets:'మార్కెట్',strategies:'స్ట్రాటజీలు & పనితీరు',strat_tab:'స్ట్రాటజీలు',account:'నా ఖాతా',acc_tab:'ఖాతా',more:'మరిన్ని',
 hero_t:'క్రమశిక్షణతో, నియమాల ఆధారిత ట్రేడింగ్',hero_p:'ప్రతి ఆర్డర్‌పై కఠినమైన స్టాప్-లాస్, లాభం కాపాడటానికి ట్రైలింగ్ స్టాప్-లాస్, భావోద్వేగాలు లేవు. మీ సొంత బ్రోకర్ ఖాతాలో నడుస్తుంది.',
 goal:'🎯 లక్ష్యం: క్యాపిటల్‌పై రోజుకు 1% — గ్యారంటీ కాదు',login:'లాగిన్ / డ్యాష్‌బోర్డ్',talk:'మాతో మాట్లాడండి',quick:'త్వరిత చర్యలు',perf_top:'స్ట్రాటజీ పనితీరు',see_all:'అన్ని స్ట్రాటజీలు & పనితీరు చూడండి ›',
 mkt_note:'పబ్లిక్ మార్కెట్ డేటా, కొన్ని నిమిషాలు ఆలస్యం కావచ్చు.',choose_portal:'మీ ఖాతాలో ఎంచుకుని సబ్‌స్క్రైబ్ చేయండి ›',full_perf:'పూర్తి పనితీరు పేజీ',
@@ -194,7 +205,7 @@ ios_how:'iPhoneలో: Safariలో Share బటన్ ⬆️ నొక్కి
 banner_ios:'<b>MFS AI ALGO ఇన్‌స్టాల్ చేయండి:</b> కింద Share ⬆️ నొక్కి, <b>Add to Home Screen</b> ఎంచుకోండి.',banner_other:'<b>MFS AI ALGO</b>ను ఈ పరికరంలో ఇన్‌స్టాల్ చేయండి.',
 fraud:'⚠️ మేము ఎప్పుడూ గ్యారంటీ రాబడులు హామీ ఇవ్వం. మా పేరుతో ఎవరైనా గ్యారంటీ రాబడులు హామీ ఇస్తే, అది మా నుండి కాదు — మేము బాధ్యులం కాదు. అలాంటి వారితో జాగ్రత్త.',
 disc:'డిస్‌క్లైమర్: కేవలం విద్య మరియు అవగాహన కోసం మాత్రమే. మేము ఏ ఉత్పత్తినీ అమ్మడం లేదా ప్రచారం చేయడం లేదు; ఇది పెట్టుబడి సలహా లేదా కొనుగోలు/అమ్మకం సిఫార్సు కాదు. డెరివేటివ్స్ ట్రేడింగ్ చాలా ఎక్కువ రిస్క్, క్యాపిటల్ నష్టపోవచ్చు. ఏ పెట్టుబడి నిర్ణయానికైనా ముందు సర్టిఫైడ్ ప్రొఫెషనల్ ఫైనాన్షియల్ అడ్వైజర్‌తో మాట్లాడండి. సెక్యూరిటీస్ మార్కెట్ పెట్టుబడులు మార్కెట్ రిస్క్‌లకు లోబడి ఉంటాయి; సంబంధిత పత్రాలన్నీ జాగ్రత్తగా చదవండి.'},
-hi:{home:'होम',markets:'बाज़ार',strategies:'स्ट्रैटेजी और परफ़ॉर्मेंस',strat_tab:'स्ट्रैटेजी',account:'मेरा अकाउंट',acc_tab:'अकाउंट',more:'और',
+hi:{dash_tab:'डैशबोर्ड',broker_tab:'ब्रोकर',broker_tab_t:'ब्रोकर और एक्सचेंज',broker_h:'रोज़ का लॉग इन — हर ट्रेडिंग दिन करें',broker_p:'उस दिन का ब्रोकर लॉग इन (टोकन) जनरेट होने के बाद ही आपकी स्ट्रैटेजी ऑर्डर डाल सकती हैं।',open_broker:'ब्रोकर और एक्सचेंज खोलें ›',steps_t:'हर सुबह, 9:15 से पहले',b1:'“ब्रोकर और एक्सचेंज खोलें” दबाएँ।',b2:'पूछे जाने पर अपने अकाउंट में लॉग इन करें।',b3:'अपना ब्रोकर दबाएँ और लॉग इन पूरा करें / टोकन जनरेट करें।',b4:'देखें कि कनेक्टेड दिख रहा है — आज आपकी स्ट्रैटेजी चलेंगी।',b_note:'टोकन जनरेट न होने पर उस दिन कोई ऑर्डर नहीं डलता और स्ट्रैटेजी में एरर दिख सकता है।',sub_deploy:'सब्सक्राइब / डिप्लॉय ›',dash_note:'आपका लाइव P&L, चल रही स्ट्रैटेजी और पोज़िशन आपके सुरक्षित डैशबोर्ड पर खुलते हैं। Android ऐप में हर चल रही स्ट्रैटेजी के बॉक्स में छोटा 📈 चार्ट बटन भी है।',home:'होम',markets:'बाज़ार',strategies:'स्ट्रैटेजी और परफ़ॉर्मेंस',strat_tab:'स्ट्रैटेजी',account:'मेरा अकाउंट',acc_tab:'अकाउंट',more:'और',
 hero_t:'अनुशासित, नियम-आधारित ट्रेडिंग',hero_p:'हर ऑर्डर पर सख्त स्टॉप-लॉस, मुनाफ़ा बचाने के लिए ट्रेलिंग स्टॉप-लॉस, और भावनाएँ नहीं। आपके अपने ब्रोकर अकाउंट में चलती है।',
 goal:'🎯 लक्ष्य: कैपिटल पर रोज़ 1% — गारंटी नहीं',login:'लॉग इन / डैशबोर्ड',talk:'हमसे बात करें',quick:'जल्दी के काम',perf_top:'स्ट्रैटेजी परफ़ॉर्मेंस',see_all:'सभी स्ट्रैटेजी और परफ़ॉर्मेंस देखें ›',
 mkt_note:'पब्लिक मार्केट डेटा, कुछ मिनट देर से हो सकता है।',choose_portal:'अपने अकाउंट में चुनें और सब्सक्राइब करें ›',full_perf:'पूरा परफ़ॉर्मेंस पेज',
@@ -208,7 +219,7 @@ ios_how:'iPhone पर: Safari में Share बटन ⬆️ दबाएँ,
 banner_ios:'<b>MFS AI ALGO इंस्टॉल करें:</b> नीचे Share ⬆️ दबाएँ, फिर <b>Add to Home Screen</b>।',banner_other:'<b>MFS AI ALGO</b> इस डिवाइस पर इंस्टॉल करें।',
 fraud:'⚠️ हम कभी भी गारंटीड रिटर्न का वादा नहीं करते। अगर कोई हमारे नाम से गारंटीड रिटर्न का वादा करे, तो वह हमारी ओर से नहीं है — हम ज़िम्मेदार नहीं हैं। ऐसे लोगों से सावधान रहें।',
 disc:'डिस्क्लेमर: सिर्फ़ शिक्षा और समझ के लिए। हम कोई प्रोडक्ट नहीं बेच रहे या प्रचार नहीं कर रहे; यह निवेश सलाह या खरीद/बिक्री की सिफ़ारिश नहीं है। डेरिवेटिव्स ट्रेडिंग में बहुत अधिक जोखिम है और कैपिटल का नुकसान हो सकता है। कोई भी निवेश फ़ैसला लेने से पहले किसी सर्टिफ़ाइड प्रोफ़ेशनल वित्तीय सलाहकार से बात करें। प्रतिभूति बाज़ार में निवेश बाज़ार जोखिमों के अधीन है; सभी संबंधित दस्तावेज़ ध्यान से पढ़ें।'},
-pa:{home:'ਹੋਮ',markets:'ਬਾਜ਼ਾਰ',strategies:'ਸਟ੍ਰੈਟਜੀਆਂ ਅਤੇ ਪਰਫ਼ਾਰਮੈਂਸ',strat_tab:'ਸਟ੍ਰੈਟਜੀਆਂ',account:'ਮੇਰਾ ਖਾਤਾ',acc_tab:'ਖਾਤਾ',more:'ਹੋਰ',
+pa:{dash_tab:'ਡੈਸ਼ਬੋਰਡ',broker_tab:'ਬ੍ਰੋਕਰ',broker_tab_t:'ਬ੍ਰੋਕਰ ਅਤੇ ਐਕਸਚੇਂਜ',broker_h:'ਰੋਜ਼ਾਨਾ ਲੌਗ ਇਨ — ਹਰ ਟ੍ਰੇਡਿੰਗ ਦਿਨ ਕਰੋ',broker_p:'ਉਸ ਦਿਨ ਦਾ ਬ੍ਰੋਕਰ ਲੌਗ ਇਨ (ਟੋਕਨ) ਜਨਰੇਟ ਹੋਣ ਤੋਂ ਬਾਅਦ ਹੀ ਤੁਹਾਡੀਆਂ ਸਟ੍ਰੈਟਜੀਆਂ ਆਰਡਰ ਪਾ ਸਕਦੀਆਂ ਹਨ।',open_broker:'ਬ੍ਰੋਕਰ ਅਤੇ ਐਕਸਚੇਂਜ ਖੋਲ੍ਹੋ ›',steps_t:'ਹਰ ਸਵੇਰ, 9:15 ਤੋਂ ਪਹਿਲਾਂ',b1:'“ਬ੍ਰੋਕਰ ਅਤੇ ਐਕਸਚੇਂਜ ਖੋਲ੍ਹੋ” ਦਬਾਓ।',b2:'ਪੁੱਛੇ ਜਾਣ \'ਤੇ ਆਪਣੇ ਖਾਤੇ ਵਿੱਚ ਲੌਗ ਇਨ ਕਰੋ।',b3:'ਆਪਣਾ ਬ੍ਰੋਕਰ ਦਬਾਓ ਅਤੇ ਲੌਗ ਇਨ ਪੂਰਾ ਕਰੋ / ਟੋਕਨ ਜਨਰੇਟ ਕਰੋ।',b4:'ਦੇਖੋ ਕਿ ਕਨੈਕਟਡ ਦਿਖ ਰਿਹਾ ਹੈ — ਅੱਜ ਤੁਹਾਡੀਆਂ ਸਟ੍ਰੈਟਜੀਆਂ ਚੱਲਣਗੀਆਂ।',b_note:'ਟੋਕਨ ਜਨਰੇਟ ਨਾ ਹੋਣ \'ਤੇ ਉਸ ਦਿਨ ਕੋਈ ਆਰਡਰ ਨਹੀਂ ਪੈਂਦਾ ਅਤੇ ਸਟ੍ਰੈਟਜੀ ਵਿੱਚ ਐਰਰ ਦਿਖ ਸਕਦਾ ਹੈ।',sub_deploy:'ਸਬਸਕ੍ਰਾਈਬ / ਡਿਪਲੌਇ ›',dash_note:'ਤੁਹਾਡਾ ਲਾਈਵ P&L, ਚੱਲ ਰਹੀਆਂ ਸਟ੍ਰੈਟਜੀਆਂ ਅਤੇ ਪੋਜ਼ੀਸ਼ਨਾਂ ਤੁਹਾਡੇ ਸੁਰੱਖਿਅਤ ਡੈਸ਼ਬੋਰਡ \'ਤੇ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ। Android ਐਪ ਵਿੱਚ ਹਰ ਚੱਲ ਰਹੀ ਸਟ੍ਰੈਟਜੀ ਦੇ ਬਾਕਸ ਵਿੱਚ ਛੋਟਾ 📈 ਚਾਰਟ ਬਟਨ ਵੀ ਹੈ।',home:'ਹੋਮ',markets:'ਬਾਜ਼ਾਰ',strategies:'ਸਟ੍ਰੈਟਜੀਆਂ ਅਤੇ ਪਰਫ਼ਾਰਮੈਂਸ',strat_tab:'ਸਟ੍ਰੈਟਜੀਆਂ',account:'ਮੇਰਾ ਖਾਤਾ',acc_tab:'ਖਾਤਾ',more:'ਹੋਰ',
 hero_t:'ਅਨੁਸ਼ਾਸਿਤ, ਨਿਯਮ-ਆਧਾਰਿਤ ਟ੍ਰੇਡਿੰਗ',hero_p:'ਹਰ ਆਰਡਰ \'ਤੇ ਸਖ਼ਤ ਸਟਾਪ-ਲਾਸ, ਮੁਨਾਫ਼ਾ ਬਚਾਉਣ ਲਈ ਟ੍ਰੇਲਿੰਗ ਸਟਾਪ-ਲਾਸ, ਅਤੇ ਭਾਵਨਾਵਾਂ ਨਹੀਂ। ਤੁਹਾਡੇ ਆਪਣੇ ਬ੍ਰੋਕਰ ਖਾਤੇ ਵਿੱਚ ਚੱਲਦੀ ਹੈ।',
 goal:'🎯 ਟੀਚਾ: ਕੈਪੀਟਲ \'ਤੇ ਰੋਜ਼ 1% — ਗਾਰੰਟੀ ਨਹੀਂ',login:'ਲੌਗ ਇਨ / ਡੈਸ਼ਬੋਰਡ',talk:'ਸਾਡੇ ਨਾਲ ਗੱਲ ਕਰੋ',quick:'ਜਲਦੀ ਦੇ ਕੰਮ',perf_top:'ਸਟ੍ਰੈਟਜੀ ਪਰਫ਼ਾਰਮੈਂਸ',see_all:'ਸਾਰੀਆਂ ਸਟ੍ਰੈਟਜੀਆਂ ਅਤੇ ਪਰਫ਼ਾਰਮੈਂਸ ਦੇਖੋ ›',
 mkt_note:'ਪਬਲਿਕ ਮਾਰਕੀਟ ਡੇਟਾ, ਕੁਝ ਮਿੰਟ ਦੇਰੀ ਨਾਲ ਹੋ ਸਕਦਾ ਹੈ।',choose_portal:'ਆਪਣੇ ਖਾਤੇ ਵਿੱਚ ਚੁਣੋ ਅਤੇ ਸਬਸਕ੍ਰਾਈਬ ਕਰੋ ›',full_perf:'ਪੂਰਾ ਪਰਫ਼ਾਰਮੈਂਸ ਪੰਨਾ',
@@ -231,9 +242,9 @@ const inr=v=>(v<0?'-₹':'₹')+Math.abs(Math.round(v)).toLocaleString('en-IN');
 const pct=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const TABS=[['home','🏠','home'],['markets','📊','markets'],['strategies','📈','strat_tab'],['account','👤','acc_tab'],['more','☰','more']];
+const TABS=[['home','🏠','dash_tab'],['strategies','📈','strat_tab'],['broker','🔑','broker_tab'],['markets','📊','markets'],['more','☰','more']];
 function nav(){const h=TABS.map(([id,i,k])=>`<a data-go="${id}"><i>${i}</i>${esc(t(k))}</a>`).join('');$('#tabs').innerHTML=h;
- $('#side').innerHTML=TABS.map(([id,i,k])=>`<a data-go="${id}">${i}&nbsp; ${esc(t(k==='strat_tab'?'strategies':k==='acc_tab'?'account':k))}</a>`).join('');mark()}
+ $('#side').innerHTML=TABS.map(([id,i,k])=>`<a data-go="${id}">${i}&nbsp; ${esc(t(k==='strat_tab'?'strategies':k==='broker_tab'?'broker_tab_t':k))}</a>`).join('');mark()}
 function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));history.replaceState(null,'','#'+id);mark();scrollTo(0,0)}
 function mark(){const cur=(location.hash||'#home').slice(1);document.querySelectorAll('[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===cur&&a.closest('nav')))}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(a.dataset.go)}});
@@ -243,7 +254,7 @@ function texts(){document.querySelectorAll('[data-t]').forEach(el=>{const v=t(el
  $('#langBtn').textContent='🌐 '+(LANGS.find(l=>l[0]===(LG||'en'))||LANGS[0])[1];document.documentElement.lang=LG||'en';
  const tiles=[['🧭','/dashboard','dash'],['📈','/strategies','stratp'],['💰','/wallet','wallet'],['🔗','/broker-and-exchanges','broker'],['📊','/reports','reports'],['📋','/subscriptions/active','subs'],['🎁','/referral','refs'],['👤','/profile','profile']];
  const tl=a=>a.map(([i,p,k])=>`<a class="tile" href="${BASE+p}" target="_blank" rel="noopener"><i>${i}</i>${esc(t(k))}</a>`).join('');
- $('#accTiles').innerHTML=tl(tiles);$('#homeTiles').innerHTML=tl(tiles.slice(0,5));
+ $('#homeTiles').innerHTML=tl(tiles);
  const s=PDFSUF[LG||'en'];$('#guideBtns').innerHTML=`<a class="b sm o" href="../docs/MFS-BankNifty-Pro-Scalper${s}.pdf" target="_blank" rel="noopener">BANK NIFTY</a><a class="b sm o" href="../docs/MFS-Nifty50-Pro-Scalper${s}.pdf" target="_blank" rel="noopener">NIFTY 50</a>`;
  $('#installHow').innerHTML=esc(t('ios_how'))+'<br>'+esc(t('and_how'))+'<br>'+esc(t('mac_how'));
  nav();installBanner();if(P)perf();if(LV)markets()}
@@ -294,7 +305,7 @@ function stratCard(s,small){const k=stat(s);const up=k.eq>=0;const ret=k.eq/s.ca
  ${small?'':`<div class="st"><small>${esc(t('best'))}</small><b class="up">${inr(k.best.p)}</b></div><div class="st"><small>${esc(t('worst'))}</small><b class="dn">${inr(k.worst.p)}</b></div>${bret!==null?`<div class="st"><small>${esc(t('vsidx'))}</small><b>${pct(bret)}</b></div>`:''}`}</div>
  <div class="note">${esc(t('lastdays'))}</div>${bars(k.d.slice(-20),s.capital)}
  ${small?'':`<div class="note">${esc(t('equity'))} <span style="color:#137333">━</span> ${esc(s.name.split(' ').slice(1,3).join(' '))} <span style="color:#9AA9B4">┅</span> ${esc(s.index||'')}</div>${lines([...(k.bench?[{v:k.bench,c:'#9AA9B4',dash:1,wd:1.5}]:[]),{v:k.curve,c:'#137333',wd:2.5}])}`}
- <div class="btns"><a class="b sm" href="${BASE}/strategies" target="_blank" rel="noopener">${esc(t('choose_portal'))}</a></div></div>`}
+ <div class="btns"><a class="b sm" href="${BASE}/strategies" target="_blank" rel="noopener">${esc(t('sub_deploy'))}</a></div></div>`}
 function perf(){if(!P)return;$('#perfUpd').textContent=t('updated')+': '+P.updated;
  $('#perfList').innerHTML=P.strategies.map(s=>stratCard(s,false)).join('');
  $('#homePerf').innerHTML=P.strategies.slice(0,2).map(s=>stratCard(s,true)).join('');
