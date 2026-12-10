@@ -5,3 +5,4 @@ local.properties
 *.apk
 logo.png
 tools/pdf/__pycache__/
+__pycache__/
