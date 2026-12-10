@@ -344,7 +344,7 @@ EX = {
 import re, html as _h, sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _NUM = re.compile(r'[-+−]?₹?\d[\d,]*(?:\.\d+)?%?')
-FONTS = {'te': '"Noto Sans Telugu","Noto Serif Telugu","Noto Sans"', 'hi': '"Noto Sans Devanagari","Noto Sans"'}
+FONTS = {'te': '"Noto Sans Telugu","Noto Serif Telugu","Noto Sans"', 'hi': '"Noto Sans Devanagari","Noto Sans"', 'pa': '"Noto Sans Gurmukhi","Noto Sans"'}
 
 
 def translate(doc, lang, index):
@@ -390,14 +390,14 @@ def translate(doc, lang, index):
 
 def _fonts_ok():
     out = subprocess.run(['fc-list'], capture_output=True, text=True).stdout
-    return 'Telugu' in out and 'Devanagari' in out
+    return 'Telugu' in out and 'Devanagari' in out and 'Gurmukhi' in out
 
 
 if not _fonts_ok():
     subprocess.run('(apt-get update -qq && apt-get install -y -qq fonts-noto-core) >/dev/null 2>&1 || '
                    '(sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core) >/dev/null 2>&1', shell=True)
 if not _fonts_ok():
-    print('Telugu/Hindi fonts missing - keeping existing Telugu/Hindi PDFs')
+    print('Indian-language fonts missing - keeping existing translated PDFs')
     os.environ['MFS_LANGS'] = ''
 
 for key, fname, title, index in [('av19-banknifty', 'MFS-BankNifty-Pro-Scalper', 'BANK NIFTY Pro Scalper', 'BANK NIFTY'),
@@ -405,8 +405,8 @@ for key, fname, title, index in [('av19-banknifty', 'MFS-BankNifty-Pro-Scalper',
     if key not in S:
         continue
     base = deck(key, title, index, EX[key])
-    for lang, suffix in [('en', ''), ('te', '-Telugu'), ('hi', '-Hindi')]:
-        if lang != 'en' and os.environ.get('MFS_LANGS', 'te,hi').find(lang) < 0:
+    for lang, suffix in [('en', ''), ('te', '-Telugu'), ('hi', '-Hindi'), ('pa', '-Punjabi')]:
+        if lang != 'en' and os.environ.get('MFS_LANGS', 'te,hi,pa').find(lang) < 0:
             continue
         docu = base if lang == 'en' else translate(base, lang, index)
         h = f'/tmp/{key}-{lang}-deck.html'
