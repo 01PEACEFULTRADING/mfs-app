@@ -40,3 +40,6 @@ th:first-child,td:first-child{text-align:left}
 .terms li{margin:5px 0}
 .disc{font-size:9.4pt;background:#fff8e1;border:1px solid #f2d57c;border-radius:12px;padding:11px 13px;margin-top:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 svg text{font-family:inherit}
+
+.hr{display:inline-block;background:#d93025;color:#fff;font-weight:800;letter-spacing:1px;border-radius:10px;padding:7px 14px;font-size:13pt;margin:4px 0 10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.suit{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 13px;font-size:10.8pt;margin:6px 0 10px}

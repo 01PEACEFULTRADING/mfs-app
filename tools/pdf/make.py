@@ -62,7 +62,7 @@ def page_html(key, title, index, lot_note):
         f'<td class="{"up" if n >= 0 else "dn"}"><b>{inr(n)}</b></td><td class="{"up" if n >= 0 else "dn"}"><b>{n/CAP*100:+.1f}%</b></td></tr>'
         for wr, w, l, g, c, n in SCEN)
     scale_rows = ''.join(
-        f'<tr><td>{inr(c)}</td><td>{c//50000}x</td><td>{inr(c//50000*100)}</td><td>{inr(c*0.25)} – {inr(c*0.30)}</td>'
+        f'<tr><td>{inr(c)}</td><td>{c//50000}x</td><td>{inr(c//50000*100)}</td><td>{inr(c*0.8)}</td>'
         f'<td class="up">{inr(c*0.01)}</td><td class="dn">-{inr(c*0.015)[1:]}</td></tr>'
         for c in (50000, 100000, 200000, 500000, 1000000, 2500000, 5000000))
     day_rows = ''.join(f'<tr><td>{x["d"][8:]}/{x["d"][5:7]}</td><td class="{"up" if x["p"]>=0 else "dn"}">{inr(x["p"])}</td>'
@@ -73,9 +73,11 @@ def page_html(key, title, index, lot_note):
   <div class="brand">PEACEFUL TRADING BY MFS<small>(mallepufinancialsolutions.com)</small></div>
   <div class="tag">Trade smart, trade peacefully. Grow consistently.</div>
   <h1>{title}</h1>
+  <div><span class="hr">⚠️ VERY HIGH RISK STRATEGY</span></div>
+  <div class="suit">Suitable for people who want to take part in the stock market in a disciplined, systematic way — employees looking for extra income, business people allocating a part of their surplus, and anyone interested in trading but without the time, knowledge or support to do it themselves — <b>as long as they understand the market risk, the charges and that losses can happen.</b></div>
   <p class="sub">Intraday {index} options strategy that runs automatically in your own broker account, with a fixed stop-loss on every order, a trailing stop-loss to lock profits, and a stop for the day once the daily target is reached.</p>
   <div class="pills"><span>🎯 Goal: 1% a day on capital (not guaranteed)</span><span>🛑 Strict 2.5% SL per order</span><span>🔒 Trailing SL locks profit</span><span>⚠️ Very high risk</span></div>
-  <div class="riskbox">⚠️ <b>Very high risk.</b> Intraday options trading can lose money quickly, including several days in a row. Only for people who understand intraday trading and its risks and can afford losses. Read every page, including the scenario table and the risk section, before you decide.</div>
+  <div class="riskbox">⚠️ <b>Very high risk.</b> Intraday options trading can lose money quickly, including several days in a row. Use only money you can afford to lose. Read every page, including the charges, the scenario table and the risk section, before you decide.</div>
   <div class="contact">Mallepu Kashi · 📞 / WhatsApp <b>9505 789 689</b> · ✉️ <b>peacefultradingbymfs@gmail.com</b></div>
 </section>
 
@@ -103,39 +105,50 @@ def page_html(key, title, index, lot_note):
 </section>
 
 <section>
+  <h2>Charges: why most traders lose money</h2>
+  <p>Every trading day has costs, whether the day is a profit or a loss: the <b>strategy fee</b>, the <b>broker's brokerage</b> (for example ₹20 per order), and government and exchange charges — <b>STT, exchange transaction charges, SEBI fee, stamp duty and GST</b>. These are deducted automatically by your broker and our wallet.</p>
+  <div class="twocol"><div class="c yes"><b>On a profit day</b><p>Your take-home profit is <b>smaller than the trade profit</b>, because all of that day's charges are deducted from it. That's why the strategy aims for about 1% of capital <b>after</b> charges, and stops for the day once it gets there.</p></div>
+  <div class="c no"><b>On a loss day</b><p>The charges are <b>added to the loss</b>. A ₹1,500 trading loss becomes about ₹1,950 after the fee and charges. Many traders don't count this — together with fear, greed and over-trading, it is the main reason most people lose money in the market.</p></div></div>
+  <div class="key" style="background:#e6f6ee;color:#0b6e3d">🧘 This is exactly what the strategy is built for: <b>systematic, disciplined, emotion-free trading</b> — fixed stop-loss, trailing stop-loss, a daily target that counts the charges, and no extra trades once the target is reached.</div>
+
+  <h3>Capital and fee (minimum ₹50,000 · maximum ₹50 lakh)</h3>
+  <table><tr><th>Capital</th><th>Multiplier</th><th>Strategy fee per trading day</th><th>Order size used (80%)</th><th>1% day (goal)</th><th>Average loss day (−1.5%)</th></tr>{scale_rows}</table>
+  <p class="small">Fee: ₹100 per trading day for every ₹50,000 (1x). Orders use about 80% of your capital (₹40,000 on ₹50,000); the remaining 20% stays unused in your account as a cushion, so <b>no extra buffer is needed</b>. <b>Use your holdings:</b> instead of selling shares, you can pledge them with your broker and use that margin for intraday trading. If a loss is made, it is debited from your account, and the broker may sell pledged shares if the margin falls short.</p>
+</section>
+
+<section>
   <h2>Money scenarios: what could happen in a month</h2>
   <p>Example for <b>₹1,00,000 capital</b> over <b>22 trading days</b>. Assumptions, so you can check the maths: a target day ends at <b>+1% net</b> (+₹1,000 after that day's fee and charges); an average loss day is <b>−1.5%</b> (−₹1,500) plus the strategy fee <b>₹200</b> and broker charges/taxes of about <b>₹250</b>. A single bad day can be larger than the average (two stop-losses in one day can cost about 4%).</p>
   <table><tr><th>Target days hit<br>(success ratio)</th><th>Target days</th><th>Loss days</th><th>From target days</th><th>From loss days incl. charges</th><th>Month result</th><th>On capital</th></tr>{scen_rows}</table>
   <div class="key">📌 <b>Break-even is about 66%.</b> Because a loss day plus charges is bigger than a target day, the strategy needs to hit its target on roughly 2 out of every 3 days just to break even. <b>At 60% or lower the month is a loss.</b> This is why it is very high risk.</div>
-  <h3>Capital, fee and buffer</h3>
-  <table><tr><th>Capital</th><th>Multiplier</th><th>Strategy fee per trading day</th><th>Keep extra buffer (20–30%)</th><th>1% day (goal)</th><th>Average loss day (−1.5%)</th></tr>{scale_rows}</table>
-  <p class="small">Fee: ₹100 per trading day for every ₹50,000 (1x). Suggested start: ₹1–5 lakh; the strategy is built to scale to ₹10–50 lakh. Keep 20–30% extra in your account so that a loss day does not stop the next day's trading. You may use your holdings as collateral by pledging them through your broker (margin against shares) instead of selling them; if a loss is made, the broker debits it from your account and may sell pledged shares if the margin is short.</p>
 </section>
 
 <section>
-  <h2>Actual results so far (paper trading)</h2>
-  <p>{st['name']} · capital {inr(cap)} · {s['days'][0]['d'][8:]}/{s['days'][0]['d'][5:7]} to {s['days'][-1]['d'][8:]}/{s['days'][-1]['d'][5:7]}/{s['days'][-1]['d'][:4]} · simulated orders, before strategy fee</p>
+  <h2>Performance so far</h2>
+  <p>{st['name']} · capital {inr(cap)} · {s['days'][0]['d'][8:]}/{s['days'][0]['d'][5:7]} to {s['days'][-1]['d'][8:]}/{s['days'][-1]['d'][5:7]}/{s['days'][-1]['d'][:4]} · before strategy fee and charges</p>
   <div class="kpis"><div><span>Total</span><b class="{'up' if s['total']>=0 else 'dn'}">{inr(s['total'])} ({ret:+.1f}%)</b></div>
   <div><span>Target / profit days</span><b>{s['wins']} of {s['traded']}</b></div>
   <div><span>Max drawdown</span><b class="dn">{inr(s['dd'])} ({s['dd']/cap*100:.1f}%)</b></div>
   <div><span>Best / worst day</span><b><span class="up">{inr(s['best']['p'])}</span> / <span class="dn">{inr(s['worst']['p'])}</span></b></div></div>
   {bars(s['days'], cap)}
   <div class="twocol"><table><tr><th>Date</th><th>P&amp;L</th><th>On capital</th></tr>{day_rows}</table>
-  <div><h3>How to read this</h3><p>These are <b>paper-trading results</b> over a short period (about two weeks). They do not include the daily strategy fee, and live results can differ because of real fills, slippage and charges. A short period can look much better or much worse than the long run.</p>
+  <div><div class="key"><b>Please read:</b> paper-trading (test) returns, back-tested returns and live-position returns are <b>completely different</b>. The figures here are from the strategy's test runs. In live trading, results depend on real fills, slippage, charges and the day you start — <b>if 100 people run the same system, their profits and losses will all be different.</b></div>
+  <p>This is a short period (about two weeks) and does not include the daily strategy fee and charges. A short period can look much better or much worse than the long run.</p>
   <p>See the live, updated numbers (day-wise, week-wise, month-wise, drawdown and comparison with the {index} index) any time:<br><b>01peacefultrading.github.io/mfs-app/performance.html</b></p>
-  <h3>Comparing with the index</h3><p>We show the {index} index move over the same days next to the strategy's % return. The index move only shows the market mood; it is not a target. A fairer check is the strategy's return against its own drawdown, and its results across several months.</p></div></div>
+</div></div>
 </section>
 
 <section>
-  <h2>Who should — and should not — use it</h2>
-  <div class="twocol"><div class="c yes"><b>✅ Suitable if you</b><ul><li>understand intraday options trading and its risks</li><li>can afford to lose part of the capital</li><li>are fine with losing days and losing streaks</li><li>want a rules-based system instead of trading on emotion</li><li>can keep margin, buffer and wallet balance every day</li></ul></div>
+  <h2>Who can use it — and who should not</h2>
+  <div class="twocol"><div class="c yes"><b>✅ Suitable if you</b><ul><li>want to take part in the stock market but have no time, knowledge or support</li><li>are an employee looking for an extra income stream, or a business person allocating a part of your surplus</li><li>understand the charges, the market risk and that losses can happen</li><li>can afford to lose part of the capital and accept losing days and streaks</li><li>want a disciplined, rules-based system instead of trading on emotion</li></ul></div>
   <div class="c no"><b>❌ Not suitable if you</b><ul><li>need assured or regular income</li><li>are using borrowed money or emergency savings</li><li>will panic and stop after one or two losing days</li><li>are new to trading and don't understand stop-losses</li><li>cannot log in each morning to generate the token</li></ul></div></div>
+  <div class="c" style="margin-top:10px"><b>💼 Your existing portfolio</b><p>Want help reviewing how your current holdings and money are being used — for example, pledging holdings for margin, or restructuring a portfolio that isn't working for you? Talk to us. If you're satisfied with the discussion, you can continue with us.</p></div>
   <h2>Terms in short</h2>
   <ul class="terms"><li><b>No lock-in:</b> stop or exit any time, whether you are in profit, in loss or simply not satisfied.</li>
   <li><b>Fee:</b> the strategy fee is charged from your wallet for each trading day it runs. <b>Wallet amounts already loaded are not refunded.</b></li>
   <li><b>Your money stays with you:</b> trades run in your own broker account. We never hold your funds or securities.</li>
   <li><b>You are in control:</b> you can pause the strategy, exit positions or change capital from the app.</li></ul>
-  <div class="disc"><b>Disclaimer.</b> This document explains how the strategy is designed, for education and understanding only. The 1% daily figure is a design goal, not a promise: <b>returns are not guaranteed, and you may lose money</b>. Results shown are paper-trading (simulated) results; past performance does not guarantee future returns. This is not investment advice or a recommendation to buy or sell any security. We are not SEBI-registered research analysts or investment advisers. Intraday and derivatives trading carry very high risk. Please speak with a certified financial adviser and decide only after understanding the risks. Investments in securities markets are subject to market risks; read all related documents carefully.</div>
+  <div class="disc"><b>Disclaimer.</b> This document explains how the strategy is designed, for education and understanding only. The 1% daily figure is a design goal, not a promise: <b>returns are not guaranteed, and you may lose money</b>. Performance shown is from the strategy's test runs; paper-trading, back-tested and live returns differ, and past performance does not guarantee future returns. This is not investment advice or a recommendation to buy or sell any security. We are not SEBI-registered research analysts or investment advisers. Intraday and derivatives trading carry very high risk. Please speak with a certified financial adviser and decide only after understanding the risks. Investments in securities markets are subject to market risks; read all related documents carefully.</div>
   <div class="contact end">Questions? Mallepu Kashi · 📞 / WhatsApp <b>9505 789 689</b> · ✉️ <b>peacefultradingbymfs@gmail.com</b> · mallepufinancialsolutions.com</div>
 </section>
 </body></html>"""
