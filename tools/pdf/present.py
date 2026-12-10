@@ -344,7 +344,12 @@ EX = {
 import re, html as _h, sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _NUM = re.compile(r'[-+−]?₹?\d[\d,]*(?:\.\d+)?%?')
-FONTS = {'te': '"Noto Sans Telugu","Noto Serif Telugu","Noto Sans"', 'hi': '"Noto Sans Devanagari","Noto Sans"', 'pa': '"Noto Sans Gurmukhi","Noto Sans"'}
+FONTS = {'te': '"Noto Sans Telugu","Noto Serif Telugu","Noto Sans"', 'hi': '"Noto Sans Devanagari","Noto Sans"', 'pa': '"Noto Sans Gurmukhi","Noto Sans"', 'gu': '"Noto Sans Gujarati","Noto Sans"', 'ta': '"Noto Sans Tamil","Noto Sans"', 'raj': '"Noto Sans Devanagari","Noto Sans"'}
+
+
+# Languages whose words run longer get a slightly smaller layout so every page still fits.
+LANG_CSS = {'ta': 'section>*:not(.foot){zoom:1.06}section.cover>*{zoom:.95}section.dense>*:not(.foot){zoom:.84}'
+                  'section.mid>*:not(.foot){zoom:.88}section.big>*:not(.foot){zoom:1.28}section.big2>*:not(.foot){zoom:1.04}'}
 
 
 def translate(doc, lang, index):
@@ -382,7 +387,9 @@ def translate(doc, lang, index):
             parts[n] = tr(part)
     doc = ''.join(parts)
     doc = doc.replace('font-family:"Noto Sans",', 'font-family:' + FONTS[lang] + ',', 1)
-    doc = doc.replace('<html>', f'<html lang="{lang}">', 1)
+    if lang in LANG_CSS:
+        doc = doc.replace('</head>', '<style>' + LANG_CSS[lang] + '</style></head>', 1)
+    doc = doc.replace('<html>', f'<html lang="{"hi" if lang == "raj" else lang}">', 1)
     if miss:
         print(lang, 'untranslated:', len(miss)); [print('  ', m) for m in sorted(miss)[:40]]
     return doc
@@ -390,7 +397,7 @@ def translate(doc, lang, index):
 
 def _fonts_ok():
     out = subprocess.run(['fc-list'], capture_output=True, text=True).stdout
-    return 'Telugu' in out and 'Devanagari' in out and 'Gurmukhi' in out
+    return 'Telugu' in out and 'Devanagari' in out and 'Gurmukhi' in out and 'Gujarati' in out and 'Tamil' in out
 
 
 if not _fonts_ok():
@@ -405,8 +412,8 @@ for key, fname, title, index in [('av19-banknifty', 'MFS-BankNifty-Pro-Scalper',
     if key not in S:
         continue
     base = deck(key, title, index, EX[key])
-    for lang, suffix in [('en', ''), ('te', '-Telugu'), ('hi', '-Hindi'), ('pa', '-Punjabi')]:
-        if lang != 'en' and os.environ.get('MFS_LANGS', 'te,hi,pa').find(lang) < 0:
+    for lang, suffix in [('en', ''), ('te', '-Telugu'), ('hi', '-Hindi'), ('pa', '-Punjabi'), ('gu', '-Gujarati'), ('ta', '-Tamil'), ('raj', '-Rajasthani')]:
+        if lang != 'en' and lang not in os.environ.get('MFS_LANGS', 'te,hi,pa,gu,ta,raj').split(','):
             continue
         docu = base if lang == 'en' else translate(base, lang, index)
         h = f'/tmp/{key}-{lang}-deck.html'
