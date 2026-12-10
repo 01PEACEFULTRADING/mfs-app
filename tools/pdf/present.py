@@ -111,7 +111,7 @@ for wr in (0.8, 0.6, 0.5, 0.4):
 CSS = open(os.path.join(ROOT, 'tools/pdf/present.css')).read()
 
 PROFILE = """<p><b>Mallepu Kashi</b> — Founder &amp; Managing Director, Mallepu Financial Solutions</p>
-<ul class="ticks"><li><b>10+ years</b> as a Senior Wealth Manager with leading banks, NBFCs and broking houses — including ICICI Bank, Kotak, Reliance Capital, IIFL, Nuvama Wealth and SMC</li>
+<ul class="ticks"><li><b>10+ years</b> of market experience as a Senior Wealth Manager with leading banks, NBFCs and broking houses</li>
 <li>Has looked after <b>about 2,800 client relationships</b>, with portfolios from ₹10 lakh to ₹50+ crore</li>
 <li>Hands-on in <b>risk management, asset allocation and portfolio restructuring</b> across equity, derivatives, mutual funds and fixed income</li>
 <li>AMFI-registered Mutual Fund Distributor (ARN-146610)</li>
@@ -151,6 +151,29 @@ def deck(key, title, index, ex):
       <p class="sub">A rules-based intraday {index} options strategy that runs automatically in <b>your own</b> broker account — strict stop-loss on every order, trailing stop-loss to lock profit, and it stops for the day when the daily goal is reached.</p>
       <div class="pills"><span>🎯 Goal: 1% a day on capital — not guaranteed</span><span>🛑 2.5% SL per order</span><span>🔒 Trailing SL</span><span>🧘 Emotion-free</span></div>
       <div class="covercontact">Mallepu Kashi · 10+ years in wealth management<br>📞 / WhatsApp <b>9505 789 689</b> · ✉️ <b>peacefultradingbymfs@gmail.com</b></div>''', 'cover'))
+
+    # 2 problems -> solutions
+    pages.append(P('''<h2>Why most traders struggle — and how a system solves it</h2>
+      <div class="ps">
+        <div class="pr"><span>😰</span><b>Emotional decisions</b><p>Exit too early in profit, enter too late, or keep waiting on a losing trade until the loss becomes huge.</p></div><div class="so"><span>🤖</span><b>Rules decide, not emotions</b><p>Entry, stop-loss, trailing stop and exit follow the same rules every time.</p></div>
+        <div class="pr"><span>😤</span><b>Revenge trading</b><p>"I want my money back" — bigger trades, more money loaded, and the losses grow.</p></div><div class="so"><span>🛑</span><b>Fixed risk, fixed size</b><p>Strict 2.5% SL per order and a fixed order size. No anger, no doubling up.</p></div>
+        <div class="pr"><span>📉</span><b>Profit turns into loss</b><p>A trade goes into profit, you don't book it, and it comes back into the red.</p></div><div class="so"><span>🔒</span><b>Trailing stop-loss</b><p>Locks profit step by step. If the market turns, the trade closes in profit.</p></div>
+        <div class="pr"><span>📱</span><b>Tips &amp; opinions</b><p>Tips and other people's research may never touch the target or the SL you were told.</p></div><div class="so"><span>📏</span><b>Own tested logic</b><p>One consistent, goal-oriented rule set — not someone else's opinion.</p></div>
+        <div class="pr"><span>📞</span><b>Life gets in the way</b><p>A call from your boss, family, driving through no-signal areas, a function — and your open trade is unwatched.</p></div><div class="so"><span>👁️</span><b>Monitors for you</b><p>The system watches every order till it closes. Tension-free, worry-free.</p></div>
+        <div class="pr"><span>🧑‍💼</span><b>Depending on someone else</b><p>A relationship manager has their own revenue targets — and may change company and leave.</p></div><div class="so"><span>⚙️</span><b>Same service every day</b><p>Runs on festivals, good days and bad days, whenever the market is open.</p></div>
+        <div class="pr"><span>〰️</span><b>Sideways, choppy markets</b><p>Many small trades in a flat market eat capital through losses and charges.</p></div><div class="so"><span>🎯</span><b>Quality over quantity</b><p>Tries to avoid sideways phases and takes fewer, higher-quality orders.</p></div>
+      </div>
+      <p class="small">The market is dynamic — geopolitical news can change it any time. The system keeps following its rules and adjusts to market moves; it does not remove market risk.</p>''', 'dense'))
+
+    # 3 mindset
+    pages.append(P('''<div class="mind">
+      <div class="m1">It's not only about profits.</div>
+      <div class="m2">It's about <b>discipline</b>, <b>peace of mind</b> and a <b>system</b> that works the same way every day.</div>
+      <div class="m3"><b>Losses are part of trading.</b><br>Every trader faces them — even big institutions.<br><b>There is no strategy in the world with 100% success.</b></div>
+      <div class="m4">This strategy does <b>not</b> guarantee returns. It gives you a <b>systematic, disciplined way of trading</b> — where profits are protected with rules and losses are kept within fixed limits.</div>
+      <div class="m5">Move to the next level of trading.<br><b>PEACEFUL TRADING BY MFS</b> — for a peaceful life.</div>
+      <div class="sig">{photo}<div>“Losses are part of trading, investing and any business. A disciplined process is what I have learnt in over a decade with clients in the market.”<span>— Mallepu Kashi</span></div></div>
+      </div>'''.replace('{photo}', photo_html()), 'big2'))
 
     # 2 curiosity
     pages.append(P('''<h2>Do any of these sound like you?</h2>
@@ -255,10 +278,15 @@ def deck(key, title, index, ex):
     pages.append(P(f'''<h2>Capital, fee and using your holdings</h2>
       <p><b>Minimum ₹50,000 · maximum ₹50 lakh.</b> Start small, watch it work, then decide.</p>
       <table><tr><th>Capital</th><th>Multiplier</th><th>Fee / trading day</th><th>Order size used (80%)</th><th>1% day (goal)</th><th>Avg loss day</th></tr>{cap_rows}</table>
+      <div class="feebox"><b>💳 Fair, flexible fee — pay only for the days it runs</b>
+        <ul><li><b>₹100 per trading day for every 1x (₹50,000)</b> — ₹200 for ₹1 lakh, ₹1,000 for ₹5 lakh.</li>
+        <li><b>No big upfront fees</b> — no ₹50,000 or ₹1 lakh packages like many others charge.</li>
+        <li><b>Load your wallet as you wish</b> — even just one week at a time to try it first.</li>
+        <li><b>Lifetime validity</b> — unused wallet balance stays for whenever you restart. If it works for you, continue; if not, simply don't load more.</li></ul></div>
       <div class="cards3">
         <div class="c"><b>💡 Why 80%?</b><p>On ₹50,000 the system orders about ₹40,000. The other 20% stays unused in your account as a cushion — <b>no extra buffer needed</b>.</p></div>
         <div class="c"><b>📜 Pledge your holdings</b><p>Don't want to sell your shares? Pledge them with your broker and use the margin for intraday. Losses are debited from your account; the broker may sell pledged shares if margin falls short.</p></div>
-        <div class="c"><b>💳 Fee</b><p>₹100 per trading day for every ₹50,000 (1x), from your wallet. Wallet amounts loaded are not refunded.</p></div>
+        <div class="c"><b>🧾 Note</b><p>The fee is taken from your wallet only on days the strategy runs. Wallet amounts loaded are not refunded, but they never expire.</p></div>
       </div>''', 'dense'))
 
     # 12 performance
@@ -291,7 +319,7 @@ def deck(key, title, index, ex):
       <div class="profile">{photo_html()}<div>{PROFILE}</div></div>
       <h2>Terms in short</h2>
       <div class="terms"><div><span>🔓</span><b>No lock-in</b><p>Stop or exit any time — in profit, in loss, or simply not satisfied.</p></div>
-      <div><span>💳</span><b>Fee</b><p>Charged per trading day from your wallet. Loaded wallet amounts are not refunded.</p></div>
+      <div><span>💳</span><b>Fee</b><p>₹100 per trading day per 1x, from your wallet. Balance never expires; loaded amounts are not refunded.</p></div>
       <div><span>🏦</span><b>Your account</b><p>Trades run in your own broker account. We never hold your money.</p></div>
       <div><span>🎛️</span><b>You're in control</b><p>Pause, change capital or exit positions from the app.</p></div></div>''', 'dense'))
 
