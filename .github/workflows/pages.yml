@@ -36,6 +36,9 @@ jobs:
       - name: Update market data from NSE (end of day)
         continue-on-error: true
         run: python3 tools/fetch_market.py money-mitra/data/market.json
+      - name: Benchmark index history (NIFTY 50, NIFTY BANK)
+        continue-on-error: true
+        run: python3 tools/fetch_bench.py
       - name: Push money-mitra folder to gh-pages branch (GitHub Pages serves it)
         run: |
           cd money-mitra

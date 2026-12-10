@@ -1,0 +1,154 @@
+{
+ "updated": "2026-12-09",
+ "basis": "Paper trading (simulated orders), mark-to-market, data till previous trading day (T-1).",
+ "strategies": [
+  {
+   "id": "av19-banknifty",
+   "name": "MFS BANK NIFTY Pro Scalper V19",
+   "index": "BANKNIFTY",
+   "bench": "^NSEBANK",
+   "capital": 50000,
+   "mode": "Paper",
+   "from": "2026-11-25",
+   "daily": [
+    {
+     "d": "2026-11-25",
+     "p": 0
+    },
+    {
+     "d": "2026-11-26",
+     "p": 1095
+    },
+    {
+     "d": "2026-11-27",
+     "p": 495
+    },
+    {
+     "d": "2026-11-30",
+     "p": -658.5
+    },
+    {
+     "d": "2026-12-01",
+     "p": 2043
+    },
+    {
+     "d": "2026-12-02",
+     "p": -1498.49
+    },
+    {
+     "d": "2026-12-03",
+     "p": 273
+    },
+    {
+     "d": "2026-12-04",
+     "p": 2190
+    },
+    {
+     "d": "2026-12-07",
+     "p": 1561.5
+    },
+    {
+     "d": "2026-12-08",
+     "p": 579
+    },
+    {
+     "d": "2026-12-09",
+     "p": 1684.5
+    }
+   ]
+  },
+  {
+   "id": "av19-nifty",
+   "name": "MFS NIFTY 50 Pro Scalper V19",
+   "index": "NIFTY",
+   "bench": "^NSEI",
+   "capital": 50000,
+   "mode": "Paper",
+   "from": "2026-11-25",
+   "daily": [
+    {
+     "d": "2026-11-25",
+     "p": 0
+    },
+    {
+     "d": "2026-11-26",
+     "p": 45.5
+    },
+    {
+     "d": "2026-11-27",
+     "p": 438.75
+    },
+    {
+     "d": "2026-11-30",
+     "p": -3903.25
+    },
+    {
+     "d": "2026-12-01",
+     "p": -8089.25
+    },
+    {
+     "d": "2026-12-02",
+     "p": -1075.75
+    },
+    {
+     "d": "2026-12-03",
+     "p": 656.5
+    },
+    {
+     "d": "2026-12-04",
+     "p": -588.25
+    },
+    {
+     "d": "2026-12-07",
+     "p": -1023.75
+    },
+    {
+     "d": "2026-12-08",
+     "p": 4680
+    },
+    {
+     "d": "2026-12-09",
+     "p": 1677
+    }
+   ]
+  }
+ ],
+ "summary_only": [
+  {
+   "name": "MFS BANK NIFTY Pro Scalper V19 (\u20b925K capital)",
+   "capital": 25000,
+   "pnl": 5787.0,
+   "window": "25 Nov \u2013 9 Dec 2026"
+  },
+  {
+   "name": "MFS NIFTY 50 Pro Scalper V19 (\u20b925K capital)",
+   "capital": 25000,
+   "pnl": 1313.0,
+   "window": "25 Nov \u2013 9 Dec 2026"
+  },
+  {
+   "name": "MFS 10-Cap Slot-Claim (stocks)",
+   "capital": 0,
+   "pnl": 1687.59,
+   "window": "Sep \u2013 9 Dec 2026"
+  },
+  {
+   "name": "MFS Steady Intraday v2 (Midcap/Smallcap)",
+   "capital": 50000,
+   "pnl": 344.14,
+   "window": "Sep \u2013 9 Dec 2026"
+  },
+  {
+   "name": "Value Recovery v4 Swing",
+   "capital": 0,
+   "pnl": 156.35,
+   "window": "Sep \u2013 9 Dec 2026"
+  },
+  {
+   "name": "MFS Swing Momentum v1",
+   "capital": 0,
+   "pnl": -105.2,
+   "window": "Sep \u2013 9 Dec 2026"
+  }
+ ]
+}

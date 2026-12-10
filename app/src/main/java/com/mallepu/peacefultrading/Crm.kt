@@ -231,10 +231,18 @@ object CrmData {
             var added = 0
             for (r in rows) {
                 val td = r.select("td")
-                if (td.size < 5) continue
-                val id = td[0].text().trim()
+                if (td.size < 4) continue
+                // The user id is in the "View" link (users/detail/<id>); the table no longer has an id column.
+                val link = r.select("a[href*=/users/detail/]").firstOrNull()?.attr("href").orEmpty()
+                val idFromLink = Regex("/users/detail/(\\d+)").find(link)?.groupValues?.get(1).orEmpty()
+                // Old layout: first cell is a number (S.No / id). New layout: first cell is the name.
+                val off = if (td[0].text().trim().matches(Regex("\\d+"))) 1 else 0
+                if (td.size < off + 4) continue
+                val id = idFromLink.ifBlank { td[0].text().trim() }
                 if (id.isBlank() || users.containsKey(id)) continue
-                users[id] = U(id, td[1].text().trim(), td[2].text().trim(), digits10(td[3].text()), td[4].text().trim())
+                val email = td[off + 1].text().trim()
+                val name = td[off].text().trim().ifBlank { email.substringBefore('@') }
+                users[id] = U(id, name, email, digits10(td[off + 2].text()), td[off + 3].text().trim())
                 added++
             }
             doc.select(".pagination a, .pagination span").forEach { a -> a.text().trim().toIntOrNull()?.let { if (it > last) last = it } }
@@ -380,6 +388,14 @@ object CrmTemplates {
             "Hi {name} garu 🙏\nJoin the PEACEFUL TRADING BY MFS WhatsApp Community for morning market updates and after-market strategy results:\n[paste community link]"),
         T("referral", "Referral offer",
             "{name} garu, refer a friend to PEACEFUL TRADING BY MFS 🎁\nYou get ₹500 wallet credit once they open their broker account with Zebu, load their wallet and trade. Limited-period offer.\nDetails: 9505 789 689"),
+        T("broker_idle", "Broker added – not trading now",
+            "Namaste {name} garu 🙏\nKashi here from PEACEFUL TRADING BY MFS.\nI see you had linked your broker and tried our strategies earlier, but it's not running now. Everything is working fine at our end and the strategies run daily with a fixed stop-loss on every trade.\nShall I help you restart, even with small capital first? Call / WhatsApp 9505 789 689.\n(For education only – please decide with your own financial adviser.)"),
+        T("broker_idle_te", "Broker added – not trading now (తెలుగు)",
+            "నమస్తే {name} గారు 🙏\nనేను కాశీ, PEACEFUL TRADING BY MFS నుండి.\nమీరు ఇంతకు ముందు బ్రోకర్ లింక్ చేసి మా స్ట్రాటజీలు ప్రయత్నించారు, కానీ ఇప్పుడు రన్ అవడం లేదు. మా వైపు అంతా బాగా పనిచేస్తోంది – ప్రతి ట్రేడ్‌కి ఫిక్స్‌డ్ స్టాప్-లాస్ ఉంటుంది.\nచిన్న క్యాపిటల్‌తో మళ్ళీ మొదలుపెట్టడానికి సహాయం చేయమంటారా? 9505 789 689"),
+        T("no_broker", "Signed up – broker not linked",
+            "Namaste {name} garu 🙏\nKashi here from PEACEFUL TRADING BY MFS.\nThank you for signing up. Your broker is not linked yet – it takes 2 minutes and I can do it with you on a call. You can start with free paper trading first and watch how the AI algo strategies work, with stop-loss on every trade.\nCall / WhatsApp 9505 789 689."),
+        T("ai_algo", "About our AI algo strategies",
+            "Namaste {name} garu 🙏\nKashi here from PEACEFUL TRADING BY MFS.\nOur AI algo strategies trade automatically in your own broker account – fixed stop-loss and trailing stop on every trade, no emotions, no screen-watching. You can see every trade and P&L live in our app.\nStart with paper trading for free, then go live with small capital when you're comfortable.\nShall I show you how it works? 9505 789 689\n(For education only – trading has risk; please decide with your own financial adviser.)"),
         T("followup", "General follow-up",
             "Hi {name} garu 🙏 Kashi from PEACEFUL TRADING BY MFS. Just following up – is there anything I can help you with? 9505 789 689")
     )
@@ -752,10 +768,15 @@ class CrmActivity : SimpleScreen() {
 
     private fun templateNames() = CrmTemplates.DEFAULTS.map { it.title }.toTypedArray()
 
-    private fun suggested(p: CrmPerson): Int = when {
-        p.source == "Website" && p.stage == CrmData.ST_PAPER -> 2
-        p.source == "Website" -> 0
-        else -> 3
+    private fun suggested(p: CrmPerson): Int {
+        fun idx(id: String) = CrmTemplates.DEFAULTS.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        return when {
+            p.source == "Website" && p.stage == CrmData.ST_LIVE_IDLE -> idx("broker_idle")
+            p.source == "Website" && p.stage == CrmData.ST_PAPER -> idx("live")
+            p.source == "Website" && p.stage == CrmData.ST_NONE -> idx("no_broker")
+            p.source == "Website" -> idx("reg")
+            else -> idx("ai_algo")
+        }
     }
 
     private fun pickTemplate(p: CrmPerson) {

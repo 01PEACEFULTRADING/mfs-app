@@ -75,6 +75,14 @@
             android:label="@string/settings" />
 
         <service
+            android:name=".AdminWatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows the admin's own clients' live positions and entry/exit alerts from the admin's logged-in account" />
+        </service>
+        <service
             android:name=".PnlService"
             android:exported="false"
             android:foregroundServiceType="specialUse">

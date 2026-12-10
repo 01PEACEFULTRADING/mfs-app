@@ -119,7 +119,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnRetry).setOnClickListener { offline.visibility = View.GONE; web.reload() }
         findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         pnlChip.setOnClickListener { go("$BASE/dashboard") }
-        if (BuildConfig.IS_ADMIN) { nav.menu.clear(); nav.inflateMenu(R.menu.bottom_nav_admin); CrmEngine.schedule(this) }
+        if (BuildConfig.IS_ADMIN) { nav.menu.clear(); nav.inflateMenu(R.menu.bottom_nav_admin); CrmEngine.schedule(this); AdminWatchService.start(this) }
         flashCard.setOnClickListener { hideFlash() }
 
         setupWeb()
@@ -391,6 +391,7 @@ class MainActivity : AppCompatActivity() {
             ),
             listOf(
                 "My account" to listOf(
+                    MoreSheet.Tile("📈", "Strategy Performance", "#0F9D58") { openExternal(Uri.parse("https://01peacefultrading.github.io/mfs-app/performance.html")) },
                     MoreSheet.Tile("💰", "Wallet", "#1E8E3E") { go("$BASE/wallet") },
                     MoreSheet.Tile("📋", "Subscriptions", "#2B8FBF") { go("$BASE/subscriptions/active") },
                     MoreSheet.Tile("📊", "Reports", "#7B61FF") { go("$BASE/reports") },
@@ -444,6 +445,7 @@ class MainActivity : AppCompatActivity() {
             listOf(
                 "Reports" to listOf(
                     MoreSheet.Tile("⚠️", "Errors (client-wise)", "#D93025") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
+                    MoreSheet.Tile("📈", "Strategy Performance", "#0F9D58") { openExternal(Uri.parse("https://01peacefultrading.github.io/mfs-app/performance.html")) },
                     MoreSheet.Tile("🗃", "All Deployed", "#2B8FBF", p("/all-deployed/list")),
                     MoreSheet.Tile("📌", "Open Positions", "#D93025", p("/reports/open/positions")),
                     MoreSheet.Tile("🔁", "Trades", "#2B8FBF", p("/reports/trades")),
