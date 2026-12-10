@@ -388,6 +388,18 @@ def translate(doc, lang, index):
     return doc
 
 
+def _fonts_ok():
+    out = subprocess.run(['fc-list'], capture_output=True, text=True).stdout
+    return 'Telugu' in out and 'Devanagari' in out
+
+
+if not _fonts_ok():
+    subprocess.run('(apt-get update -qq && apt-get install -y -qq fonts-noto-core) >/dev/null 2>&1 || '
+                   '(sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core) >/dev/null 2>&1', shell=True)
+if not _fonts_ok():
+    print('Telugu/Hindi fonts missing - keeping existing Telugu/Hindi PDFs')
+    os.environ['MFS_LANGS'] = ''
+
 for key, fname, title, index in [('av19-banknifty', 'MFS-BankNifty-Pro-Scalper', 'BANK NIFTY Pro Scalper', 'BANK NIFTY'),
                                  ('av19-nifty', 'MFS-Nifty50-Pro-Scalper', 'NIFTY 50 Pro Scalper', 'NIFTY 50')]:
     if key not in S:

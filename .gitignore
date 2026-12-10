@@ -4,3 +4,4 @@ app/build/
 local.properties
 *.apk
 logo.png
+tools/pdf/__pycache__/
