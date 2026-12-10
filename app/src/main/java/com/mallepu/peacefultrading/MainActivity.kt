@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tickerLine2: TextView
     private var mobileJs: String? = null
     private var mobileCss: String? = null
+    private var perfJs: String? = null
 
     private val ui = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
@@ -114,6 +115,7 @@ class MainActivity : AppCompatActivity() {
         tickerLine2 = findViewById(R.id.tickerLine2)
         mobileJs = try { assets.open("mobile.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
         web.addJavascriptInterface(ChartBridge(), "MFSApp")
+        perfJs = try { assets.open("perf.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
         mobileCss = try { assets.open("mfs-mobile.css").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
 
         findViewById<View>(R.id.btnRetry).setOnClickListener { offline.visibility = View.GONE; web.reload() }
@@ -315,6 +317,10 @@ class MainActivity : AppCompatActivity() {
         if (!url.contains("mallepufinancialsolutions.com") && !url.contains("mallepu-admin.tradetron.tech")) return
         val css = if (Prefs.cards(this)) (mobileCss ?: "") else ""
         web.evaluateJavascript("window.__mfsCards=${Prefs.cards(this)};window.__mfsCss=${JSONObject.quote(css)};$js", null)
+        // Strategy performance panel + badges while the client is choosing strategies.
+        if (!BuildConfig.IS_ADMIN && url.contains("/strategies")) perfJs?.let {
+            web.evaluateJavascript("window.__mfsLang=${JSONObject.quote(Lang.current())};$it", null)
+        }
     }
 
     private fun openExternal(uri: Uri): Boolean = try {
