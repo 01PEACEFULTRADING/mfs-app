@@ -172,7 +172,7 @@ def deck(key, title, index, ex):
       <div class="m2">It's about <b>discipline</b>, <b>peace of mind</b> and a <b>system</b> that works the same way every day.</div>
       <div class="m3"><b>Losses are part of trading.</b><br>Every trader faces them — even big institutions.<br><b>There is no strategy in the world with 100% success.</b></div>
       <div class="m4">This strategy does <b>not</b> guarantee returns. It gives you a <b>systematic, disciplined way of trading</b> — where profits are protected with rules and losses are kept within fixed limits.</div>
-      <div class="m5">Move to the next level of trading.<br><b>PEACEFUL TRADING BY MFS</b> — for a peaceful life.</div>
+      <div class="m5">Move to the next level of trading.<br><b>PEACEFUL TRADING BY MFS</b> — for a peaceful trading life.</div>
       <div class="sig">{photo}<div>“Losses are part of trading, investing and any business. A disciplined process is what I have learnt in over a decade with clients in the market.”<span>— Mallepu Kashi</span></div></div>
       </div>'''.replace('{photo}', photo_html()), 'big2'))
 
