@@ -1,6 +1,7 @@
 import json, subprocess, os
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-PERF = json.load(open('/home/claude/mfs-app/money-mitra/data/performance.json'))
+PERF = json.load(open(os.path.join(ROOT,'money-mitra/data/performance.json')))
 S = {s['id']: s for s in PERF['strategies']}
 
 def inr(v):
@@ -51,7 +52,7 @@ for wr in (0.8, 0.6, 0.5, 0.4):
     net = w * WIN - l * (LOSS + FEE + BRK)
     SCEN.append((wr, w, l, w * WIN, l * (LOSS + FEE + BRK), net))
 
-CSS = open('/home/claude/pdf/style.css').read()
+CSS = open(os.path.join(ROOT,'tools/pdf/style.css')).read()
 
 def page_html(key, title, index, lot_note):
     st = S[key]; s = stats(st); cap = st['capital']
@@ -143,8 +144,8 @@ for key, fname, title, index, lot in [
     ('av19-banknifty', 'MFS-BankNifty-Pro-Scalper.pdf', 'BANK NIFTY Pro Scalper', 'BANK NIFTY', 'Bank Nifty option, sized to your capital'),
     ('av19-nifty', 'MFS-Nifty50-Pro-Scalper.pdf', 'NIFTY 50 Pro Scalper', 'NIFTY 50', 'Nifty option, sized to your capital'),
 ]:
-    h = f'/home/claude/pdf/{key}.html'
+    h = f'/tmp/{key}.html'
     open(h, 'w').write(page_html(key, title, index, lot))
     subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
-                    f'--print-to-pdf=/home/claude/pdf/{fname}', h], check=True, capture_output=True)
-    print('ok', fname, os.path.getsize(f'/home/claude/pdf/{fname}'))
+                    f'--print-to-pdf={ROOT}/money-mitra/docs/{fname}', h], check=True, capture_output=True)
+    print('ok', fname, os.path.getsize(f'{ROOT}/money-mitra/docs/{fname}'))
