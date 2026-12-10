@@ -341,13 +341,65 @@ EX = {
     'av19-banknifty': dict(entry=1250, qty=30, gap=31.25, path=[1250, 1244, 1262, 1281, 1275, 1300, 1318, 1309, 1334, 1345, 1331, 1313]),
     'av19-nifty': dict(entry=300, qty=130, gap=7.5, path=[300, 298.5, 303, 307, 305.5, 311, 315, 312.5, 319, 322, 318.5, 314]),
 }
-for key, fname, title, index in [('av19-banknifty', 'MFS-BankNifty-Pro-Scalper.pdf', 'BANK NIFTY Pro Scalper', 'BANK NIFTY'),
-                                 ('av19-nifty', 'MFS-Nifty50-Pro-Scalper.pdf', 'NIFTY 50 Pro Scalper', 'NIFTY 50')]:
+import re, html as _h, sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_NUM = re.compile(r'[-+−]?₹?\d[\d,]*(?:\.\d+)?%?')
+FONTS = {'te': '"Noto Sans Telugu","Noto Serif Telugu","Noto Sans"', 'hi': '"Noto Sans Devanagari","Noto Sans"'}
+
+
+def translate(doc, lang, index):
+    T = __import__('tr_' + lang).T
+    miss = set()
+
+    def tr(txt):
+        core = txt.strip()
+        if not core:
+            return txt
+        raw = _h.unescape(core)
+        tpl = raw.replace(index, '{IDX}')
+        nums = _NUM.findall(tpl)
+        tpl = _NUM.sub('#', tpl)
+        if tpl not in T:
+            if re.search('[A-Za-z]{3,}', raw):
+                miss.add(tpl)
+            return txt
+        it = iter(nums)
+        out = re.sub('#', lambda m: next(it, '#'), T[tpl]).replace('{IDX}', index)
+        lead = txt[:len(txt) - len(txt.lstrip())]
+        trail = txt[len(txt.rstrip()):]
+        return lead + _h.escape(out, quote=False) + trail
+
+    parts = re.split(r'(<[^>]+>)', doc)
+    skip = False
+    for n, part in enumerate(parts):
+        if part.startswith('<'):
+            tag = part[1:].split()[0].lower().rstrip('>') if len(part) > 2 else ''
+            if tag in ('style', 'script', 'title'):
+                skip = True
+            elif tag in ('/style', '/script', '/title'):
+                skip = False
+        elif not skip:
+            parts[n] = tr(part)
+    doc = ''.join(parts)
+    doc = doc.replace('font-family:"Noto Sans",', 'font-family:' + FONTS[lang] + ',', 1)
+    doc = doc.replace('<html>', f'<html lang="{lang}">', 1)
+    if miss:
+        print(lang, 'untranslated:', len(miss)); [print('  ', m) for m in sorted(miss)[:40]]
+    return doc
+
+
+for key, fname, title, index in [('av19-banknifty', 'MFS-BankNifty-Pro-Scalper', 'BANK NIFTY Pro Scalper', 'BANK NIFTY'),
+                                 ('av19-nifty', 'MFS-Nifty50-Pro-Scalper', 'NIFTY 50 Pro Scalper', 'NIFTY 50')]:
     if key not in S:
         continue
-    h = f'/tmp/{key}-deck.html'
-    open(h, 'w').write(deck(key, title, index, EX[key]))
-    out = os.path.join(ROOT, 'money-mitra/docs', fname)
-    subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', f'--print-to-pdf={out}', h],
-                   check=True, capture_output=True)
-    print('ok', fname, os.path.getsize(out))
+    base = deck(key, title, index, EX[key])
+    for lang, suffix in [('en', ''), ('te', '-Telugu'), ('hi', '-Hindi')]:
+        if lang != 'en' and os.environ.get('MFS_LANGS', 'te,hi').find(lang) < 0:
+            continue
+        docu = base if lang == 'en' else translate(base, lang, index)
+        h = f'/tmp/{key}-{lang}-deck.html'
+        open(h, 'w').write(docu)
+        out = os.path.join(ROOT, 'money-mitra/docs', fname + suffix + '.pdf')
+        subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', f'--print-to-pdf={out}', h],
+                       check=True, capture_output=True)
+        print('ok', os.path.basename(out), os.path.getsize(out))
