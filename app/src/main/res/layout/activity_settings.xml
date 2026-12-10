@@ -79,6 +79,11 @@
                 <TextView style="@style/MFS.SettingTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/change_pin" />
                 
             </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="16dp" android:background="@color/line" />
+            <LinearLayout android:id="@+id/rowLang" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="?attr/selectableItemBackground" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="16dp" android:paddingBottom="16dp">
+                <TextView style="@style/MFS.SettingTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/lang_menu" />
+                <TextView android:id="@+id/langValue" style="@style/MFS.SettingSub" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
             <TextView android:id="@+id/versionText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:paddingStart="24dp" android:paddingEnd="24dp" android:textAlignment="center" android:textColor="@color/muted" android:textSize="12sp" />

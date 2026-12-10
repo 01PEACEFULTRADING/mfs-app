@@ -140,6 +140,7 @@ class MainActivity : AppCompatActivity() {
         if (!BuildConfig.IS_ADMIN) {
             askNotificationsThenStart()
             recheckConsent()
+            if (!Lang.chosen(this)) ui.postDelayed({ if (!isFinishing) Lang.choose(this, firstTime = true) }, 600)
         } else {
             ReferralEngine.schedule(this)
             if (Build.VERSION.SDK_INT >= 33 &&
@@ -340,6 +341,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_home -> go("$BASE/dashboard")
                 R.id.nav_strategies -> go("$BASE/strategies")
                 R.id.nav_brokers -> go("$BASE/broker-and-exchanges")
+                R.id.nav_positions -> { openPositions(); return@setOnItemSelectedListener false }
                 R.id.nav_referrals -> { startActivity(Intent(this, ReferralsActivity::class.java)); return@setOnItemSelectedListener false }
                 R.id.nav_more -> { showMore(); return@setOnItemSelectedListener false }
             }
@@ -352,6 +354,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_admin_users -> startActivity(Intent(this, AdminClientsActivity::class.java))
                 R.id.nav_admin_crm -> startActivity(Intent(this, CrmActivity::class.java))
                 R.id.nav_referrals -> startActivity(Intent(this, ReferralsActivity::class.java))
+                R.id.nav_positions -> openPositions()
                 else -> web.reload()
             }
         }
@@ -369,10 +372,10 @@ class MainActivity : AppCompatActivity() {
         val id = when {
             url.contains("/dashboard") -> R.id.nav_home
             url.contains("/strategies") -> R.id.nav_strategies
-            url.contains("/broker-and-exchanges") -> R.id.nav_brokers
             url.contains("/referral") -> R.id.nav_referrals
             else -> return
         }
+        if (nav.menu.findItem(id) == null) return
         if (nav.selectedItemId != id) {
             navFromCode = true; nav.selectedItemId = id; navFromCode = false
         }
@@ -384,40 +387,43 @@ class MainActivity : AppCompatActivity() {
         MoreSheet.show(
             this, getString(R.string.app_name),
             listOf(
-                MoreSheet.Featured("📈", "Create with chart indicators", "EMA, RSI, Supertrend, HH/HL, Doji & more", "#08263A", "#FFFFFF") { startActivity(Intent(this, StrategyBuilderActivity::class.java)) },
-                MoreSheet.Featured("📁", "My Strategies", "Only you can see them · paper trade first", "#E6F4EA", "#0E3B53") { go(MyProfile.myStrategiesUrl(this)) },
-                MoreSheet.Featured("📜", "Terms & Conditions", "Read & accept in English / తెలుగు / हिंदी", "#137333", "#FFFFFF") { go(CONSENT_URL) },
-                MoreSheet.Featured("💬", "Help, feedback & suggestions", "WhatsApp 9505 789 689 · peacefultradingbymfs@gmail.com", "#E6F4EA", "#0E3B53") { helpSheet() }
+                MoreSheet.Featured("📊", getString(R.string.more_positions), getString(R.string.more_positions_sub), "#08263A", "#FFFFFF") { openPositions() },
+                MoreSheet.Featured("🌐", getString(R.string.lang_menu), getString(R.string.more_lang_sub), "#E6F4EA", "#0E3B53") { Lang.choose(this) },
+                MoreSheet.Featured("📈", getString(R.string.more_builder), getString(R.string.more_builder_sub), "#0E3B53", "#FFFFFF") { startActivity(Intent(this, StrategyBuilderActivity::class.java)) },
+                MoreSheet.Featured("📁", getString(R.string.more_mystrat), getString(R.string.more_mystrat_sub), "#E6F4EA", "#0E3B53") { go(MyProfile.myStrategiesUrl(this)) },
+                MoreSheet.Featured("📜", getString(R.string.more_terms), getString(R.string.more_terms_sub), "#137333", "#FFFFFF") { go(CONSENT_URL) },
+                MoreSheet.Featured("💬", getString(R.string.more_help), getString(R.string.more_help_sub), "#E6F4EA", "#0E3B53") { helpSheet() }
             ),
             listOf(
-                "My account" to listOf(
-                    MoreSheet.Tile("📈", "Strategy Performance", "#0F9D58") { openExternal(Uri.parse("https://01peacefultrading.github.io/mfs-app/performance.html")) },
-                    MoreSheet.Tile("💰", "Wallet", "#1E8E3E") { go("$BASE/wallet") },
-                    MoreSheet.Tile("📋", "Subscriptions", "#2B8FBF") { go("$BASE/subscriptions/active") },
-                    MoreSheet.Tile("📊", "Reports", "#7B61FF") { go("$BASE/reports") },
-                    MoreSheet.Tile("🧾", "Invoices", "#E37400") { go("$BASE/invoices") },
-                    MoreSheet.Tile("👤", "Profile", "#0E3B53") { go("$BASE/profile") },
-                    MoreSheet.Tile("🎁", "Referrals", "#D93025") { startActivity(Intent(this, ReferralsActivity::class.java)) },
-                    MoreSheet.Tile("🔗", "Broker", "#2B8FBF") { go("$BASE/broker-and-exchanges") },
-                    MoreSheet.Tile("🛠", "Strategy Builder", "#5F7383") { go("$BASE/wizard/create") }
+                getString(R.string.sec_account) to listOf(
+                    MoreSheet.Tile("📈", getString(R.string.t_perf), "#0F9D58") { openExternal(Uri.parse("https://01peacefultrading.github.io/mfs-app/performance.html")) },
+                    MoreSheet.Tile("💰", getString(R.string.t_wallet), "#1E8E3E") { go("$BASE/wallet") },
+                    MoreSheet.Tile("📋", getString(R.string.t_subs), "#2B8FBF") { go("$BASE/subscriptions/active") },
+                    MoreSheet.Tile("📊", getString(R.string.t_reports), "#7B61FF") { go("$BASE/reports") },
+                    MoreSheet.Tile("🧾", getString(R.string.t_invoices), "#E37400") { go("$BASE/invoices") },
+                    MoreSheet.Tile("👤", getString(R.string.t_profile), "#0E3B53") { go("$BASE/profile") },
+                    MoreSheet.Tile("🎁", getString(R.string.t_referrals), "#D93025") { startActivity(Intent(this, ReferralsActivity::class.java)) },
+                    MoreSheet.Tile("🔗", getString(R.string.t_broker), "#2B8FBF") { go("$BASE/broker-and-exchanges") },
+                    MoreSheet.Tile("🛠", getString(R.string.t_builder), "#5F7383") { go("$BASE/wizard/create") }
                 ),
-                "App" to listOf(
-                    MoreSheet.Tile("📞", "Contact Us", "#137333") { go("$BASE/contact") },
-                    MoreSheet.Tile("✉️", "Feedback", "#E37400") { mailFeedback() },
-                    MoreSheet.Tile("⚙️", "App Settings", "#5F7383") { settings() },
-                    MoreSheet.Tile("🔒", "Lock now", "#0E3B53") { app.unlocked = false; startActivity(Intent(this, LockActivity::class.java).putExtra("relock", true)) },
-                    MoreSheet.Tile("📤", "Share App", "#1E8E3E") { shareApp() }
+                getString(R.string.sec_app) to listOf(
+                    MoreSheet.Tile("🌐", getString(R.string.lang_menu), "#137333") { Lang.choose(this) },
+                    MoreSheet.Tile("📞", getString(R.string.t_contact), "#137333") { go("$BASE/contact") },
+                    MoreSheet.Tile("✉️", getString(R.string.t_feedback), "#E37400") { mailFeedback() },
+                    MoreSheet.Tile("⚙️", getString(R.string.t_settings), "#5F7383") { settings() },
+                    MoreSheet.Tile("🔒", getString(R.string.t_lock), "#0E3B53") { app.unlocked = false; startActivity(Intent(this, LockActivity::class.java).putExtra("relock", true)) },
+                    MoreSheet.Tile("📤", getString(R.string.t_share), "#1E8E3E") { shareApp() }
                 )
             )
         )
     }
 
     private fun helpSheet() {
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle("Help, feedback & suggestions")
-            .setMessage("We're happy to help.\n\n💬 WhatsApp / call: 9505 789 689\n✉️ Email: peacefultradingbymfs@gmail.com\n\nSend us any feedback or suggestions to make PEACEFUL TRADING BY MFS better.")
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.more_help)
+            .setMessage(R.string.help_msg)
             .setPositiveButton("WhatsApp") { _, _ -> openExternal(Uri.parse(WHATSAPP)) }
-            .setNeutralButton("Email") { _, _ -> mailFeedback() }
-            .setNegativeButton("Close", null).show()
+            .setNeutralButton(R.string.email) { _, _ -> mailFeedback() }
+            .setNegativeButton(R.string.close, null).show()
     }
 
     private fun mailFeedback() {
@@ -513,7 +519,8 @@ class MainActivity : AppCompatActivity() {
         }
         pnlChip.visibility = View.VISIBLE
         val pctTxt = if (s.capital > 0) String.format(java.util.Locale.US, " (%s%.2f%%)", if (s.pnl >= 0) "+" else "", s.pnl / s.capital * 100) else ""
-        pnlChip.text = "P&L ${Fmt.inr(s.pnl)}$pctTxt" + (if (s.capital > 0) " · Cap ${Fmt.inr(s.capital)}" else "")
+        pnlChip.text = getString(R.string.pos_pnl) + " ${Fmt.inr(s.pnl)}$pctTxt" + (if (s.capital > 0) " · " + getString(R.string.pos_capital, Fmt.inr(s.capital)) else "")
+        ErrorPopup.maybeShow(this, s.errors)
         val up = s.pnl >= 0
         pnlChip.setBackgroundResource(if (up) R.drawable.chip_profit else R.drawable.chip_loss)
         pnlChip.setTextColor(ContextCompat.getColor(this, if (up) R.color.profit_dark else R.color.loss_dark))
@@ -524,12 +531,12 @@ class MainActivity : AppCompatActivity() {
         val changed = lastOpenCount >= 0 && s.open.size != lastOpenCount
         if (Prefs.flash(this) && (!shownThisResume || changed)) {
             val extra = when {
-                lastOpenCount >= 0 && s.open.size > lastOpenCount -> "  ·  📈 New entry"
-                lastOpenCount >= 0 && s.open.size < lastOpenCount -> "  ·  ✅ Exit done"
-                s.open.isNotEmpty() -> "  ·  ${s.open.size} open"
+                lastOpenCount >= 0 && s.open.size > lastOpenCount -> "  ·  " + getString(R.string.flash_new)
+                lastOpenCount >= 0 && s.open.size < lastOpenCount -> "  ·  " + getString(R.string.flash_exit)
+                s.open.isNotEmpty() -> "  ·  " + getString(R.string.flash_open, s.open.size)
                 else -> ""
             }
-            flash("${Fmt.dot(s.pnl)} Today's P&L: ${Fmt.inr(s.pnl)}$pctTxt" + (if (s.capital > 0) " on capital ${Fmt.inr(s.capital)}" else "") + extra, up)
+            flash("${Fmt.dot(s.pnl)} " + getString(R.string.flash_today, Fmt.inr(s.pnl) + pctTxt) + (if (s.capital > 0) " · " + getString(R.string.pos_capital, Fmt.inr(s.capital)) else "") + extra, up)
             shownThisResume = true
         }
         lastPnl = s.pnl

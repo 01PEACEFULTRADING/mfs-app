@@ -311,9 +311,9 @@ class MiniChart @JvmOverloads constructor(c: Context, a: AttributeSet? = null) :
  */
 class ChartActivity : SimpleScreen() {
     companion object {
-        fun open(c: Context, instrument: String, admin: Boolean = BuildConfig.IS_ADMIN, strategyId: Long = 0, who: String = "") {
+        fun open(c: Context, instrument: String, admin: Boolean = BuildConfig.IS_ADMIN, strategyId: Long = 0, who: String = "", index: Boolean = false) {
             c.startActivity(Intent(c, ChartActivity::class.java)
-                .putExtra("ins", instrument).putExtra("admin", admin).putExtra("sid", strategyId).putExtra("who", who))
+                .putExtra("ins", instrument).putExtra("admin", admin).putExtra("sid", strategyId).putExtra("who", who).putExtra("index", index))
         }
     }
 
@@ -321,6 +321,7 @@ class ChartActivity : SimpleScreen() {
     private var admin = false
     private var sid = 0L
     private var tf = 1
+    private var indexOnly = false
     private var candles: List<Candle> = emptyList()
     private var legs: List<JSONObject> = emptyList()
     private lateinit var head: android.widget.TextView
@@ -337,7 +338,8 @@ class ChartActivity : SimpleScreen() {
         ins = intent.getStringExtra("ins").orEmpty()
         admin = intent.getBooleanExtra("admin", false)
         sid = intent.getLongExtra("sid", 0)
-        val pretty = ins.replace('_', ' ').removePrefix("OPTIDX ").removePrefix("OPTSTK ").trim()
+        indexOnly = intent.getBooleanExtra("index", false)
+        val pretty = if (indexOnly) ChartData.underlyingSymbol(ins).second else ins.replace('_', ' ').removePrefix("OPTIDX ").removePrefix("OPTSTK ").trim()
         build("📈 $pretty")
         intent.getStringExtra("who")?.takeIf { it.isNotBlank() }?.let { body.addView(text(it, 13f, true, R.color.muted)) }
         head = text("", 15f, true); body.addView(head)
@@ -358,8 +360,8 @@ class ChartActivity : SimpleScreen() {
         body.addView(c1)
         val (c2, b2) = card()
         opt = MiniChart(this); b2.addView(opt, LinearLayout.LayoutParams(-1, dp(220)))
-        body.addView(c2)
-        body.addView(text("Index/stock candles: public market data, may be a few minutes late. ▲ buy / ▼ sell points are your strategy's orders. Option price line is recorded by the app through the day. Touch and slide on a chart to see values.", 11.5f, colorId = R.color.muted, top = 6))
+        if (!indexOnly) body.addView(c2)
+        body.addView(text(getString(if (indexOnly) R.string.chart_index_note else R.string.chart_note), 11.5f, colorId = R.color.muted, top = 6))
     }
 
     override fun onResume() { super.onResume(); ui.removeCallbacks(poll); ui.post(poll) }
@@ -370,11 +372,12 @@ class ChartActivity : SimpleScreen() {
             val (sym, _) = ChartData.underlyingSymbol(ins)
             val now = System.currentTimeMillis()
             val newCandles = if (now - lastCandles > 50_000 || candles.isEmpty()) try { ChartData.candles(sym).also { lastCandles = now } } catch (_: Exception) { null } else null
-            val newLegs = try { ChartData.legs(admin, ins, sid) } catch (e: Exception) { if (e.message == "login") null else null }
+            val newLegs = if (indexOnly) emptyList() else try { ChartData.legs(admin, ins, sid) } catch (e: Exception) { null }
             ui.post {
                 newCandles?.let { candles = it }
                 newLegs?.let { l -> legs = l; l.lastOrNull()?.optDouble("ltp", 0.0)?.let { if (it > 0) TickStore.add(ins, it) } }
-                if (newLegs == null && legs.isEmpty()) info.text = if (admin) "Log in to the admin portal (Dashboard tab) to see order points." else "Log in on the Dashboard to see your order points."
+                if (indexOnly) info.text = getString(R.string.chart_index_info)
+                else if (newLegs == null && legs.isEmpty()) info.text = if (admin) "Log in to the admin portal (Dashboard tab) to see order points." else getString(R.string.chart_login)
                 draw()
             }
         }
@@ -388,15 +391,20 @@ class ChartActivity : SimpleScreen() {
         val entry = legs.firstOrNull { it.optString("condition_type").equals("Entry", true) } ?: legs.firstOrNull()
         val entryPrice = entry?.optDouble("entry_price", entry.optDouble("price", 0.0)) ?: 0.0
         if (legs.isNotEmpty()) {
-            head.text = (if (abs(net) > 1e-9) (if (net > 0) "OPEN · BUY " else "OPEN · SELL ") + abs(net).toLong() else "Closed") + "   ·   P&L ${Fmt.inr(pnl)}"
+            head.text = (if (abs(net) > 1e-9) getString(R.string.pos_open) + (if (net > 0) " · BUY " else " · SELL ") + abs(net).toLong() else getString(R.string.pos_closed)) + "   ·   " + getString(R.string.pos_pnl) + " ${Fmt.inr(pnl)}"
             head.setTextColor(color(if (pnl >= 0) R.color.profit_dark else R.color.loss_dark))
-            info.text = "Entry ₹ ${"%.2f".format(entryPrice)}   ·   LTP ₹ ${"%.2f".format(ltp)}   ·   ${legs.size} order(s) today"
+            info.text = getString(R.string.pos_entry) + " ₹ ${"%.2f".format(entryPrice)}   ·   " + getString(R.string.pos_ltp) + " ₹ ${"%.2f".format(ltp)}   ·   " + getString(R.string.chart_orders, legs.size)
         }
         val marksU = legs.mapNotNull { l ->
             val t = ChartData.time(l.optString("entry_date")); val up = l.optDouble("underlying_price", 0.0)
             if (t > 0 && up > 0) Mark(t, up, !l.optString("txn_type").equals("S", true), if (l.optString("condition_type").equals("Exit", true)) "Exit" else "Entry") else null
         }
-        under.title = "$uname · ${tf}m candles"
+        under.title = getString(R.string.chart_candles, uname, tf.toString())
+        if (indexOnly && candles.isNotEmpty()) {
+            val f = candles.first().o; val l = candles.last().c; val ch = l - f
+            head.text = String.format(java.util.Locale.US, "%.2f   %s%.2f (%s%.2f%%)", l, if (ch >= 0) "▲ +" else "▼ ", ch, if (ch >= 0) "+" else "", ch / f * 100)
+            head.setTextColor(color(if (ch >= 0) R.color.profit_dark else R.color.loss_dark))
+        }
         under.candles = ChartData.group(candles, tf)
         // Commodity charts are international (USD) prices: rupee order points would not line up, so they show only on the option/futures line.
         under.marks = if (usym.endsWith("=F")) emptyList() else marksU
@@ -408,7 +416,7 @@ class ChartActivity : SimpleScreen() {
             val t = ChartData.time(l.optString("entry_date")); val p = l.optDouble("price", 0.0)
             if (t > 0 && p > 0) Mark(t, p, !l.optString("txn_type").equals("S", true), "₹" + "%.1f".format(p)) else null
         }
-        opt.title = "Option price (₹) · entry line in orange"
+        opt.title = getString(R.string.chart_option_title)
         opt.line = ticks
         opt.marks = marksO
         opt.refLines = if (entryPrice > 0) listOf(entryPrice to "Entry ₹ ${"%.2f".format(entryPrice)}") else emptyList()

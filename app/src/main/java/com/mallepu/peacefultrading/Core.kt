@@ -160,8 +160,13 @@ data class Snapshot(
     val open: List<Position> = emptyList(),
     val runCount: Int = 0,
     val strategyPnl: Map<String, Double> = emptyMap(),
-    val error: String? = null
+    val error: String? = null,
+    val errors: List<StratError> = emptyList(),
+    val raw: JSONObject? = null
 )
+
+/** A deployed strategy that the portal shows in an error state. */
+data class StratError(val id: Long, val strategy: String, val message: String)
 
 object PnlFetcher {
     const val BASE = "https://mallepufinancialsolutions.com"
@@ -197,10 +202,21 @@ object PnlFetcher {
         }
     }
 
+    /** Error text of one strategy, if its status (or any status-like field) says "Error". */
+    fun errorOf(s: JSONObject): String? {
+        val keys = listOf("status", "strategy_status", "deployment_status", "state", "broker_status")
+        val st = keys.map { s.optString(it) }.firstOrNull { it.contains("error", true) } ?: return null
+        val msgKeys = listOf("error_message", "last_error", "error", "message", "status_message", "remarks", "reason")
+        val msg = msgKeys.map { k -> s.opt(k)?.takeIf { it is String }?.toString().orEmpty() }
+            .firstOrNull { it.isNotBlank() && !it.equals(st, true) && it.length < 400 }
+        return listOfNotNull(st.trim(), msg?.trim()).joinToString(" — ")
+    }
+
     private fun parse(root: JSONObject): Snapshot {
         val data = root.optJSONObject("data") ?: return Snapshot(ok = false, error = "No data")
         val strategies = data.optJSONArray("summary_strategy") ?: JSONArray()
         val names = HashMap<Long, String>()
+        val errs = ArrayList<StratError>()
         val stratPnl = LinkedHashMap<String, Double>()
         var total = 0.0
         var capital = 0.0
@@ -214,6 +230,7 @@ object PnlFetcher {
             capital += s.optDouble("capital", 0.0).let { if (it.isNaN()) 0.0 else it }
             runs += s.optInt("run_counter", 0)
             stratPnl[name] = (stratPnl[name] ?: 0.0) + pnl
+            errorOf(s)?.let { errs += StratError(s.optLong("id"), name, it) }
         }
         val positions = data.optJSONArray("combined_position") ?: JSONArray()
         // Buy and sell legs of the same option are listed separately: net them per strategy + instrument.
@@ -241,7 +258,7 @@ object PnlFetcher {
                 entryPrice = a.entry, ltp = a.ltp, pnl = a.pnl
             )
         }
-        return Snapshot(ok = true, pnl = total, capital = capital, open = open, runCount = runs, strategyPnl = stratPnl)
+        return Snapshot(ok = true, pnl = total, capital = capital, open = open, runCount = runs, strategyPnl = stratPnl, errors = errs, raw = data)
     }
 }
 

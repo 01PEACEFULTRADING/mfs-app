@@ -40,6 +40,8 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.rowPin).setOnClickListener {
             startActivity(Intent(this, LockActivity::class.java).putExtra("change_pin", true))
         }
+        findViewById<TextView>(R.id.langValue).text = Lang.ALL.first { it.code == Lang.current() }.let { "${it.native} · ${it.english}" }
+        findViewById<View>(R.id.rowLang).setOnClickListener { Lang.choose(this) }
         findViewById<TextView>(R.id.versionText).text = getString(R.string.version_text, BuildConfig.VERSION_NAME)
     }
 
