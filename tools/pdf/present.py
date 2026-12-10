@@ -114,7 +114,7 @@ PROFILE = """<p><b>Mallepu Kashi</b> — Founder &amp; Managing Director, Mallep
 <ul class="ticks"><li><b>10+ years</b> of market experience as a Senior Wealth Manager with leading banks, NBFCs and broking houses</li>
 <li>Has looked after <b>about 2,800 client relationships</b>, with portfolios from ₹10 lakh to ₹50+ crore</li>
 <li>Hands-on in <b>risk management, asset allocation and portfolio restructuring</b> across equity, derivatives, mutual funds and fixed income</li>
-<li>AMFI-registered Mutual Fund Distributor (ARN-146610)</li>
+<li>Deep working knowledge of <b>mutual funds and equity derivatives</b>, backed by NISM qualifications (Series V-A and VIII)</li>
 <li>Now brings that experience to <b>rules-based, disciplined, technology-driven trading</b> — Peaceful Trading by MFS</li></ul>"""
 
 
@@ -137,7 +137,7 @@ def deck(key, title, index, ex):
                        for c in (50000, 100000, 200000, 500000, 1000000, 2500000, 5000000))
     day_rows = ''.join(f'<tr><td>{x["d"][8:]}/{x["d"][5:7]}</td><td class="{"up" if x["p"]>=0 else "dn"}">{inr(x["p"])}</td><td class="{"up" if x["p"]>=0 else "dn"}">{x["p"]/cap*100:+.2f}%</td></tr>'
                        for x in reversed(s['days']) if x['p'] != 0)
-    contact = '<div class="foot">PEACEFUL TRADING BY MFS · Mallepu Kashi · 📞 9505 789 689 · ✉️ peacefultradingbymfs@gmail.com</div>'
+    contact = '<div class="foot"><div class="fraud">⚠️ We never promise guaranteed returns. If anyone promises guaranteed returns in our name, it is not from us — we are not responsible. Beware of such people.</div>PEACEFUL TRADING BY MFS · Mallepu Kashi · 📞 9505 789 689 · ✉️ peacefultradingbymfs@gmail.com</div>'
     P = lambda body, cls='': f'<section class="{cls}">{body}{contact if cls != "cover" else ""}</section>'
     pages = []
 
@@ -148,6 +148,7 @@ def deck(key, title, index, ex):
       <div class="bigemoji">💼 ➜ ⚙️ ➜ 📈</div>
       <h1>{title}</h1>
       <div><span class="hr">⚠️ VERY HIGH RISK STRATEGY</span></div>
+      <div class="goal"><b>🎯 GOAL: 1% A DAY ON CAPITAL</b><span>NOT GUARANTEED — the strategy is designed to work towards this goal every day. Some days it will be reached, some days there will be losses.</span></div>
       <p class="sub">A rules-based intraday {index} options strategy that runs automatically in <b>your own</b> broker account — strict stop-loss on every order, trailing stop-loss to lock profit, and it stops for the day when the daily goal is reached.</p>
       <div class="pills"><span>🎯 Goal: 1% a day on capital — not guaranteed</span><span>🛑 2.5% SL per order</span><span>🔒 Trailing SL</span><span>🧘 Emotion-free</span></div>
       <div class="covercontact">Mallepu Kashi · 10+ years in wealth management<br>📞 / WhatsApp <b>9505 789 689</b> · ✉️ <b>peacefultradingbymfs@gmail.com</b></div>''', 'cover'))
@@ -222,6 +223,7 @@ def deck(key, title, index, ex):
 
     # 6 how it works
     pages.append(P(f'''<h2>How the strategy works — step by step</h2>
+      <div class="goal"><b>🎯 GOAL: 1% A DAY ON CAPITAL</b><span>NOT GUARANTEED — the strategy is designed to work towards this goal every day. Some days it will be reached, some days there will be losses.</span></div>
       <div class="flow">
         <div><span>1️⃣</span><b>Signal &amp; entry</b><p>Looks for momentum in {index} and buys an option only when all its conditions match. No signal, no trade.</p></div>
         <div><span>2️⃣</span><b>Strict stop-loss 2.5%</b><p>Every order gets a fixed stop-loss of 2.5% of the order value, placed immediately.</p></div>
@@ -329,6 +331,7 @@ def deck(key, title, index, ex):
       <div class="sol">👉 The solution is here. <b>Speak with us.</b></div>
       <div class="punch">“High risk, high reward — and high loss too.<br>If you understand this and are ready to travel with us, <b>start small</b>.<br>Try it, watch how it works, and judge it yourself.<br>Increase later if you like it — or stop any time. It's your choice.”</div>
       <div class="cta">📞 / WhatsApp <b>9505 789 689</b><br>✉️ <b>peacefultradingbymfs@gmail.com</b><br><small>Mallepu Kashi · PEACEFUL TRADING BY MFS (mallepufinancialsolutions.com)</small></div>
+      <div class="fraudbig">🚫 <b>Beware of guaranteed-return promises.</b> Nobody can guarantee returns in the stock market. If any person promises you guaranteed or fixed returns using our name, it is <b>not from us and we are not responsible</b>. Always contact Mallepu Kashi directly on 9505 789 689.</div>
       <div class="disc"><b>⚠️ RISK DISCLOSURE — please read.</b> This is a <b>very high risk</b> intraday derivatives strategy. The 1% daily figure is a design goal, <b>not a promise — returns are not guaranteed and you can lose part or all of the capital you trade with</b>. Performance shown is from the strategy's test runs; paper-trading, back-tested and live returns differ, and past performance does not guarantee future results. Charges apply every trading day. This document is for education and understanding of how the strategy works; it is not investment advice or a recommendation to buy or sell any security. We are not SEBI-registered research analysts or investment advisers. Please speak with a certified financial adviser and decide only after understanding the risks. Investments in securities markets are subject to market risks; read all related documents carefully.</div>
       </div>''', 'dense'))
     return f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head><body>{"".join(pages)}</body></html>'
