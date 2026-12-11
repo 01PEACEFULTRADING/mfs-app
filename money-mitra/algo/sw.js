@@ -1,5 +1,5 @@
 // MFS AI ALGO service worker: opens offline after the first visit, always tries the network first for fresh data.
-const CACHE='mfs-algo-v2';
+const CACHE='mfs-algo-v3';
 const CORE=['./','./index.html','./manifest.webmanifest','../icons/icon-192.png','../icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('mfs-algo')&&x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});

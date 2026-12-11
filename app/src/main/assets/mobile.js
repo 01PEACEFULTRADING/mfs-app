@@ -150,7 +150,7 @@
         // New banner with buttons: keep it open, just drop the "get the app" button (they already have it).
         var links = el.querySelectorAll('a[href]');
         for (var j = 0; j < links.length; j++) {
-          if (/mfs-app|\.apk/i.test(links[j].getAttribute('href') || '')) links[j].style.display = 'none';
+          if (/\.apk|apps\.html/i.test(links[j].getAttribute('href') || '')) links[j].style.display = 'none';
         }
         el.dataset.mfsBanner = 'links';
         continue;

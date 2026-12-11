@@ -292,7 +292,12 @@ function markets(){if(!LV)return;const want=['Bank Nifty','Nifty 50','Sensex','I
  $('#homeIdx').innerHTML=L.slice(0,2).map(idxCard).join('');$('#mktIdx').innerHTML=L.map(idxCard).join('');$('#liveAt').textContent=t('updated')+': '+LV.at}
 
 /* ---- performance ---- */
-let P=null,B={};
+let P=null,B={},MK=[];
+const WORDS=['steady','intraday','swing','value','recovery','momentum','slot','claim','scalper','multibagger','opening','ohl'];
+function feat(name,cap){const n=(name||'').toLowerCase();const idx=/bank/.test(n)?'BANK':/sensex/.test(n)?'SENSEX':/nifty\s*-?\s*50|nifty50/.test(n)?'N50':/stock|midcap|smallcap|cap slot/.test(n)?'STK':null;const m=n.match(/(\d+)\s*k\b/);return{idx,cap:cap||(m?+m[1]*1000:null),w:WORDS.filter(x=>n.includes(x))}}
+function score(a,b){if(!a.idx||a.idx!==b.idx)return 0;const sh=a.w.filter(x=>b.w.includes(x)).length;const ce=a.cap&&b.cap&&a.cap===b.cap;if(a.idx==='STK'&&!sh)return 0;if(a.idx!=='STK'&&!ce)return 0;return 1+(ce?2:0)+sh*2}
+function mkFor(name,cap){const f=feat(name,cap);let b=null,bs=0;MK.forEach(m=>{const sc=score(f,feat(m.name,m.capital));if(sc>bs){bs=sc;b=m}});return b}
+function subHref(name,cap){const m=mkFor(name,cap);return BASE+(m?'/strategy/'+m.id:'/strategies')}
 function stat(s){const d=s.daily.filter(x=>x.d>=s.from);let eq=0,pk=0,dd=0;const curve=[0];d.forEach(x=>{eq+=x.p;curve.push(eq);pk=Math.max(pk,eq);dd=Math.min(dd,eq-pk)});
  const act=d.filter(x=>x.p!==0);const pos=act.filter(x=>x.p>0).length;const best=d.reduce((a,x)=>x.p>a.p?x:a,{p:-1e18}),worst=d.reduce((a,x)=>x.p<a.p?x:a,{p:1e18});
  let bench=null;const bs=B[s.bench];if(bs&&d.length){const m=new Map(bs.map(x=>[x.d,x.c]));const pts=[s.from,...d.map(x=>x.d)].map(x=>m.get(x)).filter(Boolean);if(pts.length>1)bench=pts.map(c=>(c/pts[0]-1)*s.capital)}
@@ -305,13 +310,13 @@ function stratCard(s,small){const k=stat(s);const up=k.eq>=0;const ret=k.eq/s.ca
  ${small?'':`<div class="st"><small>${esc(t('best'))}</small><b class="up">${inr(k.best.p)}</b></div><div class="st"><small>${esc(t('worst'))}</small><b class="dn">${inr(k.worst.p)}</b></div>${bret!==null?`<div class="st"><small>${esc(t('vsidx'))}</small><b>${pct(bret)}</b></div>`:''}`}</div>
  <div class="note">${esc(t('lastdays'))}</div>${bars(k.d.slice(-20),s.capital)}
  ${small?'':`<div class="note">${esc(t('equity'))} <span style="color:#137333">━</span> ${esc(s.name.split(' ').slice(1,3).join(' '))} <span style="color:#9AA9B4">┅</span> ${esc(s.index||'')}</div>${lines([...(k.bench?[{v:k.bench,c:'#9AA9B4',dash:1,wd:1.5}]:[]),{v:k.curve,c:'#137333',wd:2.5}])}`}
- <div class="btns"><a class="b sm" href="${BASE}/strategies" target="_blank" rel="noopener">${esc(t('sub_deploy'))}</a></div></div>`}
+ ${(m=>m?`<div class="note">🛒 ${esc(m.name)}</div>`:'')(mkFor(s.name,s.capital))}<div class="btns"><a class="b sm" href="${subHref(s.name,s.capital)}" target="_blank" rel="noopener">${esc(t('sub_deploy'))}</a></div></div>`}
 function perf(){if(!P)return;$('#perfUpd').textContent=t('updated')+': '+P.updated;
  $('#perfList').innerHTML=P.strategies.map(s=>stratCard(s,false)).join('');
  $('#homePerf').innerHTML=P.strategies.slice(0,2).map(s=>stratCard(s,true)).join('');
- $('#sumOnly').innerHTML=P.summary_only&&P.summary_only.length?`<h3>${esc(t('other'))}</h3>`+P.summary_only.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #EEF3F6"><div><b style="font-size:13.5px">${esc(x.name.replace(/^MFS /,''))}</b><div class="muted">${esc(x.window)} · ${esc(t('capital'))} ${inr(x.capital)}</div></div><b class="${x.pnl>=0?'up':'dn'}">${inr(x.pnl)}<br><small>${pct(x.pnl/x.capital*100)}</small></b></div>`).join(''):'';
+ $('#sumOnly').innerHTML=P.summary_only&&P.summary_only.length?`<h3>${esc(t('other'))}</h3>`+P.summary_only.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #EEF3F6"><div><b style="font-size:13.5px">${esc(x.name.replace(/^MFS /,''))}</b><div class="muted">${esc(x.window)} · ${esc(t('capital'))} ${inr(x.capital)}</div></div><div style="text-align:right"><b class="${x.pnl>=0?'up':'dn'}">${inr(x.pnl)}<br><small>${pct(x.pnl/x.capital*100)}</small></b><br><a href="${subHref(x.name,x.capital)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:700;color:#137333;text-decoration:none;white-space:nowrap">${esc(t('sub_deploy'))}</a></div></div>`).join(''):'';
  $('#sumOnly').style.display=P.summary_only&&P.summary_only.length?'':'none'}
-async function loadPerf(){try{const v='?t='+Date.now();P=await fetch('../data/performance.json'+v,{cache:'no-store'}).then(r=>r.json());try{B=await fetch('../data/bench.json'+v).then(r=>r.ok?r.json():{})}catch(e){B={}}perf()}catch(e){}}
+async function loadPerf(){try{const v='?t='+Date.now();P=await fetch('../data/performance.json'+v,{cache:'no-store'}).then(r=>r.json());try{MK=(await fetch('../data/marketplace.json'+v).then(r=>r.ok?r.json():{})).strategies||[]}catch(e){MK=[]}try{B=await fetch('../data/bench.json'+v).then(r=>r.ok?r.json():{})}catch(e){B={}}perf()}catch(e){}}
 
 texts();{const h=(location.hash||'').slice(1);go(TABS.some(x=>x[0]===h)?h:'home')}
 if(!LG){LG='en';texts();langSheet(true)}

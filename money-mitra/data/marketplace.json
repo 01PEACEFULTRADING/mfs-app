@@ -1,0 +1,11 @@
+{
+  "note": "Marketplace strategies on mallepufinancialsolutions.com (name -> strategy page). The web app matches them to performance by index + capital + name words.",
+  "updated": "2026-12-11",
+  "strategies": [
+    {"id": 999481466, "name": "(( STOCKS))-(50K Capital)-MFS Steady Intraday 1% Goal DAILY --HIGH RISK", "capital": 50000},
+    {"id": 999534886, "name": "MFS MOMENTUM PRO SCALPER-(NIFTY BANK-CAPITAL 25K)-Very HIGH RISK", "capital": 25000},
+    {"id": 999534902, "name": "MFS MOMENTUM PRO SCALPER-(NIFTY50-CAPITAL 25K)-Very HIGH RISK", "capital": 25000},
+    {"id": 999534950, "name": "MFS MOMENTUM PRO SCALPER-(NIFTYBANK-CAPITAL50K)-Very HIGH RISK", "capital": 50000},
+    {"id": 999534970, "name": "MFS MOMENTUM PRO SCALPER-(NIFTY50-CAPITAL50K)-Very HIGH RISK", "capital": 50000}
+  ]
+}
