@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "basis": "Paper trading (simulated orders), mark-to-market, data till previous trading day (T-1).",
  "strategies": [
   {
@@ -54,6 +54,10 @@
     {
      "d": "2026-12-09",
      "p": 1684.5
+    },
+    {
+     "d": "2026-12-10",
+     "p": -1222.5
     }
    ]
   },
@@ -109,6 +113,10 @@
     {
      "d": "2026-12-09",
      "p": 1677.0
+    },
+    {
+     "d": "2026-12-10",
+     "p": 1709.5
     }
    ]
   },
@@ -180,6 +188,10 @@
     {
      "d": "2026-12-09",
      "p": -112.32
+    },
+    {
+     "d": "2026-12-10",
+     "p": -483.81
     }
    ]
   },
@@ -251,6 +263,10 @@
     {
      "d": "2026-12-09",
      "p": 82.15
+    },
+    {
+     "d": "2026-12-10",
+     "p": -988.5
     }
    ]
   }
@@ -259,26 +275,32 @@
   {
    "name": "MFS BANK NIFTY Pro Scalper V19 (₹25K capital)",
    "capital": 25000,
-   "pnl": 5787.0,
-   "window": "25 Nov – 9 Dec 2026"
+   "pnl": 4093.5,
+   "window": "25 Nov – 10 Dec 2026"
   },
   {
    "name": "MFS NIFTY 50 Pro Scalper V19 (₹25K capital)",
    "capital": 25000,
-   "pnl": 1313.0,
-   "window": "25 Nov – 9 Dec 2026"
+   "pnl": 2206.75,
+   "window": "25 Nov – 10 Dec 2026"
   },
   {
-   "name": "MFS Steady Intraday v2 (Midcap/Smallcap)",
+   "name": "MFS Steady Intraday v2 (Stocks)",
    "capital": 50000,
    "pnl": 344.14,
-   "window": "7 – 9 Dec 2026"
+   "window": "7 – 10 Dec 2026"
   },
   {
-   "name": "MFS Value Recovery v4 Swing",
+   "name": "MFS Value Recovery v4 Swing (Stocks)",
    "capital": 50000,
-   "pnl": 156.35,
-   "window": "8 – 9 Dec 2026"
+   "pnl": -1479.4,
+   "window": "8 – 10 Dec 2026"
+  },
+  {
+   "name": "MFS Multibagger Momentum v2 (Stocks) (₹5 lakh capital)",
+   "capital": 500000,
+   "pnl": 6.2,
+   "window": "8 – 10 Dec 2026"
   }
  ]
 }
