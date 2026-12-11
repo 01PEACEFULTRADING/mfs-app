@@ -17,13 +17,16 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---- matching ---- */
-  var WORDS = ['steady', 'intraday', 'swing', 'value', 'recovery', 'momentum', 'slot', 'claim', 'scalper', 'multibagger', 'opening', 'ohl'];
+  // Any meaningful word in the name counts (so new strategy names match without code changes).
+  var STOP = ['mfs','capital','risk','very','high','daily','goal','with','from','only','plus','version','strategy','trading','peaceful','nifty','bank','niftybank','nifty50','stocks','stock','lakh'];
+  function words(n) { return (n.match(/[a-z]{4,}/g) || []).filter(function (w, i, a) { return STOP.indexOf(w) < 0 && a.indexOf(w) === i; }); }
   function feat(name, capital) {
     var n = (name || '').toLowerCase();
-    var idx = /bank/.test(n) ? 'BANK' : /sensex/.test(n) ? 'SENSEX' : /nifty\s*-?\s*50|nifty50/.test(n) ? 'N50' : /stock|midcap|smallcap|cap slot/.test(n) ? 'STK' : null;
-    var m = n.match(/(\d+)\s*k\b/) || n.match(/₹\s*(\d+)\s*k/);
-    var cap = capital || (m ? +m[1] * 1000 : null);
-    return { idx: idx, cap: cap, w: WORDS.filter(function (x) { return n.indexOf(x) >= 0; }) };
+    var idx = /bank/.test(n) ? 'BANK' : /sensex/.test(n) ? 'SENSEX' : /fin\s*nifty|finnifty/.test(n) ? 'FIN' : /midcap\s*nifty|midcpnifty/.test(n) ? 'MIDNIFTY' : /nifty\s*-?\s*50|nifty50|\bnifty\b/.test(n) ? 'N50' : /stock|midcap|smallcap|cap slot|equity/.test(n) ? 'STK' : null;
+    var m = n.match(/(\d+)\s*k\b/) || n.match(/(\d+)\s*k\s*cap/);
+    var l = n.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lac|l)\b/);
+    var cap = capital || (m ? +m[1] * 1000 : l ? Math.round(+l[1] * 100000) : null);
+    return { idx: idx, cap: cap, w: words(n) };
   }
   function score(a, b) {
     if (!a.idx || a.idx !== b.idx) return 0;

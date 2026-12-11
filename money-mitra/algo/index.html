@@ -293,8 +293,9 @@ function markets(){if(!LV)return;const want=['Bank Nifty','Nifty 50','Sensex','I
 
 /* ---- performance ---- */
 let P=null,B={},MK=[];
-const WORDS=['steady','intraday','swing','value','recovery','momentum','slot','claim','scalper','multibagger','opening','ohl'];
-function feat(name,cap){const n=(name||'').toLowerCase();const idx=/bank/.test(n)?'BANK':/sensex/.test(n)?'SENSEX':/nifty\s*-?\s*50|nifty50/.test(n)?'N50':/stock|midcap|smallcap|cap slot/.test(n)?'STK':null;const m=n.match(/(\d+)\s*k\b/);return{idx,cap:cap||(m?+m[1]*1000:null),w:WORDS.filter(x=>n.includes(x))}}
+const STOP=['mfs','capital','risk','very','high','daily','goal','with','from','only','plus','version','strategy','trading','peaceful','nifty','bank','niftybank','nifty50','stocks','stock','lakh'];
+function words(n){return (n.match(/[a-z]{4,}/g)||[]).filter((w,i,a)=>!STOP.includes(w)&&a.indexOf(w)===i)}
+function feat(name,cap){const n=(name||'').toLowerCase();const idx=/bank/.test(n)?'BANK':/sensex/.test(n)?'SENSEX':/fin\s*nifty|finnifty/.test(n)?'FIN':/midcap\s*nifty|midcpnifty/.test(n)?'MIDNIFTY':/nifty\s*-?\s*50|nifty50|\bnifty\b/.test(n)?'N50':/stock|midcap|smallcap|cap slot|equity/.test(n)?'STK':null;const m=n.match(/(\d+)\s*k\b/)||n.match(/(\d+)\s*k\s*cap/);const l=n.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lac|l)\b/);return{idx,cap:cap||(m?+m[1]*1000:l?Math.round(+l[1]*1e5):null),w:words(n)}}
 function score(a,b){if(!a.idx||a.idx!==b.idx)return 0;const sh=a.w.filter(x=>b.w.includes(x)).length;const ce=a.cap&&b.cap&&a.cap===b.cap;if(a.idx==='STK'&&!sh)return 0;if(a.idx!=='STK'&&!ce)return 0;return 1+(ce?2:0)+sh*2}
 function mkFor(name,cap){const f=feat(name,cap);let b=null,bs=0;MK.forEach(m=>{const sc=score(f,feat(m.name,m.capital));if(sc>bs){bs=sc;b=m}});return b}
 function subHref(name,cap){const m=mkFor(name,cap);return BASE+(m?'/strategy/'+m.id:'/strategies')}
