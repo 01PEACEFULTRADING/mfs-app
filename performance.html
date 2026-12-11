@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Performance · PEACEFUL TRADING BY MFS</title>
+<meta name="theme-color" content="#0f1f3d">
+<style>
+:root{--ink:#14213d;--muted:#64748b;--line:#e2e8f0;--bg:#f4f6fb;--card:#fff;--up:#0f9d58;--upbg:#e6f6ee;--dn:#d93025;--dnbg:#fdecea;--brand:#1f4fd1;--gold:#f2a900;--navy:#0f1f3d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0f1f3d,#1f4fd1 60%,#0f9d58);color:#fff;padding:22px 18px 30px}
+header h1{margin:0;font-size:22px;letter-spacing:.3px}header small{opacity:.85;display:block;margin-top:4px}
+.wrap{max-width:980px;margin:-18px auto 30px;padding:0 12px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(15,31,61,.07)}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--ink)}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.big{font-size:30px;font-weight:800}.up{color:var(--up)}.dn{color:var(--dn)}
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.pill.up{background:var(--upbg)}.pill.dn{background:var(--dnbg)}.pill.n{background:#eef2ff;color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.k{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.k b{display:block;font-size:17px;margin-top:2px}.k span{font-size:12px;color:var(--muted)}
+h3{margin:4px 0 10px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600;font-size:12px}
+.bar{height:8px;border-radius:6px;display:inline-block;vertical-align:middle}
+.verdict{border-radius:14px;padding:12px 14px;font-weight:600;margin-top:12px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+svg text{font-family:inherit}
+.disc{background:#fff8e1;border:1px solid #f2d57c;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.55}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:12px;color:var(--muted)}.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <h1>📈 Strategy Performance</h1>
+  <small>PEACEFUL TRADING BY MFS · day-wise, week-wise and month-wise results with drawdown and index comparison</small>
+</header>
+<div class="wrap">
+  <div class="card"><div class="tabs" id="tabs"></div></div>
+  <div id="main"></div>
+  <div class="card" id="others"></div>
+  <div class="disc"><b>Important:</b> These are <b>paper-trading (simulated) results</b>, valued mark-to-market, with data till the previous trading day. They are shared only for education and understanding of how the strategies behave. Past performance does not guarantee future returns; live results can differ due to real execution, slippage and charges. This is not investment advice or a recommendation. We are not SEBI-registered research analysts or investment advisers. Please speak with a certified financial adviser before any investment decision.</div>
+  <p class="note" id="upd"></p>
+</div>
+<script>
+const inr=v=>(v<0?'-':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0});
+const pct=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
+const cls=v=>v>=0?'up':'dn';
+const fmtD=s=>new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+let P=null,B={},cur=0;
+function weekKey(s){const d=new Date(s+'T00:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function stats(st){
+  const days=[...st.daily].sort((a,b)=>a.d.localeCompare(b.d));const traded=days.filter(x=>x.p!==0);
+  let cum=0,peak=0,dd=0;const eq=days.map(x=>{cum+=x.p;peak=Math.max(peak,cum);dd=Math.min(dd,cum-peak);return{d:x.d,c:cum}});
+  const wins=traded.filter(x=>x.p>0),loss=traded.filter(x=>x.p<0);
+  const avgW=wins.length?wins.reduce((a,x)=>a+x.p,0)/wins.length:0,avgL=loss.length?loss.reduce((a,x)=>a+x.p,0)/loss.length:0;
+  const best=traded.reduce((a,x)=>x.p>a.p?x:a,{p:-Infinity}),worst=traded.reduce((a,x)=>x.p<a.p?x:a,{p:Infinity});
+  const group=f=>{const m={};days.forEach(x=>{const k=f(x.d);(m[k]=m[k]||[]).push(x.p)});return Object.entries(m).map(([k,v])=>({k,sum:v.reduce((a,b)=>a+b,0),n:v.filter(p=>p!==0).length,max:Math.max(...v),min:Math.min(...v)}))};
+  const weeks=group(weekKey),months=group(d=>d.slice(0,7));
+  const half=Math.floor(traded.length/2),first=traded.slice(0,half),last=traded.slice(half);
+  const avg=a=>a.length?a.reduce((s,x)=>s+x.p,0)/a.length:0;
+  return{days,eq,total:cum,dd,wins:wins.length,loss:loss.length,avgW,avgL,best,worst,weeks,months,trendA:avg(first),trendB:avg(last),traded:traded.length};
+}
+function bench(sym,from,to){const a=(B[sym]||[]).filter(x=>x.d>=from&&x.d<=to);if(a.length<2)return null;
+  const prev=(B[sym]||[]).filter(x=>x.d<from).slice(-1)[0]||a[0];return{chg:(a[a.length-1].c/prev.c-1)*100,series:a,base:prev.c}}
+function lineChart(s,st){
+  const W=640,H=200,pad=34,xs=s.eq.length;const ys=s.eq.map(e=>e.c/st.capital*100);
+  const b=bench(st.bench,s.days[0].d,s.days[s.days.length-1].d);
+  const bs=b?s.days.map(d=>{const x=b.series.filter(q=>q.d<=d.d).slice(-1)[0];return x?(x.c/b.base-1)*100:0}):[];
+  const all=ys.concat(bs,[0]);const lo=Math.min(...all),hi=Math.max(...all),rng=(hi-lo)||1;
+  const X=i=>pad+(W-pad-8)*(xs<2?0:i/(xs-1)),Y=v=>8+(H-pad)*(1-(v-lo)/rng);
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  const area=path(ys)+` L${X(xs-1)} ${Y(Math.max(lo,Math.min(0,hi)))} L${X(0)} ${Y(Math.max(lo,Math.min(0,hi)))} Z`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.total>=0?'#0f9d58':'#d93025'}" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <line x1="${pad}" x2="${W-8}" y1="${Y(0)}" y2="${Y(0)}" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+  <text x="2" y="${Y(hi)+4}" font-size="11" fill="#64748b">${hi.toFixed(1)}%</text><text x="2" y="${Y(lo)}" font-size="11" fill="#64748b">${lo.toFixed(1)}%</text>
+  <path d="${area}" fill="url(#g)"/><path d="${path(ys)}" fill="none" stroke="${s.total>=0?'#0f9d58':'#d93025'}" stroke-width="3" stroke-linejoin="round"/>
+  ${bs.length?`<path d="${path(bs)}" fill="none" stroke="#f2a900" stroke-width="2" stroke-dasharray="6 4"/>`:''}
+  <text x="${pad}" y="${H-6}" font-size="11" fill="#64748b">${fmtD(s.days[0].d)}</text><text x="${W-60}" y="${H-6}" font-size="11" fill="#64748b">${fmtD(s.days[s.days.length-1].d)}</text></svg>
+  <div class="legend"><span><i style="background:${s.total>=0?'#0f9d58':'#d93025'}"></i>Strategy return on capital</span>${bs.length?`<span><i style="background:#f2a900"></i>${st.index} index change</span>`:'<span>Index comparison appears after tonight\'s data update</span>'}</div>`;
+}
+function bars(s){
+  const W=640,H=170,n=s.days.length,mx=Math.max(1,...s.days.map(x=>Math.abs(x.p)));const bw=(W-20)/n;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#cbd5e1"/>`+
+  s.days.map((x,i)=>{const h=Math.abs(x.p)/mx*(H/2-18);const y=x.p>=0?H/2-h:H/2;return `<rect x="${10+i*bw+bw*.15}" y="${y}" width="${bw*.7}" height="${Math.max(h,1)}" rx="3" fill="${x.p>=0?'#0f9d58':'#d93025'}"><title>${fmtD(x.d)}: ${inr(x.p)}</title></rect>`+(n<=16?`<text x="${10+i*bw+bw/2}" y="${H-2}" font-size="10" text-anchor="middle" fill="#64748b">${fmtD(x.d).split(' ')[0]}</text>`:'')}).join('')+`</svg>`;
+}
+function render(){
+  const st=P.strategies[cur],s=stats(st),C=st.capital;
+  const ret=s.total/C*100,ddp=s.dd/C*100,wr=s.traded?s.wins/s.traded*100:0;
+  const b=bench(st.bench,s.days[0].d,s.days[s.days.length-1].d);
+  const improving=s.trendB>s.trendA;
+  const lastW=s.weeks.slice(-2);
+  let verdict=`${improving?'📈 Improving':'📉 Slowing down'}: average per trading day was ${inr(s.trendA)} in the first half of this period and ${inr(s.trendB)} in the second half.`;
+  if(b) verdict+=` Over the same days the ${st.index} index moved ${pct(b.chg)}, while this strategy returned ${pct(ret)} on capital.`;
+  document.getElementById('main').innerHTML=`
+  <div class="card"><div class="head"><div><div class="note">${st.mode} trading · capital ${inr(C)} · since ${fmtD(st.from)}</div><h3 style="margin:4px 0 0;font-size:19px">${st.name}</h3></div>
+  <div style="text-align:right"><div class="big ${cls(s.total)}">${inr(s.total)}</div><span class="pill ${cls(ret)}">${pct(ret)} on capital</span></div></div>
+  <div class="grid">
+   <div class="k"><span>Max drawdown</span><b class="dn">${inr(s.dd)} (${ddp.toFixed(2)}%)</b></div>
+   <div class="k"><span>Winning days</span><b>${s.wins} of ${s.traded} (${wr.toFixed(0)}%)</b></div>
+   <div class="k"><span>Avg profit day / loss day</span><b><span class="up">${inr(s.avgW)}</span> / <span class="dn">${inr(s.avgL)}</span></b></div>
+   <div class="k"><span>Best day</span><b class="up">${isFinite(s.best.p)?inr(s.best.p)+' · '+fmtD(s.best.d):'–'}</b></div>
+   <div class="k"><span>Worst day</span><b class="dn">${isFinite(s.worst.p)?inr(s.worst.p)+' · '+fmtD(s.worst.d):'–'}</b></div>
+   <div class="k"><span>${st.index} index, same days</span><b class="${b?cls(b.chg):''}">${b?pct(b.chg):'updating…'}</b></div>
+  </div>
+  <div class="verdict" style="background:${improving?'var(--upbg)':'var(--dnbg)'};color:${improving?'#0b6e3d':'#a3241c'}">${verdict}</div></div>
+  <div class="card"><h3>Growth vs index</h3>${lineChart(s,st)}</div>
+  <div class="card"><h3>Day-wise P&L</h3>${bars(s)}</div>
+  <div class="card"><h3>Week-wise</h3><table><tr><th>Week of</th><th>Trading days</th><th>Best day</th><th>Worst day</th><th>Week P&L</th><th>% capital</th></tr>
+   ${s.weeks.map(w=>`<tr><td>${fmtD(w.k)}</td><td>${w.n}</td><td class="up">${inr(w.max)}</td><td class="dn">${inr(w.min)}</td><td class="${cls(w.sum)}"><b>${inr(w.sum)}</b></td><td class="${cls(w.sum)}">${pct(w.sum/C*100)}</td></tr>`).join('')}</table>
+   ${lastW.length==2?`<p class="note">This week vs last week: <b class="${cls(lastW[1].sum-lastW[0].sum)}">${lastW[1].sum>=lastW[0].sum?'better':'weaker'} by ${inr(Math.abs(lastW[1].sum-lastW[0].sum))}</b></p>`:''}</div>
+  <div class="card"><h3>Month-wise</h3><table><tr><th>Month</th><th>Trading days</th><th>Max profit day</th><th>Max loss day</th><th>Month P&L</th><th>% capital</th></tr>
+   ${s.months.map(m=>`<tr><td>${new Date(m.k+'-01').toLocaleDateString('en-IN',{month:'short',year:'numeric'})}</td><td>${m.n}</td><td class="up">${inr(m.max)}</td><td class="dn">${inr(m.min)}</td><td class="${cls(m.sum)}"><b>${inr(m.sum)}</b></td><td class="${cls(m.sum)}">${pct(m.sum/C*100)}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>Every day</h3><table><tr><th>Date</th><th>P&L</th><th>Running total</th><th>% capital</th></tr>
+   ${s.eq.slice().reverse().map((e,i,a)=>{const p=s.days[s.days.length-1-i].p;return `<tr><td>${fmtD(e.d)}</td><td class="${cls(p)}">${inr(p)}</td><td class="${cls(e.c)}">${inr(e.c)}</td><td class="${cls(e.c)}">${pct(e.c/C*100)}</td></tr>`}).join('')}</table></div>`;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i==cur));
+}
+async function init(){
+  const v='?v='+Date.now();
+  P=await fetch('data/performance.json'+v).then(r=>r.json());
+  try{B=await fetch('data/bench.json'+v).then(r=>r.ok?r.json():{})}catch(e){B={}}
+  const qs=new URLSearchParams(location.search).get('s');const qi=P.strategies.findIndex(x=>x.id===qs);if(qi>=0)cur=qi;
+  document.getElementById('tabs').innerHTML=P.strategies.map((s,i)=>`<button class="tab" onclick="cur=${i};render()">${s.name.replace('MFS ','')}</button>`).join('');
+  render();
+  document.getElementById('others').innerHTML=`<h3>Other strategies (summary)</h3><table><tr><th>Strategy</th><th>Period</th><th>P&L</th><th>% capital</th></tr>${P.summary_only.map(o=>`<tr><td>${o.name}</td><td>${o.window}</td><td class="${cls(o.pnl)}"><b>${inr(o.pnl)}</b></td><td class="${cls(o.pnl)}">${o.capital?pct(o.pnl/o.capital*100):'–'}</td></tr>`).join('')}</table>`;
+  document.getElementById('upd').textContent='Data till '+new Date(P.updated+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})+' · '+P.basis;
+}
+init();
+</script>
+</body>
+</html>
