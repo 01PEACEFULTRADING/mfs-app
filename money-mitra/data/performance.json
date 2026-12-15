@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "basis": "Paper trading (simulated orders), mark-to-market, data till previous trading day (T-1).",
  "strategies": [
   {
@@ -62,6 +62,10 @@
     {
      "d": "2026-12-11",
      "p": 2289.0
+    },
+    {
+     "d": "2026-12-14",
+     "p": -732.0
     }
    ]
   },
@@ -125,6 +129,10 @@
     {
      "d": "2026-12-11",
      "p": -1612.0
+    },
+    {
+     "d": "2026-12-14",
+     "p": 299.0
     }
    ]
   },
@@ -204,6 +212,10 @@
     {
      "d": "2026-12-11",
      "p": -81.71
+    },
+    {
+     "d": "2026-12-14",
+     "p": -691.61
     }
    ]
   },
@@ -283,6 +295,10 @@
     {
      "d": "2026-12-11",
      "p": 589.7
+    },
+    {
+     "d": "2026-12-14",
+     "p": -295.97
     }
    ]
   },
@@ -310,6 +326,41 @@
     {
      "d": "2026-12-11",
      "p": -643.6
+    },
+    {
+     "d": "2026-12-14",
+     "p": 714.09
+    }
+   ]
+  },
+  {
+   "id": "mfs-multibagger-momentum-v2",
+   "name": "MFS Multibagger Momentum v2 (Stocks) (₹5 lakh capital)",
+   "index": "STOCKS",
+   "bench": "^NSEI",
+   "capital": 500000,
+   "mode": "Paper",
+   "from": "2026-12-08",
+   "daily": [
+    {
+     "d": "2026-12-08",
+     "p": 0.0
+    },
+    {
+     "d": "2026-12-09",
+     "p": 0.0
+    },
+    {
+     "d": "2026-12-10",
+     "p": 6.2
+    },
+    {
+     "d": "2026-12-11",
+     "p": 765.7
+    },
+    {
+     "d": "2026-12-14",
+     "p": -220.1
     }
    ]
   }
@@ -318,20 +369,26 @@
   {
    "name": "MFS BANK NIFTY Pro Scalper V19 (₹25K capital)",
    "capital": 25000,
-   "pnl": 5722.5,
-   "window": "25 Nov – 11 Dec 2026"
+   "pnl": 5065.5,
+   "window": "25 Nov – 14 Dec 2026"
   },
   {
    "name": "MFS NIFTY 50 Pro Scalper V19 (₹25K capital)",
    "capital": 25000,
-   "pnl": 1452.75,
-   "window": "25 Nov – 11 Dec 2026"
+   "pnl": 1602.25,
+   "window": "25 Nov – 14 Dec 2026"
   },
   {
-   "name": "MFS Multibagger Momentum v2 (Stocks) (₹5 lakh capital)",
-   "capital": 500000,
-   "pnl": 771.9,
-   "window": "8 – 11 Dec 2026"
+   "name": "MFS Steady Intraday v2 (Stocks) (₹50K capital) – run 1",
+   "capital": 50000,
+   "pnl": -2330.43,
+   "window": "14 Dec 2026"
+  },
+  {
+   "name": "MFS Steady Intraday v2 (Stocks) (₹50K capital) – run 2",
+   "capital": 50000,
+   "pnl": -100.1,
+   "window": "14 Dec 2026"
   }
  ]
 }
