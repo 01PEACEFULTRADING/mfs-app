@@ -11,6 +11,12 @@
 
   var css = [
     'html,body{max-width:100vw;overflow-x:hidden!important}',
+    /* Anything wider than the phone gets its own sideways scroll instead of being cut off. */
+    '[data-mfs-hscroll]{overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%!important;overscroll-behavior-x:contain}',
+    '.table-responsive:not([data-mfs-wrap]),.table-wrapper:not([data-mfs-wrap]),.dataTables_wrapper,.dataTables_scrollBody{overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%!important}',
+    '.modal-dialog{max-width:calc(100vw - 16px)!important;margin:8px auto!important}',
+    '.modal-body{overflow-x:auto!important}',
+    'img,video,canvas{max-width:100%!important;height:auto}',
     '[data-mfs-wrap]{overflow:visible!important;max-width:100%!important;width:auto!important;min-width:0!important}',
     'table[data-mfs-cards],table[data-mfs-cards]>tbody{display:block!important;width:100%!important;min-width:0!important;border:0!important;background:transparent!important}',
     'table[data-mfs-cards]>thead,table[data-mfs-cards]>colgroup{display:none!important}',
@@ -164,12 +170,52 @@
     }
   }
 
+  /* Wide content (charts, tables that stay tables, forms): give its container a sideways scroll. */
+  function fixWide() {
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var all = document.body ? document.body.querySelectorAll('table:not([data-mfs-cards]),pre,canvas,svg,iframe,.row,.d-flex,form,ul.nav,.nav-tabs,.btn-group') : [];
+    for (var i = 0; i < all.length && i < 600; i++) {
+      var el = all[i];
+      if (!el.offsetParent || el.closest('[data-mfs-cards],[data-mfs-hscroll],#mfsPerf,.mfs-mini,table.dashboard-table')) continue;
+      if (el.scrollWidth <= vw + 4 && el.getBoundingClientRect().right <= vw + 4) continue;
+      var p = el.parentElement;
+      while (p && p !== document.body && p.getBoundingClientRect().width > vw + 4) p = p.parentElement;
+      if (!p || p === document.body) p = el;
+      p.setAttribute('data-mfs-hscroll', '1');
+    }
+  }
+
+  /* Tell the app whether the part of the page being touched is scrolled to the very top,
+     so pull-to-refresh only happens there (pages that scroll inside a box no longer refresh on scroll up). */
+  function topWatch() {
+    if (window.__mfsTopWatch || !window.MFSApp || !window.MFSApp.atTop) return;
+    window.__mfsTopWatch = true;
+    function atTop(t) {
+      var se = document.scrollingElement || document.documentElement;
+      if (se.scrollTop > 0 || window.scrollY > 0 || (document.body && document.body.scrollTop > 0)) return false;
+      for (var el = t; el && el !== document.documentElement; el = el.parentElement) {
+        if (el.nodeType !== 1) continue;
+        if (el.scrollTop > 0) return false;
+        var cs = getComputedStyle(el);
+        if (cs.position === 'fixed' && el.scrollHeight > el.clientHeight + 2) return el.scrollTop <= 0;
+      }
+      if (document.querySelector('.modal.show, .modal.in')) return false;
+      return true;
+    }
+    var last = null;
+    function report(t) { var v = atTop(t); if (v !== last) { last = v; try { window.MFSApp.atTop(v); } catch (e) { } } }
+    document.addEventListener('touchstart', function (e) { report(e.target); }, { passive: true, capture: true });
+    document.addEventListener('scroll', function (e) { report(e.target && e.target.nodeType === 1 ? e.target : document.body); }, { passive: true, capture: true });
+  }
+
   function run() {
     try {
       addStyle();
+      topWatch();
       foldBanner();
       builderButton();
       ledgerLabels();
+      clearTimeout(window.__mfsWideT); window.__mfsWideT = setTimeout(fixWide, 250);
       if (window.__mfsCards !== false) {
         var ts = document.querySelectorAll('table');
         for (var i = 0; i < ts.length; i++) cardify(ts[i]);

@@ -1,7 +1,7 @@
 """Fetch end-of-day NSE data and write money-mitra/data/market.json for the MFS Money Mitra app.
 Sources: NSE public archives (index closes, equity bhavcopy, 52-week high/low, Nifty 500 list) and NSE FII/DII report.
 Each part is optional: if a source fails, the previous value is kept."""
-import csv, io, json, os, sys, datetime as dt
+import urllib.parse, csv, io, json, os, sys, datetime as dt
 import urllib.request, http.cookiejar
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "money-mitra/data/market.json"
@@ -102,6 +102,59 @@ if day:
         log.append(f"52w ok: {len(hl)}")
     except Exception as e:
         log.append(f"52w: {e}")
+
+# NSE refuses GitHub's servers, so when its files are missing, build the same sections from Yahoo daily
+# prices: indices and sectors directly, and gainers / losers / 52-week / most active from screens.json
+# (the Nifty 500 screener file written just before this script).
+def yahoo_day(sym):
+    u = "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) + "?range=5d&interval=1d"
+    j = json.loads(get(u))["chart"]["result"][0]; q = j["indicators"]["quote"][0]
+    pts = [(t, c) for t, c in zip(j["timestamp"], q["close"]) if c is not None]
+    (t1, c1), (_, c0) = pts[-1], pts[-2]
+    return dt.datetime.utcfromtimestamp(t1 + 19800).date(), c1, c1 - c0, (c1 / c0 - 1) * 100
+if not day:
+    try:
+        YI = [("Nifty 50", "^NSEI"), ("Bank Nifty", "^NSEBANK"), ("Nifty Midcap 100", "NIFTY_MIDCAP_100.NS"),
+              ("Nifty Smallcap 100", "^CNXSC"), ("Nifty Next 50", "^NSMIDCP"), ("India VIX", "^INDIAVIX")]
+        YS = [("PSU Bank", "^CNXPSUBANK"), ("IT", "^CNXIT"), ("Bank", "^NSEBANK"), ("FMCG", "^CNXFMCG"),
+              ("Fin Service", "NIFTY_FIN_SERVICE.NS"), ("Realty", "^CNXREALTY"), ("Media", "^CNXMEDIA"), ("Pharma", "^CNXPHARMA"),
+              ("Metal", "^CNXMETAL"), ("Energy", "^CNXENERGY"), ("Auto", "^CNXAUTO"), ("Infra", "^CNXINFRA"), ("PSE", "^CNXPSE"),
+              ("Healthcare", "NIFTY_HEALTHCARE.NS")]
+        I, S, ydays = [], [], []
+        for n, sy in YI:
+            try: d_, c, ch, pc = yahoo_day(sy); I.append([n, round(c, 2), round(ch, 2), round(pc, 2)]); ydays.append(d_)
+            except Exception as e: log.append(f"yahoo {sy}: {e}")
+        for n, sy in YS:
+            try: _, c, ch, pc = yahoo_day(sy); S.append([n, round(pc, 2)])
+            except Exception as e: log.append(f"yahoo {sy}: {e}")
+        if I: out["idx"] = I
+        if S: out["sect"] = sorted(S, key=lambda x: -x[1])
+        if ydays: out["date"] = max(ydays).isoformat()
+        log.append(f"yahoo indices: {len(I)} idx, {len(S)} sectors, day {out.get('date')}")
+    except Exception as e:
+        log.append(f"yahoo indices: {e}")
+    try:
+        sc = json.load(open(os.path.join(os.path.dirname(OUT), "screens.json")))
+        C = sc["cols"]; ix = {k: C.index(k) for k in ("sym", "c", "d1", "hi52", "lo52", "vol")}
+        R = [r for r in sc["rows"] if r[ix["c"]] and r[ix["d1"]] is not None]
+        if len(R) > 50:
+            g = lambda r, k: r[ix[k]]
+            out["mood"] = [sum(1 for r in R if g(r, "d1") > 0), sum(1 for r in R if g(r, "d1") < 0)]
+            R.sort(key=lambda r: -g(r, "d1"))
+            out["gainers"] = [[g(r, "sym"), g(r, "c"), g(r, "d1")] for r in R[:5]]
+            out["losers"] = [[g(r, "sym"), g(r, "c"), g(r, "d1")] for r in R[-5:][::-1]]
+            act = sorted(R, key=lambda r: -(g(r, "c") * (g(r, "vol") or 0)))[:5]
+            out["active"] = [[g(r, "sym"), g(r, "c"), g(r, "d1"), round(g(r, "c") * (g(r, "vol") or 0) / 1e7, 1)] for r in act]
+            hl = [r for r in R if g(r, "hi52") and g(r, "lo52")]
+            out["hi52"] = [[g(r, "sym"), g(r, "c"), g(r, "hi52")] for r in sorted(hl, key=lambda r: g(r, "c") / g(r, "hi52"), reverse=True)[:5]]
+            out["lo52"] = [[g(r, "sym"), g(r, "c"), g(r, "lo52")] for r in sorted(hl, key=lambda r: g(r, "c") / g(r, "lo52"))[:5]]
+            out["recovery"] = [[g(r, "sym"), g(r, "c"), round((g(r, "c") / g(r, "lo52") - 1) * 100, 1)] for r in sorted(hl, key=lambda r: -(g(r, "c") / g(r, "lo52")))[:8]]
+            out["basis"] = "Nifty 500 (Yahoo Finance daily prices; advances/declines counted within Nifty 500)"
+            log.append(f"movers from screens.json: {len(R)} stocks")
+        else:
+            log.append(f"screens.json has only {len(R)} stocks; movers kept from last run")
+    except Exception as e:
+        log.append(f"movers from screens: {e}")
 
 # FII / DII (NSE provisional)
 try:

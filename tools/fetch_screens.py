@@ -8,10 +8,28 @@ def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA),
 LISTS = {"n50": "ind_nifty50list.csv", "nn50": "ind_niftynext50list.csv", "n100": "ind_nifty100list.csv",
          "mid150": "ind_niftymidcap150list.csv", "small250": "ind_niftysmallcap250list.csv", "n500": "ind_nifty500list.csv"}
 mem, info = {}, {}
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+def index_list(f):
+    """NSE blocks GitHub's servers, so try NSE, then niftyindices.com, then a public mirror, then the copy saved in tools/lists."""
+    srcs = ["https://nsearchives.nseindia.com/content/indices/" + f, "https://www.niftyindices.com/IndexConstituent/" + f,
+            "https://raw.githubusercontent.com/pkjmesra/PKScreener/main/results/Indices/" + f]
+    for u in srcs:
+        try:
+            t = get(u)
+            if "Symbol" in t.splitlines()[0] and len(t.splitlines()) > 10:
+                try: open(os.path.join(HERE, "lists", f), "w").write(t)
+                except Exception: pass
+                return t, u
+        except Exception as e:
+            print("list", f, u.split("/")[2], e)
+    return open(os.path.join(HERE, "lists", f)).read(), "saved copy"
 for k, f in LISTS.items():
     try:
-        for r in csv.DictReader(io.StringIO(get("https://nsearchives.nseindia.com/content/indices/" + f))):
-            s = r["Symbol"].strip(); mem.setdefault(s, set()).add(k); info.setdefault(s, (r["Company Name"].strip(), r["Industry"].strip()))
+        t, src = index_list(f); n = 0
+        for r in csv.DictReader(io.StringIO(t)):
+            s = r["Symbol"].strip(); mem.setdefault(s, set()).add(k); info.setdefault(s, (r["Company Name"].strip(), r["Industry"].strip())); n += 1
+        print("list", k, n, "from", src)
     except Exception as e: print("list", k, e)
 syms = sorted(mem)
 print("symbols", len(syms))

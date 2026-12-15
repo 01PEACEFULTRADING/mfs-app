@@ -66,6 +66,8 @@ class MainActivity : AppCompatActivity() {
     private var perfJs: String? = null
     private var dashJs: String? = null
     @Volatile private var lastSnap: Snapshot? = null
+    /** Set by the page: true only when the part being touched is scrolled to the very top. */
+    @Volatile private var webAtTop = true
 
     private val ui = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
@@ -131,7 +133,7 @@ class MainActivity : AppCompatActivity() {
         setupNav()
 
         swipe.setColorSchemeResources(R.color.brand)
-        swipe.setOnChildScrollUpCallback { _, _ -> web.scrollY > 0 }
+        swipe.setOnChildScrollUpCallback { _, _ -> web.scrollY > 0 || !webAtTop || web.canScrollVertically(-1) }
         swipe.setOnRefreshListener { web.reload(); refreshPnl() }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -296,6 +298,9 @@ class MainActivity : AppCompatActivity() {
     /** Lets the positions list open a native chart when the instrument name is tapped. */
     inner class ChartBridge {
         @android.webkit.JavascriptInterface
+        fun atTop(v: Boolean) { webAtTop = v }
+
+        @android.webkit.JavascriptInterface
         fun chart(text: String?) {
             val t = (text ?: "").substringBefore("IV:").trim().take(80)
             if (!t.matches(Regex("[A-Za-z0-9 _.\\-]{3,80}"))) return
@@ -350,6 +355,7 @@ class MainActivity : AppCompatActivity() {
             web.evaluateJavascript("window.__mfsLang=${JSONObject.quote(Lang.current())};$it", null)
         }
         if (!BuildConfig.IS_ADMIN && url.contains("/dashboard")) injectDashCharts()
+        webAtTop = true
     }
 
     /** Small "📈 Chart" button inside each running strategy box on the Dashboard (data from today's positions). */
