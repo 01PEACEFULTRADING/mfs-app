@@ -84,6 +84,12 @@ class MainActivity : AppCompatActivity() {
         fileCallback = null
     }
 
+    /** Broker login window: when it comes back to the MFS site, show that page here (token saved). */
+    private val brokerLogin = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val back = r.data?.getStringExtra(BrokerLoginActivity.RESULT_URL)
+        if (!back.isNullOrBlank()) web.loadUrl(back) else web.reload()
+    }
+
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         PnlService.start(this)
     }
@@ -135,6 +141,9 @@ class MainActivity : AppCompatActivity() {
         swipe.setColorSchemeResources(R.color.brand)
         swipe.setOnChildScrollUpCallback { _, _ -> web.scrollY > 0 || !webAtTop || web.canScrollVertically(-1) }
         swipe.setOnRefreshListener { web.reload(); refreshPnl() }
+        // Pull-to-refresh is off: the portal scrolls inside its own panels, so a scroll-up was read as "pull" and reloaded the page.
+        swipe.isEnabled = false
+        findViewById<View>(R.id.btnReload).setOnClickListener { progress.visibility = View.VISIBLE; web.reload(); refreshPnl() }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -231,7 +240,14 @@ class MainActivity : AppCompatActivity() {
                 ) {
                     startActivity(Intent(this@MainActivity, ReferralsActivity::class.java)); return true
                 }
-                if (scheme == "http" || scheme == "https") return false
+                if (scheme == "http" || scheme == "https") {
+                    // Broker login / token generation and other outside pages: open full-screen with zoom.
+                    if (!BrokerLoginActivity.isPortal(url.host) && req.isForMainFrame) {
+                        brokerLogin.launch(Intent(this@MainActivity, BrokerLoginActivity::class.java).putExtra(BrokerLoginActivity.EXTRA_URL, url.toString()))
+                        return true
+                    }
+                    return false
+                }
                 return openExternal(url)
             }
 

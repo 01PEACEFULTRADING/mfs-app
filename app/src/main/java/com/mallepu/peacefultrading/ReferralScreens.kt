@@ -91,9 +91,12 @@ class AdminReferralsActivity : SimpleScreen() {
         loadOffer()
     }
 
+    private var amount = 500
+
     private fun loadOffer() {
         io.execute {
             val cfg = ConsentApi.call(JSONObject().put("action", "refConfig").put("key", ReferralEngine.KEY))
+            if (cfg.optInt("amount") > 0) amount = cfg.optInt("amount")
             ui.post {
                 if (cfg.optBoolean("ok")) ReferralEngine.schedule(this, cfg.optString("checkTime", "10:00"))
                 showLast(offerLine(cfg))
@@ -133,7 +136,37 @@ class AdminReferralsActivity : SimpleScreen() {
                 .setNegativeButton("Cancel", null).show()
         })
 
+        body.addView(button("➕ Map a client to a referrer") { mapDialog() })
+        body.addView(text("For a client who joined without the referral link but was suggested by an existing client. Mapped clients get the same automatic checks and reward.", 12f, colorId = R.color.muted, top = 2))
+
         val last = ReferralEngine.last(this)
+        val man = ReferralEngine.manual(this)
+        // ---- By referrer: each client with the people they brought ----
+        val groups = LinkedHashMap<String, MutableList<ReferralEngine.Item>>()
+        last?.items?.forEach { groups.getOrPut(it.rid + "|" + it.rname) { mutableListOf() } += it }
+        man.forEach { m -> if (last?.items?.none { it.uid == m.uid } != false) groups.getOrPut(m.rid + "|" + m.rname) { mutableListOf() } += ReferralEngine.Item(m.rid, m.rname, "", m.uid, m.uname, "mapped " + m.added, note = "Mapped by admin — checked at the next run") }
+        if (groups.isNotEmpty()) {
+            body.addView(text("👥 Referrals by client (${groups.size})", 16f, true, R.color.brand_deep, 16))
+            groups.forEach { (k, list) ->
+                val rid = k.substringBefore('|'); val rname = k.substringAfter('|')
+                val (c, b) = card(R.color.brand_light)
+                val got = list.count { it.reward.startsWith("CREDITED") }
+                b.addView(text("$rname  ($rid)", 15f, true))
+                b.addView(text("${list.size} referral(s) · $got rewarded", 12.5f, colorId = R.color.muted, top = 2))
+                list.forEach { i ->
+                    val mark = if (i.reward.startsWith("CREDITED")) "✅" else if (i.eligible) "🟢" else "⏳"
+                    val mapped = man.any { it.uid == i.uid }
+                    b.addView(text("$mark  ${i.uname} (${i.uid})" + (if (mapped) " · mapped" else "") + "\n     " + i.reward.ifBlank { "Not checked yet" }, 13f, top = 6))
+                    if (mapped) b.addView(button("Remove mapping for ${i.uname}", outlined = true) {
+                        MaterialAlertDialogBuilder(this).setTitle("Remove mapping?").setMessage("${i.uname} will no longer be counted under $rname. Rewards already credited stay in the ledger.")
+                            .setPositiveButton("Remove") { _, _ -> ReferralEngine.removeManual(this, i.uid); showLast(offerText) }.setNegativeButton("Cancel", null).show()
+                    })
+                }
+                b.addView(button("🎁 Give bonus to $rname now", outlined = true) { bonusDialog(rid, rname, list) })
+                body.addView(c)
+            }
+        }
+
         body.addView(text(if (last == null) "No check has run yet." else "Last check: ${last.at}\n${last.message}", 13f, true, if (last?.ok == false) R.color.loss_dark else R.color.ink, 14))
         last?.items?.sortedBy { if (it.reward.startsWith("CHECK")) 0 else if (it.reward.startsWith("Eligible")) 1 else if (it.reward.startsWith("Waiting")) 2 else 3 }?.forEach { i ->
             val (c, b) = card(if (i.reward.startsWith("CHECK")) R.color.loss else if (i.eligible) R.color.profit else R.color.line)
@@ -157,6 +190,59 @@ class AdminReferralsActivity : SimpleScreen() {
             body.addView(c)
         }
     }
+
+    private fun field(hint: String) = com.google.android.material.textfield.TextInputEditText(this).apply { this.hint = hint; setSingleLine() }
+
+    private fun mapDialog() {
+        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        val who = field("New client: email or user ID"); val by = field("Referred by (existing client): email or user ID"); val note = field("Note (optional, e.g. suggested our site)")
+        box.addView(who); box.addView(by); box.addView(note)
+        MaterialAlertDialogBuilder(this).setTitle("Map a client to a referrer").setView(box)
+            .setPositiveButton("Find & map") { _, _ ->
+                val q1 = who.text.toString(); val q2 = by.text.toString(); val n = note.text.toString().trim()
+                body.addView(text("Finding both clients…", 13f, true, R.color.brand, 10), 0)
+                io.execute {
+                    val res = try { Pair(ReferralEngine.findClient(q1), ReferralEngine.findClient(q2)) } catch (e: Exception) { null }
+                    ui.post {
+                        val a = res?.first; val r = res?.second
+                        when {
+                            res == null -> { toast("Admin login needed: open the Dashboard tab, log in, then try again."); showLast(offerText) }
+                            a == null -> { toast("New client not found: $q1"); showLast(offerText) }
+                            r == null -> { toast("Referrer not found: $q2"); showLast(offerText) }
+                            a.first == r.first -> { toast("A client can't refer themselves."); showLast(offerText) }
+                            else -> MaterialAlertDialogBuilder(this).setTitle("Confirm mapping")
+                                .setMessage("${a.second} (${a.first}, ${a.third})\nwill be counted as referred by\n${r.second} (${r.first}, ${r.third}).\n\nWhen ${a.second} has Zebu connected, wallet loaded and a live trade, ${r.second} gets the referral reward automatically, with ${a.second}'s name in the ledger note.")
+                                .setPositiveButton("Map") { _, _ -> ReferralEngine.addManual(this, ReferralEngine.Manual(r.first, r.second, a.first, a.second, n, ReferralEngine.today())); toast("Mapped ✓"); showLast(offerText) }
+                                .setNegativeButton("Cancel") { _, _ -> showLast(offerText) }.show()
+                        }
+                    }
+                }
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun bonusDialog(rid: String, rname: String, list: List<ReferralEngine.Item>) {
+        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        val amt = field("Amount (₹)").apply { setText(amount.toString()); inputType = android.text.InputType.TYPE_CLASS_NUMBER }
+        val forWho = field("For which client (name shown in the ledger)").apply { setText(list.firstOrNull { !it.reward.startsWith("CREDITED") }?.uname ?: "") }
+        box.addView(amt); box.addView(forWho)
+        MaterialAlertDialogBuilder(this).setTitle("Give bonus to $rname").setView(box)
+            .setPositiveButton("Continue") { _, _ ->
+                val a = amt.text.toString().toIntOrNull() ?: 0; val nm = forWho.text.toString().trim()
+                if (a <= 0 || nm.isBlank()) { toast("Enter an amount and the client's name."); return@setPositiveButton }
+                val uid = list.firstOrNull { it.uname.equals(nm, true) }?.uid.orEmpty()
+                MaterialAlertDialogBuilder(this).setTitle("Credit ₹$a to $rname?")
+                    .setMessage("₹$a will be added to $rname's wallet ($rid) now, with the note \"referral bonus for $nm\". $rname can see it in their wallet ledger. This can't be undone from the app.")
+                    .setPositiveButton("Credit ₹$a") { _, _ ->
+                        body.addView(text("Crediting…", 13f, true, R.color.brand, 10), 0)
+                        io.execute {
+                            val ok = try { ReferralEngine.bonus(rid, a, nm, uid) } catch (e: Exception) { false }
+                            ui.post { toast(if (ok) "₹$a credited to $rname ✓" else "Not confirmed — please check $rname's ledger before trying again."); showLast(offerText) }
+                        }
+                    }.setNegativeButton("Cancel", null).show()
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun toast(m: String) = android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_LONG).show()
 
     private fun run(dry: Boolean) {
         if (busy) return

@@ -204,16 +204,25 @@ object ReferralEngine {
             var credited = 0
             var creditedToday = prefs(c).getInt("count_$today", 0)
 
-            for ((rid, rname) in referrers()) {
-                val remail = email(rid)
-                val refLedger = ledgerRows(rid)
-                for ((uid, uname, signup) in referred(rid)) {
-                    val it = Item(rid, rname, remail, uid, uname, signup)
+            // Referrals from the portal (signed up with the link) + clients the owner mapped by hand.
+            data class Link(val rid: String, val rname: String, val uid: String, val uname: String, val signup: String, val note: String)
+            val links = ArrayList<Link>()
+            for ((rid, rname) in referrers()) for ((uid, uname, signup) in referred(rid)) links += Link(rid, rname, uid, uname, signup, "")
+            val linked = links.map { it.uid }.toHashSet()
+            manual(c).forEach { m -> if (m.uid !in linked) links += Link(m.rid, m.rname, m.uid, m.uname, "mapped " + m.added, "Mapped by admin" + (if (m.note.isNotBlank()) ": " + m.note else "")) }
+            val mailOf = HashMap<String, String>()
+            val ledgerOf = HashMap<String, List<List<String>>>()
+            for (ln in links) {
+                val rid = ln.rid; val rname = ln.rname; val uid = ln.uid; val uname = ln.uname
+                val remail = mailOf.getOrPut(rid) { email(rid) }
+                val refLedger = ledgerOf.getOrPut(rid) { ledgerRows(rid) }
+                run {
+                    val it = Item(rid, rname, remail, uid, uname, ln.signup, note = ln.note)
                     try {
                         it.zebu = hasBroker(uid, broker)
                         it.wallet = loadedWallet(ledgerRows(uid))
                         it.traded = tradedLive(uid)
-                    } catch (e: LoggedOut) { throw e } catch (e: Exception) { it.note = "Check failed: ${e.message}" }
+                    } catch (e: LoggedOut) { throw e } catch (e: Exception) { it.note = listOf(it.note, "Check failed: ${e.message}").filter { n -> n.isNotBlank() }.joinToString(" · ") }
 
                     val ref = "MFSREF-$uid"
                     val inLedger = refLedger.any { r -> r.any { cell -> cell.contains(ref) } }
@@ -233,7 +242,7 @@ object ReferralEngine {
                                 throw e
                             } catch (e: Exception) {
                                 result = "NOT CONFIRMED"
-                                it.note = "Credit error: ${e.message}"
+                                it.note = listOf(it.note, "Credit error: ${e.message}").filter { n -> n.isNotBlank() }.joinToString(" · ")
                             }
                             if (result == "CREDITED") {
                                 done += uid; credited++; creditedToday++
@@ -278,6 +287,67 @@ object ReferralEngine {
         } finally {
             running = false
         }
+    }
+
+    /* ---------------- Clients mapped by hand (joined without the link but suggested by a client) ---------------- */
+
+    data class Manual(val rid: String, val rname: String, val uid: String, val uname: String, val note: String, val added: String)
+
+    fun manual(c: Context): List<Manual> = try {
+        val a = JSONArray(prefs(c).getString("manual", "[]"))
+        (0 until a.length()).map { i -> a.getJSONObject(i).let { Manual(it.optString("rid"), it.optString("rname"), it.optString("uid"), it.optString("uname"), it.optString("note"), it.optString("added")) } }
+    } catch (_: Exception) { emptyList() }
+
+    fun addManual(c: Context, m: Manual) {
+        val a = JSONArray(); (manual(c).filter { it.uid != m.uid } + m).forEach { x ->
+            a.put(JSONObject().put("rid", x.rid).put("rname", x.rname).put("uid", x.uid).put("uname", x.uname).put("note", x.note).put("added", x.added)) }
+        prefs(c).edit().putString("manual", a.toString()).commit()
+    }
+
+    fun removeManual(c: Context, uid: String) {
+        val a = JSONArray(); manual(c).filter { it.uid != uid }.forEach { x ->
+            a.put(JSONObject().put("rid", x.rid).put("rname", x.rname).put("uid", x.uid).put("uname", x.uname).put("note", x.note).put("added", x.added)) }
+        prefs(c).edit().putString("manual", a.toString()).commit()
+    }
+
+    fun today(): String = now("yyyy-MM-dd")
+
+    /** Finds a client on the admin portal by user ID or email. Returns (id, name, email) or null. */
+    fun findClient(q: String): Triple<String, String, String>? {
+        val k = q.trim()
+        if (k.isBlank()) return null
+        if (k.matches(Regex("\\d+"))) {
+            val d = page("/users/detail/$k?type=profile")
+            val nm = d.selectFirst(".page-content h4, .page-content h5, .page-content .card-title")?.let { txt(it) }.orEmpty()
+            return Triple(k, nm.ifBlank { "Client $k" }, email(k))
+        }
+        var p = 1
+        while (p <= 60) {
+            val d = page("/users?page=$p")
+            var added = 0
+            for (tr in d.select("table tbody tr")) {
+                val id = Regex("/users/detail/(\\d+)").find(tr.select("a[href*=/users/detail/]").firstOrNull()?.attr("href").orEmpty())?.groupValues?.get(1)
+                    ?: txt(tr.child(0)).takeIf { it.matches(Regex("\\d+")) } ?: continue
+                added++
+                val cf = tr.selectFirst("[data-cfemail]")?.attr("data-cfemail")
+                val mail = if (!cf.isNullOrBlank()) { val kk = cf.substring(0, 2).toInt(16); (2 until cf.length step 2).map { (cf.substring(it, it + 2).toInt(16) xor kk).toChar() }.joinToString("") }
+                    else Regex("[\\w.+-]+@[\\w-]+\\.[\\w.]+").find(txt(tr))?.value.orEmpty()
+                if (mail.equals(k, true)) {
+                    val tds = tr.select("td").map { txt(it) }
+                    val nm = tds.firstOrNull { it.isNotBlank() && !it.matches(Regex("\\d+")) && !it.contains("@") }.orEmpty()
+                    return Triple(id, nm.ifBlank { mail.substringBefore('@') }, mail)
+                }
+            }
+            if (added == 0 || d.select(".pagination a[href*=page=${p + 1}]").isEmpty()) break
+            p++
+        }
+        return null
+    }
+
+    /** One bonus credited by the owner's tap, with the client's name in the ledger note so the referrer can see what it was for. */
+    fun bonus(rid: String, amount: Int, forName: String, forUid: String): Boolean {
+        val ref = (if (forUid.isNotBlank()) "MFSREF-$forUid" else "MFSBONUS-" + now("yyyyMMddHHmm")) + " referral bonus for $forName"
+        return credit(rid, amount, ref.take(120))
     }
 
     /* ---------------- Local record ---------------- */

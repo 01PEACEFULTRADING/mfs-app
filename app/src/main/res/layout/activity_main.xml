@@ -69,6 +69,18 @@
             android:textColor="@color/profit_dark"
             android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/btnReload"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Refresh"
+            android:gravity="center"
+            android:text="↻"
+            android:textColor="@android:color/white"
+            android:textSize="22sp" />
+
         <ImageButton
             android:id="@+id/btnSettings"
             android:layout_width="44dp"

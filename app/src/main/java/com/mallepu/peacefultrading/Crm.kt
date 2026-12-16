@@ -160,6 +160,9 @@ object CrmStore {
         return if (first) emptyList() else fresh
     }
 
+    fun welcomed(c: Context, key: String): Boolean = c.getSharedPreferences("mfs_welcome", Context.MODE_PRIVATE).getBoolean(key, false)
+    fun markWelcomed(c: Context, key: String) { c.getSharedPreferences("mfs_welcome", Context.MODE_PRIVATE).edit().putBoolean(key, true).apply() }
+
     fun backupText(c: Context): String = root(c).toString()
 }
 
@@ -693,6 +696,11 @@ class CrmActivity : SimpleScreen() {
         row.addView(act("💬 WhatsApp") { pickTemplate(p) })
         row.addView(act("📝 Update") { updateDialog(p, null) })
         b.addView(row)
+        if (p.email.isNotBlank() && p.source == "Website") {
+            b.addView(button(if (CrmStore.welcomed(this, p.key)) "✉️ Welcome email sent ✓ (send again)" else "✉️ Send welcome email", outlined = true) {
+                Welcome.open(this, p.name, p.email); CrmStore.markWelcomed(this, p.key); recreate()
+            })
+        }
         if (p.url.isNotBlank()) {
             card.isClickable = true
             card.setOnLongClickListener { startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_URL, p.url)); true }
@@ -918,7 +926,7 @@ object CrmEngine {
     const val CH_CRM = "crm"
     private const val RC_MORNING = 601
     private const val RC_RESULTS = 602
-    private val NUDGES = listOf(603 to (11 to 30), 604 to (14 to 30), 605 to (18 to 0))
+    private val NUDGES = listOf(603 to (11 to 30), 604 to (14 to 30), 605 to (18 to 0), 606 to (21 to 0))
 
     data class StratResult(val name: String, val count: Int, val total: Double) { val avg get() = if (count > 0) total / count else 0.0 }
 
@@ -1011,9 +1019,25 @@ object CrmEngine {
         return d != Calendar.SATURDAY && d != Calendar.SUNDAY
     }
 
+    /** New website sign-ups since the last check: one alert per client, with a ready welcome email. */
+    private fun newSignups(c: Context, web: List<CrmPerson>?): Int {
+        if (web == null) return 0
+        val fresh = CrmStore.markSeen(c, web.map { it.key })
+        val byKey = web.associateBy { it.key }
+        fresh.mapNotNull { byKey[it] }.take(10).forEachIndexed { i, p ->
+            val nm = p.name
+            val text = "🎉 $nm just joined MFS" + (if (p.mobile.isNotBlank()) " · ${p.mobile}" else "") + (if (p.email.isNotBlank()) "\n${p.email}" else "") +
+                "\nTap to send the welcome / congratulations email."
+            val open = if (p.email.isNotBlank()) Welcome.intent(nm, p.email) else Intent(c, CrmActivity::class.java)
+            if (p.email.isNotBlank()) CrmStore.markWelcomed(c, p.key)
+            notify(c, 700 + (p.key.hashCode() and 0xFFF), "🆕 New client onboarded: $nm", text, open)
+        }
+        return fresh.size
+    }
+
     private fun morning(c: Context) {
         val web = try { CrmData.fetchWebsite(c) } catch (_: Exception) { null }
-        val fresh = if (web != null) CrmStore.markSeen(c, web.map { it.key }).size else 0
+        val fresh = newSignups(c, web)
         val all = CrmData.merge(web ?: CrmData.cachedWebsite(c), CrmData.readContacts(c))
         val today = CrmDate.today()
         val due = all.count { val n = CrmStore.next(c, it.key); n.isNotBlank() && n <= today }
@@ -1028,6 +1052,7 @@ object CrmEngine {
 
     /** Through the day: remind about follow-ups still pending today, with the first few names. */
     private fun nudge(c: Context, rc: Int) {
+        try { newSignups(c, CrmData.fetchWebsite(c)) } catch (_: Exception) {}
         val all = CrmData.merge(CrmData.cachedWebsite(c), CrmData.readContacts(c))
         val today = CrmDate.today()
         val pending = all.filter { val n = CrmStore.next(c, it.key); n.isNotBlank() && n <= today }
@@ -1073,4 +1098,40 @@ class CrmJob : JobService() {
     }
 
     override fun onStopJob(params: JobParameters): Boolean = false
+}
+
+
+/** Welcome / congratulations email for a newly onboarded client. Opens the owner's mail app; he presses Send. */
+object Welcome {
+    fun intent(name: String, email: String): Intent {
+        val first = name.trim().split(" ").firstOrNull().orEmpty().ifBlank { "there" }
+        val subject = "Welcome to PEACEFUL TRADING BY MFS, $first! 🎉"
+        val body = """Dear $first,
+
+Congratulations and a warm welcome to PEACEFUL TRADING BY MFS (mallepufinancialsolutions.com)! Thank you for registering with us.
+
+Your next steps:
+1. Log in at mallepufinancialsolutions.com (or our app).
+2. Connect your broker in "Broker & Exchanges" and generate today's token.
+3. Load your wallet and review each strategy's rules and performance before you subscribe.
+
+Need help? Call or WhatsApp us on 9505 789 689, or reply to this email.
+
+We wish you a peaceful, disciplined trading journey.
+
+Warm regards,
+Kashi Mallepu
+Founder, PEACEFUL TRADING BY MFS
+(mallepufinancialsolutions.com)
+📞 9505 789 689 · peacefultradingbymfs@gmail.com
+
+Important: Trading in securities and derivatives involves market risk, including loss of capital. Past performance does not guarantee future returns. This email is for information only and is not investment advice; please speak with a certified professional financial adviser before any investment decision.
+Beware of fraud: MFS never asks for your passwords, OTPs or money in a personal account. Contact us only on 9505 789 689 or peacefultradingbymfs@gmail.com."""
+        return Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(email) + "?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(body)))
+    }
+
+    fun open(c: Context, name: String, email: String) {
+        try { c.startActivity(intent(name, email).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        catch (_: Exception) { android.widget.Toast.makeText(c, "No email app found", android.widget.Toast.LENGTH_LONG).show() }
+    }
 }
