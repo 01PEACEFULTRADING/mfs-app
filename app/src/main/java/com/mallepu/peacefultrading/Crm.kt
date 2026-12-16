@@ -1011,6 +1011,7 @@ object CrmEngine {
     }
 
     fun run(c: Context, rc: Int) {
+        if (rc == RC_MORNING || rc == 605) WalletCheck.adminAlert(c)   // 9 AM and 6 PM: low wallet balances
         when (rc) { RC_MORNING -> morning(c); RC_RESULTS -> afterMarket(c); else -> nudge(c, rc) }
     }
 

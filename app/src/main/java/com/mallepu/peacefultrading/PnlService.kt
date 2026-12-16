@@ -79,6 +79,7 @@ class PnlService : Service() {
             val open = Market.isOpen()
             val s = PnlFetcher.fetch()
             handle(s, open)
+            WalletCheck.clientDaily(this@PnlService)
             handler.postDelayed(this, if (open) 30_000L else 15 * 60_000L)
         }
     }

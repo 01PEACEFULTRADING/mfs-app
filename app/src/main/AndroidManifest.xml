@@ -61,6 +61,7 @@
         <activity android:name=".ChartActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".AdminClientsActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".AdminStrategyFeesActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".LowBalanceActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".BrokerLoginActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ReferralsActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".CrmActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />

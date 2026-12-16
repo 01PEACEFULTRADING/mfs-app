@@ -65,6 +65,7 @@ class MainActivity : AppCompatActivity() {
     private var mobileCss: String? = null
     private var perfJs: String? = null
     private var dashJs: String? = null
+    private var lowBalJs: String? = null
     @Volatile private var lastSnap: Snapshot? = null
     /** Set by the page: true only when the part being touched is scrolled to the very top. */
     @Volatile private var webAtTop = true
@@ -126,6 +127,7 @@ class MainActivity : AppCompatActivity() {
         mobileJs = try { assets.open("mobile.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
         web.addJavascriptInterface(ChartBridge(), "MFSApp")
         dashJs = try { assets.open("dashchart.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
+        lowBalJs = try { assets.open("lowbal.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
         perfJs = try { assets.open("perf.js").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
         mobileCss = try { assets.open("mfs-mobile.css").bufferedReader().use { it.readText() } } catch (e: Exception) { null }
 
@@ -371,6 +373,8 @@ class MainActivity : AppCompatActivity() {
             web.evaluateJavascript("window.__mfsLang=${JSONObject.quote(Lang.current())};$it", null)
         }
         if (!BuildConfig.IS_ADMIN && url.contains("/dashboard")) injectDashCharts()
+        // Low wallet balance bar + once-a-day popup (same script the website loads).
+        if (!BuildConfig.IS_ADMIN) lowBalJs?.let { web.evaluateJavascript("window.__mfsLang=${JSONObject.quote(Lang.current())};$it", null) }
         webAtTop = true
     }
 
@@ -528,6 +532,7 @@ class MainActivity : AppCompatActivity() {
             listOf(
                 "Reports" to listOf(
                     MoreSheet.Tile("⚠️", "Errors (client-wise)", "#D93025") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
+                    MoreSheet.Tile("💰", "Low wallet balance", "#E37400") { startActivity(Intent(this, LowBalanceActivity::class.java)) },
                     MoreSheet.Tile("📈", "Strategy Performance", "#0F9D58") { openExternal(Uri.parse("https://01peacefultrading.github.io/mfs-app/performance.html")) },
                     MoreSheet.Tile("🗃", "All Deployed", "#2B8FBF", p("/all-deployed/list")),
                     MoreSheet.Tile("📌", "Open Positions", "#D93025", p("/reports/open/positions")),

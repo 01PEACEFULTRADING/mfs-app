@@ -83,7 +83,7 @@ object ReferralEngine {
         return doc
     }
 
-    private fun json(path: String): JSONObject {
+    internal fun json(path: String): JSONObject {
         val c = open(path).apply {
             setRequestProperty("Accept", "application/json")
             setRequestProperty("X-Requested-With", "XMLHttpRequest")
