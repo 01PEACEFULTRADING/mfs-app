@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "basis": "Paper trading (simulated orders), mark-to-market, data till previous trading day (T-1).",
  "strategies": [
   {
@@ -66,6 +66,10 @@
     {
      "d": "2026-12-14",
      "p": -732.0
+    },
+    {
+     "d": "2026-12-15",
+     "p": 832.5
     }
    ]
   },
@@ -133,6 +137,10 @@
     {
      "d": "2026-12-14",
      "p": 299.0
+    },
+    {
+     "d": "2026-12-15",
+     "p": 2184.0
     }
    ]
   },
@@ -216,6 +224,10 @@
     {
      "d": "2026-12-14",
      "p": -691.61
+    },
+    {
+     "d": "2026-12-15",
+     "p": 0.0
     }
    ]
   },
@@ -299,6 +311,10 @@
     {
      "d": "2026-12-14",
      "p": -295.97
+    },
+    {
+     "d": "2026-12-15",
+     "p": -119.28
     }
    ]
   },
@@ -330,6 +346,10 @@
     {
      "d": "2026-12-14",
      "p": 714.09
+    },
+    {
+     "d": "2026-12-15",
+     "p": -899.75
     }
    ]
   },
@@ -361,6 +381,10 @@
     {
      "d": "2026-12-14",
      "p": -220.1
+    },
+    {
+     "d": "2026-12-15",
+     "p": 58.9
     }
    ]
   }
@@ -369,26 +393,20 @@
   {
    "name": "MFS BANK NIFTY Pro Scalper V19 (₹25K capital)",
    "capital": 25000,
-   "pnl": 5065.5,
-   "window": "25 Nov – 14 Dec 2026"
+   "pnl": 4075.5,
+   "window": "25 Nov – 15 Dec 2026"
   },
   {
    "name": "MFS NIFTY 50 Pro Scalper V19 (₹25K capital)",
    "capital": 25000,
-   "pnl": 1602.25,
-   "window": "25 Nov – 14 Dec 2026"
+   "pnl": 2635.75,
+   "window": "25 Nov – 15 Dec 2026"
   },
   {
-   "name": "MFS Steady Intraday v2 (Stocks) (₹50K capital) – run 1",
+   "name": "MFS Steady Intraday v2 (Stocks) (₹50K capital)",
    "capital": 50000,
    "pnl": -2330.43,
-   "window": "14 Dec 2026"
-  },
-  {
-   "name": "MFS Steady Intraday v2 (Stocks) (₹50K capital) – run 2",
-   "capital": 50000,
-   "pnl": -100.1,
-   "window": "14 Dec 2026"
+   "window": "14 – 15 Dec 2026"
   }
  ]
 }
