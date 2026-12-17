@@ -122,6 +122,11 @@ object Fmt {
 
     /** "MFS MOMENTUM PRO SCALPER-(NIFTYBANK-CAPITAL50K)-Very HIGH RISK" -> "NIFTYBANK-CAPITAL50K" */
     fun shortName(name: String): String {
+        // New style: "NIFTY 50 PRO SCALPER | ₹50K Capital | Intraday Options | VERY HIGH RISK" -> "NIFTY 50 PRO SCALPER · ₹50K"
+        if (name.contains("|")) {
+            val p = name.split("|").map { it.trim() }
+            return (p[0] + (p.getOrNull(1)?.replace(Regex("(?i)\\s*capital"), "")?.let { " · $it" } ?: "")).take(40)
+        }
         val m = Regex("\\(([^)]+)\\)").find(name)
         return m?.groupValues?.get(1)?.trim() ?: name.take(32)
     }

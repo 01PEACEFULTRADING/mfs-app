@@ -930,7 +930,7 @@ object CrmEngine {
 
     data class StratResult(val name: String, val count: Int, val total: Double) { val avg get() = if (count > 0) total / count else 0.0 }
 
-    fun shortTemplate(n: String): String = n.split("→", "(", " - ", " -", "–").first().trim().ifBlank { n }.take(48)
+    fun shortTemplate(n: String): String = if (n.contains("|")) Fmt.shortName(n) else n.split("→", "(", " - ", " -", "–").first().trim().ifBlank { n }.take(48)
 
     /** Today's P&L per strategy template for one execution type. */
     fun results(execution: String): List<StratResult> {
