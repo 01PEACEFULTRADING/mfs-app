@@ -534,7 +534,7 @@ class MainActivity : AppCompatActivity() {
             listOf(
                 "Reports" to listOf(
                     MoreSheet.Tile("⚠️", "Errors (client-wise)", "#D93025") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
-                    MoreSheet.Tile("💰", "Low wallet balance", "#E37400") { startActivity(Intent(this, LowBalanceActivity::class.java)) },
+                    MoreSheet.Tile("💰", "Wallets (Tradetron + clients)", "#E37400") { startActivity(Intent(this, LowBalanceActivity::class.java)) },
                     MoreSheet.Tile("📈", "Strategy Performance", "#0F9D58") { openExternal(Uri.parse("https://01peacefultrading.github.io/mfs-app/performance.html")) },
                     MoreSheet.Tile("🗃", "All Deployed", "#2B8FBF", p("/all-deployed/list")),
                     MoreSheet.Tile("📌", "Open Positions", "#D93025", p("/reports/open/positions")),
