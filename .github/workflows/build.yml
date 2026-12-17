@@ -61,7 +61,7 @@ jobs:
       - name: Build APK
         env:
           MFS_KEYSTORE_PASSWORD: ${{ secrets.MFS_KEYSTORE_PASSWORD }}
-        run: gradle :app:assembleRelease :mitra:compileClientReleaseKotlin --no-daemon --stacktrace
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK
         run: |
