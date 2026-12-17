@@ -11,14 +11,14 @@ var yes = function (v) { return /^(y|yes|true|1)$/i.test(String(v).trim()); };
 
 /* ---------- menu for the owner ---------- */
 function onOpen() { SpreadsheetApp.getUi().createMenu('MFS Mutual Funds').addItem('1. First setup', 'setup').addItem('2. Save CAMS mail password', 'savePassword').addItem('3. Update now', 'updateNow').addToUi(); }
-function setup() { var ss = SpreadsheetApp.getActive(); PROP.setProperty('SHEET', ss.getId()); if (!PROP.getProperty('PEPPER')) PROP.setProperty('PEPPER', Utilities.getUuid() + Utilities.getUuid());
+function setup() { if (!PROP.getProperty('PEPPER')) PROP.setProperty('PEPPER', Utilities.getUuid() + Utilities.getUuid());
   tab(TAB.people, HEAD); tab(TAB.schemes, ['Scheme in CAMS file', 'AMFI code (type here if empty)', 'AMFI name', 'NAV', 'NAV date']); tab(TAB.log, ['Time', 'What happened']); settings(); tab(TAB.data, ['app data, do not edit']).hideSheet();
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'daily') ScriptApp.deleteTrigger(t); });
   [8, 23].forEach(function (h) { ScriptApp.newTrigger('daily').timeBased().everyDays(1).atHour(h).nearMinute(40).inTimezone('Asia/Kolkata').create(); }); log('Setup finished. It updates by itself at about 8:40 AM and 11:40 PM every day.'); }
 function savePassword() { var ui = SpreadsheetApp.getUi(), r = ui.prompt('CAMS mail password', 'Type the password you chose for opening CAMS report zip files. It is kept only in your own Google account.', ui.ButtonSet.OK_CANCEL); if (r.getSelectedButton() === ui.Button.OK && r.getResponseText()) { PROP.setProperty('CAMS_PW', r.getResponseText()); ui.alert('Saved. Now choose "Update now".'); } }
 function updateNow() { SpreadsheetApp.getUi().alert(daily()); }
 function tab(n, head) { var ss = book(), s = ss.getSheetByName(n) || ss.insertSheet(n); if (!s.getLastRow()) { s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); s.setFrozenRows(1); } return s; }
-function book() { var id = PROP.getProperty('SHEET'); return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive(); }
+function book() { return SpreadsheetApp.getActive(); } // only this Sheet: the permission is limited to it
 function log(m) { var s = tab(TAB.log, ['Time', 'What happened']); s.insertRowAfter(1); s.getRange(2, 1, 1, 2).setValues([[Utilities.formatDate(new Date(), 'Asia/Kolkata', 'd MMM yyyy, h:mm a'), m]]); if (s.getLastRow() > 400) s.deleteRows(401, s.getLastRow() - 400); }
 
 /* ---------- saved data: packed into a hidden tab ---------- */
