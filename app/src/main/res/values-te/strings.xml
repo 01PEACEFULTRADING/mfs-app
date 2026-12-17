@@ -157,4 +157,7 @@
     <string name="flash_new">📈 కొత్త ఎంట్రీ</string>
     <string name="flash_exit">✅ ఎగ్జిట్ పూర్తయింది</string>
     <string name="flash_open">%1$d ఓపెన్</string>
+    <string name="t_mf">నా మ్యూచువల్ ఫండ్స్</string>
+    <string name="t_mf_sub">పెట్టుబడులు · ప్రస్తుత విలువ · కుటుంబం</string>
+    <string name="mf_use_pin">PIN వాడండి</string>
 </resources>

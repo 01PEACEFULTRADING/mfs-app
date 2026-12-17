@@ -166,4 +166,7 @@
     <string name="flash_new">📈 New entry</string>
     <string name="flash_exit">✅ Exit done</string>
     <string name="flash_open">%1$d open</string>
+    <string name="t_mf">My Mutual Funds</string>
+    <string name="t_mf_sub">Investments · value now · family · fund check</string>
+    <string name="mf_use_pin">Use PIN</string>
 </resources>

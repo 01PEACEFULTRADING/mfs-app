@@ -4,9 +4,13 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.hardware.biometrics.BiometricPrompt
+import android.os.Build
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -52,6 +56,7 @@ class MainActivity : Activity() {
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
         val home = Uri.parse(BuildConfig.BASE_URL).host
+        web.addJavascriptInterface(BioBridge(), "MFSNative")
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
@@ -76,6 +81,28 @@ class MainActivity : Activity() {
         }
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl(BuildConfig.BASE_URL + BuildConfig.START)
+    }
+
+    // Fingerprint / face for the Mutual Funds tab. It only tells the page yes or no; nothing else is shared.
+    inner class BioBridge {
+        @JavascriptInterface fun hasBio(): Boolean =
+            Build.VERSION.SDK_INT >= 28 && packageManager.hasSystemFeature("android.hardware.fingerprint")
+
+        @JavascriptInterface fun askBio() {
+            runOnUiThread {
+                val ours = web.url?.startsWith(BuildConfig.BASE_URL) == true
+                fun done(ok: Boolean) { web.evaluateJavascript("window.mfsBio&&window.mfsBio($ok)", null) }
+                if (!ours || Build.VERSION.SDK_INT < 28) { done(false); return@runOnUiThread }
+                BiometricPrompt.Builder(this@MainActivity)
+                    .setTitle("Open my mutual funds")
+                    .setNegativeButton("Use PIN", mainExecutor) { _, _ -> done(false) }
+                    .build()
+                    .authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = done(true)
+                        override fun onAuthenticationError(code: Int, msg: CharSequence) = done(false)
+                    })
+            }
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

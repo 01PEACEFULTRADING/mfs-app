@@ -157,4 +157,7 @@
     <string name="flash_new">📈 ਨਵੀਂ ਐਂਟਰੀ</string>
     <string name="flash_exit">✅ ਐਗਜ਼ਿਟ ਹੋਇਆ</string>
     <string name="flash_open">%1$d ਖੁੱਲ੍ਹੀਆਂ</string>
+    <string name="t_mf">ਮੇਰੇ ਮਿਊਚਲ ਫੰਡ</string>
+    <string name="t_mf_sub">ਨਿਵੇਸ਼ · ਅੱਜ ਦੀ ਕੀਮਤ · ਪਰਿਵਾਰ</string>
+    <string name="mf_use_pin">PIN ਵਰਤੋ</string>
 </resources>

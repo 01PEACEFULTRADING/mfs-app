@@ -63,6 +63,7 @@
         <activity android:name=".AdminStrategyFeesActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".LowBalanceActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".BrokerLoginActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".MutualFundsActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ReferralsActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".CrmActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".CrmResultsActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />

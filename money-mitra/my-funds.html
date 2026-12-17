@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MFS My Mutual Funds</title>
+<meta name="claude:search" content="Client view of mutual fund investments from PEACEFUL TRADING BY MFS. Opens with a PIN or fingerprint and shows each scheme, amount invested, value now, gain, family members, and how each fund compares with others in its category. Navy and green, in English, Telugu and Hindi. A mutual fund portfolio tracker.">
+<meta name="theme-color" content="#0f1f3d">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1222);--card:light-dark(#fff,#131d33);--soft:light-dark(#eef4f1,#1a2740);--ink:light-dark(#0f1a33,#e8ecf7);--mut:light-dark(#536079,#a3afc9);--line:light-dark(#d9e2e6,#293650);--navy:#0f1f3d;--green:light-dark(#0b7d4a,#45d08c);--btn:#0b7d4a;--red:light-dark(#c93338,#ff8a8a);--lime:#c8f5d9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:Outfit,"Noto Sans Telugu","Noto Sans Devanagari",sans-serif;margin:0;line-height:1.15}h2{font-size:21px;font-weight:600}h3{font-size:17px;font-weight:600}p{margin:6px 0}button,input,select{font:inherit;color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #f2a516;outline-offset:2px}.up{color:var(--green)}.dn{color:var(--red)}.mut{color:var(--mut)}.sm{font-size:14px}.num{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 18px;border-radius:12px;border:1px solid var(--btn);background:var(--btn);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}.b.o{background:none;color:var(--green);border-color:var(--line)}.b.w{width:100%}.b:disabled{opacity:.5}
+input,select{min-height:48px;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+#note{background:#f2a516;color:#241500;padding:8px 18px;font-size:14px;text-align:center}
+.top{background:var(--navy);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:10px}.top svg{width:38px;flex:none}.top b{display:block;font:600 15px/1.15 Outfit,sans-serif}.top small{color:#b6c4de;font-size:13px;overflow-wrap:anywhere}.top select{width:auto;flex:none;padding:8px 10px;margin-left:auto;background:#1d335d;color:#fff;border-color:#35507f;min-height:42px}
+/* login */
+.gate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100vh - 66px)}.gate .pic{background:linear-gradient(160deg,#0f1f3d,#0b5d45);display:grid;place-items:center;overflow:hidden}.gate .pic svg{width:min(90%,430px)}.gate form,.gate .box{max-width:400px;width:100%;margin:auto;padding:26px 20px}.gate h1{font-size:30px}@media(max-width:800px){.gate{grid-template-columns:1fr;min-height:0}.gate .pic{height:190px}.gate .pic svg{height:190px}}
+.dots{display:flex;gap:16px;justify-content:center;margin:22px 0}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--green)}.dots i.on{background:var(--green)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button{min-height:60px;border-radius:16px;border:1px solid var(--line);background:var(--card);font:600 23px Outfit,sans-serif;cursor:pointer}.pad button:active{background:var(--soft)}.pad .x{border:0;font-size:15px;background:none}.pad svg{width:32px;fill:none;stroke:var(--green);stroke-width:1.700;stroke-linecap:round}
+.err{color:var(--red);min-height:24px;text-align:center}
+/* app */
+main{max-width:1080px;margin:0 auto;padding:0 18px 110px}.hero{background:var(--navy);color:#fff}.hero>div{max-width:1080px;margin:auto;padding:18px 18px 0}.hero select{background:#1d335d;border-color:#35507f;color:#fff;max-width:340px}.hero .n{font-size:clamp(40px,9vw,60px);font-weight:600;margin:2px 0 8px}.hero small{color:#b6c4de;font-size:14px;display:block}.hero .r{display:flex;flex-wrap:wrap;gap:8px 34px}.hero .r b{font:600 21px Outfit,sans-serif}.hero .g{color:#7ff0b4}.hero .l{color:#ffb0b0}.hero svg{display:block;width:100%;height:130px;margin-top:8px}
+.li{display:flex;gap:12px;align-items:center;padding:14px 0;border:0;border-bottom:1px solid var(--line);width:100%;background:none;text-align:left;cursor:pointer}.li>span:first-child{flex:1}.li b{display:block;font-weight:600}.li small{display:block;color:var(--mut);font-size:14px}.li .e{text-align:right;white-space:nowrap}
+.tag{display:inline-block;border-radius:99px;font-size:13px;padding:1px 10px;margin-top:4px;background:var(--soft);color:var(--ink)}.tag.a{background:var(--lime);color:#06412a}.tag.z{background:#ffd9d6;color:#7c1216}
+.sec{margin-top:26px}.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:34px}@media(max-width:860px){.two{grid-template-columns:1fr;gap:0}}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:9px 0;font-size:15px}.bar i{display:block;height:14px;border-radius:4px;background:var(--green);min-width:3px}
+.card{background:var(--soft);border-radius:16px;padding:16px;margin:12px 0}.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:12px 0}.kv small{display:block;color:var(--mut)}.kv b{font:600 19px Outfit,sans-serif}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}nav button{border:0;background:none;display:grid;place-items:center;gap:2px;min-height:60px;font-size:13px;color:var(--mut);cursor:pointer}nav svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}nav .on{color:var(--green);font-weight:600}
+@media(min-width:861px){nav{inset:auto auto 18px 50%;transform:translateX(-50%);width:520px;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px #0003}}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:20px;width:min(640px,calc(100vw - 20px));max-height:90vh;overflow:auto}dialog::backdrop{background:#0009}.dh{display:flex;gap:12px;align-items:start;margin-bottom:6px}.dh h2{flex:1}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-weight:500;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right;white-space:nowrap;padding-right:0;padding-left:8px}tr.me td{font-weight:600;background:var(--soft)}
+.foot{font-size:13px;color:var(--mut);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div id="note" hidden></div>
+<header class="top"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0f7a50"/><g fill="#7ee2a8"><rect x="9" y="22" width="4" height="12" rx="1"/><rect x="15" y="17" width="4" height="15" rx="1"/><rect x="34" y="14" width="4" height="16" rx="1"/></g><circle cx="26" cy="15" r="4" fill="#fff"/><path d="M26 20c-5 0-7 5-7 9l-6 4h26l-6-4c0-4-2-9-7-9z" fill="#fff"/></svg><div><b>PEACEFUL TRADING BY MFS</b><small>(mallepufinancialsolutions.com)</small></div><select id="lang" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select></header>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<script src="my-funds.js"></script>
+</body>
+</html>

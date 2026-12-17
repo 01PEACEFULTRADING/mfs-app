@@ -157,4 +157,7 @@
     <string name="flash_new">📈 नई एंट्री</string>
     <string name="flash_exit">✅ एग्ज़िट हुआ</string>
     <string name="flash_open">%1$d खुली</string>
+    <string name="t_mf">मेरे म्यूचुअल फंड</string>
+    <string name="t_mf_sub">निवेश · आज का मूल्य · परिवार</string>
+    <string name="mf_use_pin">PIN इस्तेमाल करें</string>
 </resources>

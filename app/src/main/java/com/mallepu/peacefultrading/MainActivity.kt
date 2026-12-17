@@ -470,6 +470,7 @@ class MainActivity : AppCompatActivity() {
             this, getString(R.string.app_name),
             listOf(
                 MoreSheet.Featured("📊", getString(R.string.more_positions), getString(R.string.more_positions_sub), "#08263A", "#FFFFFF") { openPositions() },
+                MoreSheet.Featured("💼", getString(R.string.t_mf), getString(R.string.t_mf_sub), "#137333", "#FFFFFF") { startActivity(Intent(this, MutualFundsActivity::class.java)) },
                 MoreSheet.Featured("🌐", getString(R.string.lang_menu), getString(R.string.more_lang_sub), "#E6F4EA", "#0E3B53") { Lang.choose(this) },
                 MoreSheet.Featured("📈", getString(R.string.more_builder), getString(R.string.more_builder_sub), "#0E3B53", "#FFFFFF") { startActivity(Intent(this, StrategyBuilderActivity::class.java)) },
                 MoreSheet.Featured("📁", getString(R.string.more_mystrat), getString(R.string.more_mystrat_sub), "#E6F4EA", "#0E3B53") { go(MyProfile.myStrategiesUrl(this)) },
