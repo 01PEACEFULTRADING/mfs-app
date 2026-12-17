@@ -200,6 +200,7 @@ class MainActivity : AppCompatActivity() {
         }
         web.onResume()
         shownThisResume = false
+        try { WalletCheck.ownerPopup(this) } catch (_: Exception) {}
         ui.removeCallbacks(poll)
         if (!BuildConfig.IS_ADMIN) ui.post(poll)
         ui.removeCallbacks(tickerPoll)

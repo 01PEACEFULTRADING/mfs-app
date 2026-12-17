@@ -142,12 +142,41 @@ object WalletCheck {
             Client(it.optString("uid"), it.optString("n"), it.optString("e"), it.optString("m"), Result(it.optDouble("b"), it.optDouble("d"), it.optInt("k"))) } }
     }
 
+    /** Owner alert: wallets that cannot cover the next 2 trading days (so it shows one trading day before they run out;
+     *  on Friday it already covers Monday, so a wallet ending Monday is flagged on Friday). Weekends are skipped. */
+    const val OWNER_DAYS = 1
+
+    fun isWeekend(): Boolean { val d = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).get(Calendar.DAY_OF_WEEK); return d == Calendar.SATURDAY || d == Calendar.SUNDAY }
+
+    fun urgent(list: List<Client>) = list.filter { it.res.days <= OWNER_DAYS }
+
     fun adminAlert(c: Context) {
-        val list = try { scanAll(c) } catch (_: Exception) { return }
+        if (isWeekend()) return
+        val all = try { scanAll(c) } catch (_: Exception) { return }
+        val list = urgent(all)
         if (list.isEmpty()) return
         val names = list.take(5).joinToString(", ") { it.name.split(" ").first() } + if (list.size > 5) " +${list.size - 5} more" else ""
-        notify(c, 3302, "💰 ${list.size} client wallet(s) low – run out in ≤2 days",
+        val fri = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+        notify(c, 3302, "💰 ${list.size} wallet(s) run out ${if (fri) "on Monday" else "tomorrow"} – please remind",
             "$names\nTap to call / WhatsApp / email them a reminder.", Intent(c, LowBalanceActivity::class.java))
+    }
+
+    /** One pop-up a day in the admin app while any wallet is about to run out. */
+    fun ownerPopup(a: android.app.Activity) {
+        if (!BuildConfig.IS_ADMIN || isWeekend()) return
+        val sp = a.getSharedPreferences("mfs_lowbal", Context.MODE_PRIVATE)
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Kolkata") }.format(java.util.Date())
+        if (sp.getString("popup_day", "") == today) return
+        val list = urgent(cached(a).second)
+        if (list.isEmpty()) return
+        sp.edit().putString("popup_day", today).apply()
+        val fri = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+        val body = list.take(8).joinToString("\n") { "• ${it.name}: ${inr(it.res.balance)} (≈${inr(it.res.perDay)}/day)" } +
+            (if (list.size > 8) "\n+${list.size - 8} more" else "") + "\n\nThese wallets will run out ${if (fri) "on Monday – remind them today (Friday)" else "by tomorrow"}."
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(a).setTitle("💰 Wallet balance alert")
+            .setMessage(body)
+            .setPositiveButton("Open list") { _, _ -> a.startActivity(Intent(a, LowBalanceActivity::class.java)) }
+            .setNegativeButton("Later", null).show()
     }
 
     private fun notify(c: Context, id: Int, title: String, text: String, open: Intent) {
