@@ -4,8 +4,10 @@
 (function () {
   if (window.__mfsLowBal) return; window.__mfsLowBal = 1;
   if (!/mallepufinancialsolutions\.com$/.test(location.hostname)) return;
+  /* Phones: let the whole page scroll natively (overflow-x:hidden made the page body an inner scroll box). */
+  try { var fx = document.createElement('style'); fx.textContent = '@media (max-width:900px){html,body{overflow-x:clip!important;overflow-y:visible!important;height:auto!important}}'; (document.head || document.documentElement).appendChild(fx); } catch (e) {}
   if (/\/(login|register|password|signup)/.test(location.pathname)) return;
-  var TEST = /mfslowbaltest/.test(location.hash), WARN = TEST ? 999 : 2, KEY = 'mfsLowBal', DAYKEY = 'mfsLowBalPopup';
+  var TEST = /mfslowbaltest/.test(location.hash), WARN = TEST ? 999 : 2, KEY = 'mfsLowBal', DAYKEY = 'mfsLowBalPopup', BARKEY = 'mfsLowBalBarClosed';
   var L = (window.__mfsLang || document.documentElement.lang || 'en').slice(0, 2);
   var T = {
     en: { bar: function (b, d, p) { return '⚠️ Low wallet balance ' + b + ' — ' + (d <= 0 ? 'may not cover the next trading day' : 'enough for about ' + d + ' trading day' + (d > 1 ? 's' : '')) + ' (~' + p + '/day).'; },
@@ -38,12 +40,15 @@
   function show(r) {
     if (!r || r.d > WARN) return;
     if (document.getElementById('mfsLowBal')) return;
+    var today0 = new Date().toISOString().slice(0, 10), closed = '';
+    try { closed = localStorage.getItem(BARKEY) || ''; } catch (e) {}
     var bar = document.createElement('div');
     bar.id = 'mfsLowBal';
-    bar.style.cssText = 'position:sticky;top:0;z-index:99999;background:' + (r.d <= 0 ? '#B3261E' : '#E37400') + ';color:#fff;padding:9px 12px;font:600 13.5px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.2)';
-    bar.innerHTML = '<span style="flex:1;min-width:200px"></span><a href="/wallet" style="background:#fff;color:#08263A;padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:700;white-space:nowrap">💰 ' + t.add + '</a>';
+    bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:1000;border-radius:12px;background:' + (r.d <= 0 ? '#B3261E' : '#E37400') + ';color:#fff;padding:9px 12px;font:600 13.5px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 4px 14px rgba(0,0,0,.28)';
+    bar.innerHTML = '<span style="flex:1;min-width:200px"></span><a href="/wallet" style="background:#fff;color:#08263A;padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:700;white-space:nowrap">💰 ' + t.add + '</a><button type="button" aria-label="Close" style="background:transparent;border:0;color:#fff;font-size:22px;line-height:1;padding:0 4px;cursor:pointer">✕</button>';
     bar.firstChild.textContent = t.bar(inr(r.b), r.d, inr(r.p));
-    document.body.insertBefore(bar, document.body.firstChild);
+    bar.lastChild.onclick = function () { bar.remove(); document.body.style.paddingBottom = ''; try { localStorage.setItem(BARKEY, today0); } catch (e) {} };
+    if (closed !== today0 || TEST) { document.body.appendChild(bar); document.body.style.paddingBottom = '76px'; }
     var today = new Date().toISOString().slice(0, 10);
     var seen = ''; try { seen = localStorage.getItem(DAYKEY) || ''; } catch (e) {}
     if ((seen === today && !TEST) || location.pathname.indexOf('/wallet') === 0) return;

@@ -10,7 +10,9 @@
   if (window.__mfsMobile) { window.__mfsMobile.run(); return; }
 
   var css = [
+    /* clip (not hidden): with hidden the page body becomes its own scroll box and phone scrolling sticks; clip lets the whole page scroll natively. */
     'html,body{max-width:100vw;overflow-x:hidden!important}',
+    'html,body{overflow-x:clip!important;overflow-y:visible!important;height:auto!important}',
     /* Anything wider than the phone gets its own sideways scroll instead of being cut off. */
     '[data-mfs-hscroll]{overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%!important;overscroll-behavior-x:contain}',
     '.table-responsive:not([data-mfs-wrap]),.table-wrapper:not([data-mfs-wrap]),.dataTables_wrapper,.dataTables_scrollBody{overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%!important}',
