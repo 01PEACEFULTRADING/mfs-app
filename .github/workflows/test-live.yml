@@ -1,0 +1,14 @@
+name: Test live fetch (temporary)
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 tools/fetch_live.py /tmp/live.json
+          python3 -c "
+          import json; d=json.load(open('/tmp/live.json'))
+          print('sect', d['sect'][:5]); m=d.get('mov') or {}
+          print('n', m.get('n'), 'mood', m.get('mood')); print('gainers', m.get('gainers')); print('losers', m.get('losers'))
+          print('hi52', m.get('hi52')); print('lo52', m.get('lo52')); print('active', m.get('active'))"
