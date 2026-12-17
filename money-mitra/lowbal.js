@@ -77,3 +77,39 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
+
+/* Deploy pop-up: show the strategy's description (what it does, risk, fee) right where the client opts in. */
+(function () {
+  if (window.__mfsDeployInfo) return; window.__mfsDeployInfo = 1;
+  if (!/mallepufinancialsolutions\.com$/.test(location.hostname)) return;
+  var cache = {};
+  function descFrom(doc) { var v = doc.querySelector('.cus-card-body .fr-view') || doc.querySelector('.fr-view'); return v ? v.innerHTML : ''; }
+  function termsHref() { var a = [].slice.call(document.querySelectorAll('a')).filter(function (x) { return /Terms\s*&(amp;)?\s*Conditions/i.test(x.textContent); })[0]; return a ? a.href : ''; }
+  function show(html) {
+    var m = document.getElementById('deployModal'); if (!m || !html) return;
+    var body = m.querySelector('.modal-body') || m.querySelector('.modal-content') || m;
+    var box = document.getElementById('mfsDeployInfo');
+    if (!box) { box = document.createElement('div'); box.id = 'mfsDeployInfo'; body.insertBefore(box, body.firstChild); }
+    box.style.cssText = 'border:1px solid #cfe3d6;background:#f3faf5;border-radius:10px;padding:10px 12px;margin:0 0 12px;max-height:240px;overflow:auto;font-size:13px;line-height:1.45;color:#08263A';
+    var t = termsHref();
+    box.innerHTML = '<div style="font-weight:700;color:#137333;margin-bottom:4px">📄 About this strategy – please read before you deploy</div>' + html +
+      (t ? '<div style="margin-top:6px"><a href="' + t + '" target="_blank" rel="noopener" style="color:#137333;font-weight:700">📜 Terms &amp; Conditions</a></div>' : '');
+    box.querySelectorAll('h4').forEach(function (h) { h.style.cssText = 'font-size:15px;margin:2px 0;font-weight:800'; });
+    box.querySelectorAll('ul').forEach(function (u) { u.style.cssText = 'margin:4px 0 4px 0;padding-left:18px'; });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.deploy-btn,[data-target="#deployModal"],[data-bs-target="#deployModal"]');
+    if (!b) return;
+    var card = b.closest('.strategies-card');
+    var a = card && card.querySelector('a[href*="/strategy/"]');
+    var m = (a ? a.getAttribute('href') : location.pathname).match(/\/strategy\/(\d+)/);
+    var old = document.getElementById('mfsDeployInfo'); if (old) old.innerHTML = '';
+    if (!m) return;
+    var id = m[1];
+    if (!a && document.querySelector('.fr-view')) { cache[id] = descFrom(document); }
+    if (cache[id]) { setTimeout(function () { show(cache[id]); }, 50); return; }
+    fetch('/strategy/' + id, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (h) {
+      cache[id] = descFrom(new DOMParser().parseFromString(h, 'text/html')); show(cache[id]);
+    }).catch(function () {});
+  }, true);
+})();
