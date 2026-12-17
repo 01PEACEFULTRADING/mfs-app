@@ -526,6 +526,7 @@ class MainActivity : AppCompatActivity() {
             this, getString(R.string.app_name),
             listOf(
                 MoreSheet.Featured("📇", "CRM – follow-ups & messages", "Website sign-ups + client contacts · WhatsApp · reminders", "#137333", "#FFFFFF") { startActivity(Intent(this, CrmActivity::class.java)) },
+                MoreSheet.Featured("💼", "Mutual funds back office", "All clients · AUM · SIP · reports · messages", "#0E3B53", "#FFFFFF") { openExternal(Uri.parse("https://01peacefultrading.github.io/mfs-app/mf-admin/")) },
                 MoreSheet.Featured("📊", "Today's strategy results", "After market · internal review only", "#E6F4EA", "#0E3B53") { startActivity(Intent(this, CrmResultsActivity::class.java)) },
                 MoreSheet.Featured("📋", "Client strategies (all created)", "Every client's strategy · status · validity · fees · code", "#0E3B53", "#FFFFFF") { startActivity(Intent(this, AdminStrategyFeesActivity::class.java)) },
                 MoreSheet.Featured("📈", "Today's Trading", "Open positions first, closed below", "#08263A", "#FFFFFF") { startActivity(Intent(this, AdminTodayActivity::class.java)) },
