@@ -2,6 +2,9 @@ import json, subprocess, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 PERF = json.load(open(os.path.join(ROOT,'money-mitra/data/performance.json')))
+import sys as _s; _s.path.insert(0, os.path.join(ROOT, 'tools')); from clean_names import clean as _clean
+for _k in ('strategies', 'summary_only'):
+    for _x in PERF.get(_k, []) or []: _x['name'] = _clean(_x.get('name'), _x.get('capital'))
 S = {s['id']: s for s in PERF['strategies']}
 
 def inr(v):

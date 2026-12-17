@@ -4,7 +4,7 @@
  "strategies": [
   {
    "id": "av19-banknifty",
-   "name": "MFS BANK NIFTY Pro Scalper V19",
+   "name": "MFS BANK NIFTY Pro Scalper (₹50K capital)",
    "index": "BANKNIFTY",
    "bench": "^NSEBANK",
    "capital": 50000,
@@ -79,7 +79,7 @@
   },
   {
    "id": "av19-nifty",
-   "name": "MFS NIFTY 50 Pro Scalper V19",
+   "name": "MFS NIFTY 50 Pro Scalper (₹50K capital)",
    "index": "NIFTY",
    "bench": "^NSEI",
    "capital": 50000,
@@ -154,7 +154,7 @@
   },
   {
    "id": "mfs-10cap-slot-claim",
-   "name": "MFS 10-Cap Slot-Claim (Stocks)",
+   "name": "MFS 10-Cap Slot-Claim (Stocks) (₹50K capital)",
    "index": "STOCKS",
    "bench": "^NSEI",
    "capital": 50000,
@@ -245,7 +245,7 @@
   },
   {
    "id": "mfs-swing-momentum-v1",
-   "name": "MFS Swing Momentum v1 (Stocks)",
+   "name": "MFS Swing Momentum (Stocks) (₹50K capital)",
    "index": "STOCKS",
    "bench": "^NSEI",
    "capital": 50000,
@@ -336,7 +336,7 @@
   },
   {
    "id": "mfs-value-recovery-v4-swing",
-   "name": "MFS Value Recovery v4 Swing (Stocks)",
+   "name": "MFS Value Recovery Swing (Stocks) (₹50K capital)",
    "index": "STOCKS",
    "bench": "^NSEI",
    "capital": 50000,
@@ -375,7 +375,7 @@
   },
   {
    "id": "mfs-multibagger-momentum-v2",
-   "name": "MFS Multibagger Momentum v2 (Stocks) (₹5 lakh capital)",
+   "name": "MFS Multibagger Momentum (Stocks) (₹5 lakh capital)",
    "index": "STOCKS",
    "bench": "^NSEI",
    "capital": 500000,
@@ -415,19 +415,19 @@
  ],
  "summary_only": [
   {
-   "name": "MFS BANK NIFTY Pro Scalper V19 (₹25K capital)",
+   "name": "MFS BANK NIFTY Pro Scalper (₹25K capital)",
    "capital": 25000,
    "pnl": 5034.0,
    "window": "25 Nov – 16 Dec 2026"
   },
   {
-   "name": "MFS NIFTY 50 Pro Scalper V19 (₹25K capital)",
+   "name": "MFS NIFTY 50 Pro Scalper (₹25K capital)",
    "capital": 25000,
    "pnl": 3454.75,
    "window": "25 Nov – 16 Dec 2026"
   },
   {
-   "name": "MFS Steady Intraday v2 (Stocks) (₹50K capital)",
+   "name": "MFS Steady Intraday (Stocks) (₹50K capital)",
    "capital": 50000,
    "pnl": -2330.43,
    "window": "14 – 16 Dec 2026"

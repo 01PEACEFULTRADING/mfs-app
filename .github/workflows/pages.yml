@@ -3,7 +3,7 @@ name: Publish MFS Money Mitra (PWA)
 on:
   push:
     branches: [main]
-    paths: ['money-mitra/**', 'tools/fetch_market.py', '.github/workflows/pages.yml']
+    paths: ['money-mitra/**', 'tools/fetch_market.py', 'tools/clean_names.py', '.github/workflows/pages.yml']
   schedule:
     - cron: '45 10 * * 1-5'   # 4:15 PM IST: index closes and stock data
     - cron: '30 13 * * 1-5'   # 7:00 PM IST: FII/DII data
@@ -39,6 +39,9 @@ jobs:
       - name: Benchmark index history (NIFTY 50, NIFTY BANK)
         continue-on-error: true
         run: python3 tools/fetch_bench.py
+      - name: Client-facing strategy names (no version tags, capital shown)
+        continue-on-error: true
+        run: python3 tools/clean_names.py money-mitra/data/performance.json
       - name: Push money-mitra folder to gh-pages branch (GitHub Pages serves it)
         run: |
           cd money-mitra
