@@ -152,6 +152,11 @@ object WalletCheck {
 
     fun adminAlert(c: Context) {
         if (isWeekend()) return
+        try {
+            val tt = TradetronWallet.check(c)
+            if (tt != null && tt.low) notify(c, 3303, "⚠️ Tradetron wallet low: ${inr(tt.balance)}", TradetronWallet.message(tt) + "\nTap to add money.",
+                Intent(c, BrokerLoginActivity::class.java).putExtra(BrokerLoginActivity.EXTRA_URL, TradetronWallet.HOME))
+        } catch (_: Exception) {}
         val all = try { scanAll(c) } catch (_: Exception) { return }
         val list = urgent(all)
         if (list.isEmpty()) return
@@ -168,14 +173,18 @@ object WalletCheck {
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Kolkata") }.format(java.util.Date())
         if (sp.getString("popup_day", "") == today) return
         val list = urgent(cached(a).second)
-        if (list.isEmpty()) return
+        val tt = TradetronWallet.cached(a)?.takeIf { it.low }
+        if (list.isEmpty() && tt == null) return
         sp.edit().putString("popup_day", today).apply()
         val fri = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
-        val body = list.take(8).joinToString("\n") { "• ${it.name}: ${inr(it.res.balance)} (≈${inr(it.res.perDay)}/day)" } +
-            (if (list.size > 8) "\n+${list.size - 8} more" else "") + "\n\nThese wallets will run out ${if (fri) "on Monday – remind them today (Friday)" else "by tomorrow"}."
+        val ttLine = if (tt != null) "⚠️ YOUR TRADETRON WALLET: " + TradetronWallet.message(tt) + (if (list.isNotEmpty()) "\n\nClients:\n" else "") else ""
+        val body = ttLine + if (list.isEmpty()) "" else list.take(8).joinToString("\n") { "• ${it.name}: ${inr(it.res.balance)} (≈${inr(it.res.perDay)}/day)" } +
+            (if (list.size > 8) "\n+${list.size - 8} more" else "") + (if (list.isEmpty()) "" else "\n\nThese wallets will run out ${if (fri) "on Monday – remind them today (Friday)" else "by tomorrow"}.")
         com.google.android.material.dialog.MaterialAlertDialogBuilder(a).setTitle("💰 Wallet balance alert")
             .setMessage(body)
-            .setPositiveButton("Open list") { _, _ -> a.startActivity(Intent(a, LowBalanceActivity::class.java)) }
+            .setPositiveButton(if (list.isEmpty()) "Add money" else "Open list") { _, _ ->
+                if (list.isEmpty()) a.startActivity(Intent(a, BrokerLoginActivity::class.java).putExtra(BrokerLoginActivity.EXTRA_URL, TradetronWallet.HOME))
+                else a.startActivity(Intent(a, LowBalanceActivity::class.java)) }
             .setNegativeButton("Later", null).show()
     }
 
@@ -201,6 +210,7 @@ class LowBalanceActivity : SimpleScreen() {
     private fun refresh() {
         body.addView(text("Checking all clients' wallets…", 13f, true, R.color.brand, 10), 0)
         io.execute {
+            try { TradetronWallet.check(applicationContext) } catch (_: Exception) {}
             val err = try { WalletCheck.scanAll(applicationContext); null } catch (e: ReferralEngine.LoggedOut) { "Admin login needed: open the Dashboard tab, log in, then come back." } catch (e: Exception) { "Could not check: ${e.message}" }
             ui.post { show(err) }
         }
@@ -209,6 +219,18 @@ class LowBalanceActivity : SimpleScreen() {
     private fun show(err: String? = null) {
         body.removeAllViews()
         val (at, list) = WalletCheck.cached(this)
+        run {
+            val tt = TradetronWallet.cached(this)
+            val (c, b) = card(if (tt?.low == true) R.color.loss else R.color.brand_light)
+            b.addView(text("🏦 Your Tradetron wallet", 15f, true))
+            if (tt == null) b.addView(text("Not connected yet. Log in to tradetron.tech once here; the app then checks it at 9 AM and 6 PM on trading days.", 13f, top = 4))
+            else b.addView(text("${WalletCheck.inr(tt.balance)} · about ${WalletCheck.inr(tt.perDay)}/day${if (tt.estimated) " (estimate)" else ""} · ~${tt.days} trading days left" +
+                (if (tt.low) "\n⚠️ " + TradetronWallet.message(tt) else "") + "\nChecked ${TradetronWallet.checkedAt(this)}", 13f, top = 4))
+            b.addView(button(if (tt == null) "🔑 Log in to Tradetron" else "➕ Add money / open Tradetron", outlined = tt != null) {
+                startActivity(Intent(this, BrokerLoginActivity::class.java).putExtra(BrokerLoginActivity.EXTRA_URL, if (tt == null) "https://tradetron.tech/login" else TradetronWallet.HOME))
+            })
+            body.addView(c)
+        }
         body.addView(text("Clients whose wallet will run out within ${WalletCheck.WARN_DAYS} trading days, based on their recent daily usage fee." +
             (if (at.isNotBlank()) "\nLast checked: $at" else ""), 13f, colorId = R.color.muted))
         if (err != null) body.addView(text(err, 13f, true, R.color.loss_dark, 8))
@@ -238,4 +260,61 @@ class LowBalanceActivity : SimpleScreen() {
     }
 
     private fun start(i: Intent) { try { startActivity(i) } catch (_: Exception) { android.widget.Toast.makeText(this, "No app found for this", android.widget.Toast.LENGTH_SHORT).show() } }
+}
+
+/** Owner's own Tradetron account wallet (tradetron.tech), read with the app's tradetron.tech login. */
+object TradetronWallet {
+    const val HOME = "https://tradetron.tech/user/dashboard"
+    data class State(val balance: Double, val perDay: Double, val estimated: Boolean, val days: Int) {
+        val low get() = balance < 60 || balance < perDay * 2
+    }
+
+    private fun sp(c: Context) = c.getSharedPreferences("mfs_ttwallet", Context.MODE_PRIVATE)
+    private fun today() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Kolkata") }.format(java.util.Date())
+
+    /** null = not logged in to tradetron.tech in the app (or no network). */
+    fun read(): Double? {
+        val cookie = CookieManager.getInstance().getCookie("https://tradetron.tech") ?: return null
+        return try {
+            val conn = (URL("https://tradetron.tech/master/logged/user").openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false; connectTimeout = 15_000; readTimeout = 20_000
+                setRequestProperty("Cookie", cookie); setRequestProperty("Accept", "application/json")
+                setRequestProperty("X-Requested-With", "XMLHttpRequest"); setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) MFSApp/1.0")
+            }
+            if (conn.responseCode != 200) { conn.disconnect(); return null }
+            val j = JSONObject(conn.inputStream.bufferedReader().use { it.readText() }); conn.disconnect()
+            j.optJSONObject("data")?.optString("wallet_balance")?.toDoubleOrNull()
+        } catch (_: Exception) { null }
+    }
+
+    /** Reads, logs today's balance and works out daily use from the last 10 readings (top-ups ignored). */
+    fun check(c: Context): State? {
+        val bal = read() ?: return cached(c)
+        val log = try { JSONObject(sp(c).getString("log", "{}")) } catch (_: Exception) { JSONObject() }
+        log.put(today(), bal)
+        val keys = log.keys().asSequence().sorted().toList()
+        val keep = JSONObject(); keys.takeLast(30).forEach { keep.put(it, log.getDouble(it)) }
+        val vals = keys.takeLast(10).map { log.getDouble(it) }
+        val steps = vals.zipWithNext()
+        val falls = steps.sumOf { (a, b) -> if (b < a) a - b else 0.0 }
+        val est = vals.size < 3 || falls <= 0
+        val per = if (est) 40.0 else falls / steps.size
+        val st = State(bal, per, est, (bal / per).toInt())
+        sp(c).edit().putString("log", keep.toString()).putFloat("bal", bal.toFloat()).putFloat("per", per.toFloat())
+            .putBoolean("est", est).putString("at", SimpleDateFormat("dd MMM, h:mm a", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Kolkata") }.format(java.util.Date())).apply()
+        return st
+    }
+
+    fun cached(c: Context): State? {
+        val s = sp(c); if (!s.contains("bal")) return null
+        val b = s.getFloat("bal", 0f).toDouble(); val p = s.getFloat("per", 40f).toDouble().coerceAtLeast(1.0)
+        return State(b, p, s.getBoolean("est", true), (b / p).toInt())
+    }
+    fun checkedAt(c: Context) = sp(c).getString("at", "") ?: ""
+
+    fun message(st: State): String {
+        val fri = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+        return "Balance ${WalletCheck.inr(st.balance)}, using about ${WalletCheck.inr(st.perDay)} a day${if (st.estimated) " (estimate)" else ""}. " +
+            "It may run out ${if (fri) "on Monday – add money today" else "after the next trading day"}."
+    }
 }
