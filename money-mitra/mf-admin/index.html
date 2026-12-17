@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MFS Admin: Mutual Funds</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside id="side"><a class="logo" href="#home"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#14784f"/><g fill="#8ff0b5"><rect x="9" y="22" width="4" height="12" rx="1"/><rect x="15" y="17" width="4" height="15" rx="1"/><rect x="33" y="14" width="4" height="16" rx="1"/></g><circle cx="25" cy="15" r="4" fill="#fff"/><path d="M25 20c-5 0-7 5-7 9l-6 4h26l-6-4c0-4-2-9-7-9z" fill="#fff"/></svg><span><b>MFS Back Office</b><small id="biz"></small></span></a><nav id="menu" aria-label="All sections"></nav></aside>
+<div id="shade"></div>
+<div id="page">
+<header id="bar"><button id="burger" class="ib" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="find"><input id="q" type="search" placeholder="Find client, PAN or folio" autocomplete="off" aria-label="Find client, PAN or folio"><div id="hits"></div></div><span id="sync" role="status"></span></header>
+<div id="ribbon" hidden></div>
+<main id="view"><div class="wait"><b>Opening your back office</b><p>Loading your saved clients…</p></div></main>
+</div>
+<nav id="foot" aria-label="Main"></nav>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script src="core.js"></script>
+<script src="../mf-config.js"></script>
+<script src="store-server.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
