@@ -495,7 +495,9 @@ class MainActivity : AppCompatActivity() {
                     MoreSheet.Tile("✉️", getString(R.string.t_feedback), "#E37400") { mailFeedback() },
                     MoreSheet.Tile("⚙️", getString(R.string.t_settings), "#5F7383") { settings() },
                     MoreSheet.Tile("🔒", getString(R.string.t_lock), "#0E3B53") { app.unlocked = false; startActivity(Intent(this, LockActivity::class.java).putExtra("relock", true)) },
-                    MoreSheet.Tile("📤", getString(R.string.t_share), "#1E8E3E") { shareApp() }
+                    MoreSheet.Tile("📤", getString(R.string.t_share), "#1E8E3E") { shareApp() },
+                    MoreSheet.Tile("🛡", getString(R.string.t_privacy), "#5F7383") { openExternal(Uri.parse("https://01peacefultrading.github.io/mfs-app/privacy.html")) },
+                    MoreSheet.Tile("🗑", getString(R.string.t_delete), "#D93025") { openExternal(Uri.parse("https://01peacefultrading.github.io/mfs-app/delete-account.html")) }
                 )
             )
         )

@@ -160,4 +160,6 @@
     <string name="t_mf">मेरे म्यूचुअल फंड</string>
     <string name="t_mf_sub">निवेश · आज का मूल्य · परिवार</string>
     <string name="mf_use_pin">PIN इस्तेमाल करें</string>
+    <string name="t_privacy">गोपनीयता नीति</string>
+    <string name="t_delete">मेरा खाता हटाएँ</string>
 </resources>

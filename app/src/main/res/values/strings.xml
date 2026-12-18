@@ -169,4 +169,6 @@
     <string name="t_mf">My Mutual Funds</string>
     <string name="t_mf_sub">Investments · value now · family · fund check</string>
     <string name="mf_use_pin">Use PIN</string>
+    <string name="t_privacy">Privacy policy</string>
+    <string name="t_delete">Delete my account</string>
 </resources>

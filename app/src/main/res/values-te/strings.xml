@@ -160,4 +160,6 @@
     <string name="t_mf">నా మ్యూచువల్ ఫండ్స్</string>
     <string name="t_mf_sub">పెట్టుబడులు · ప్రస్తుత విలువ · కుటుంబం</string>
     <string name="mf_use_pin">PIN వాడండి</string>
+    <string name="t_privacy">గోప్యతా విధానం</string>
+    <string name="t_delete">నా ఖాతా తొలగించండి</string>
 </resources>

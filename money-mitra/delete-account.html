@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete my account · PEACEFUL TRADING BY MFS</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Telugu","Noto Sans Devanagari",sans-serif;color:#14213d;background:#f6f8f7}
+header{background:#08263A;color:#fff;padding:22px 18px}
+header b{display:block;font-size:19px}header small{opacity:.8}
+main{max-width:640px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid #dfe7e3;border-radius:14px;padding:16px 18px;margin:14px 0}
+h1{font-size:26px;margin:6px 0}label{display:block;font-weight:600;margin:12px 0 4px}
+input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;border:1px solid #c9d5cf;border-radius:10px}
+.b{display:inline-block;background:#0b7d4a;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;margin:14px 8px 0 0}
+.o{background:#fff;color:#0b7d4a;border:1px solid #0b7d4a}.mut{color:#5a6577;font-size:14px}
+</style>
+</head>
+<body>
+<header><b>PEACEFUL TRADING BY MFS</b><small>(mallepufinancialsolutions.com)</small></header>
+<main>
+<h1>Delete my account</h1>
+<section>
+<p>Ask MALLEPU FINANCIAL SOLUTIONS to delete your account in the MFS AI Algo and MFS Mitra apps and on mallepufinancialsolutions.com, with the data we hold about you.</p>
+<p><b>తెలుగు:</b> మీ ఖాతా మరియు మీ వివరాలు తొలగించమని ఇక్కడ అడగవచ్చు. <b>हिन्दी:</b> अपना खाता और विवरण हटाने के लिए यहाँ अनुरोध करें।</p>
+<form id="f">
+<label for="n">Your name</label><input id="n" required autocomplete="name">
+<label for="e">Registered email or mobile</label><input id="e" required>
+<label for="r">Anything else (optional)</label><textarea id="r" rows="3"></textarea>
+<button class="b">Send by email</button><a class="b o" id="wa" href="#">Send on WhatsApp</a>
+</form>
+</section>
+<section>
+<p><b>What happens next:</b> we confirm it is you, close your login, stop all alerts and delete your details within 30 days. Before that, please exit open positions, stop your strategies and withdraw any wallet balance.</p>
+<p class="mut">Records that SEBI, AMFI or tax laws require (for example, transaction and invoice records) are kept for the period the law sets and then deleted. Your mutual fund units stay in your own folios with the fund houses; deleting this account does not sell them. See our <a href="privacy.html">Privacy Policy</a>.</p>
+</section>
+</main>
+<script>
+const msg = () => `Please delete my MFS account and data.\nName: ${document.getElementById('n').value}\nRegistered email/mobile: ${document.getElementById('e').value}\n${document.getElementById('r').value}`;
+document.getElementById('f').onsubmit = e => { e.preventDefault(); location.href = 'mailto:peacefultradingbymfs@gmail.com?subject=' + encodeURIComponent('Delete my account') + '&body=' + encodeURIComponent(msg()); };
+document.getElementById('wa').onclick = e => { e.preventDefault(); if (!document.getElementById('f').reportValidity()) return; location.href = 'https://wa.me/919505789689?text=' + encodeURIComponent(msg()); };
+</script>
+</body>
+</html>

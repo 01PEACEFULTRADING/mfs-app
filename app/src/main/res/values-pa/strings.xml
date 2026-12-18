@@ -160,4 +160,6 @@
     <string name="t_mf">ਮੇਰੇ ਮਿਊਚਲ ਫੰਡ</string>
     <string name="t_mf_sub">ਨਿਵੇਸ਼ · ਅੱਜ ਦੀ ਕੀਮਤ · ਪਰਿਵਾਰ</string>
     <string name="mf_use_pin">PIN ਵਰਤੋ</string>
+    <string name="t_privacy">ਪਰਦੇਦਾਰੀ ਨੀਤੀ</string>
+    <string name="t_delete">ਮੇਰਾ ਖਾਤਾ ਮਿਟਾਓ</string>
 </resources>
