@@ -89,6 +89,21 @@ jobs:
           files: MFS-Peaceful-Trading.apk
           make_latest: true
 
+      - name: Test version for the owner only (test branches, never shown as latest)
+        if: startsWith(github.ref, 'refs/heads/test-')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-v1.9.${{ github.run_number }}
+          name: TEST ONLY v1.9.${{ github.run_number }} (owner check before release)
+          body: |
+            Test version for the owner. Install MFS-Peaceful-Trading.apk on your phone to check it.
+            MFS-AI-Algo-PlayStore.aab is the file for Google Play Console.
+          files: |
+            MFS-Peaceful-Trading.apk
+            MFS-AI-Algo-PlayStore.aab
+          prerelease: true
+          make_latest: false
+
       - name: Publish the admin app (separate, not shown as latest)
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
