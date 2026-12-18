@@ -67,6 +67,7 @@ jobs:
             if [ $(( $(date +%s) - start )) -gt 20700 ]; then echo "job time limit near, next run continues"; break; fi
             if [ "$now" -ge 0725 ] || [ -z "$first" ]; then first=1
               python3 ../tools/fetch_live.py live.json
+              if [ "$now" -ge 0910 ] && [ "$now" -le 1545 ] && [ $(( ${n:-0} % 3 )) -eq 0 ]; then timeout 90 python3 ../tools/fetch_deriv.py deriv.json; fi; n=$(( ${n:-0} + 1 ))
               python3 ../tools/make_posts.py . || echo "posts step failed"
               ls post-*.png 2>/dev/null | sort | head -n -6 | xargs -r rm -f; rm -rf _vid
               git add -A && git commit -q --allow-empty -m "live $(date -u +%H:%M)" && \

@@ -82,7 +82,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </form></div></div>
 
 <style>
-main{padding:18px 0 40px} body.client #rail [data-t=emp],body.client #rail [data-t=admin]{display:none} .av{width:64px;height:64px;border-radius:50%;background:#0b5d3f;color:#fff;display:grid;place-items:center;font:700 26px Outfit,sans-serif;overflow:hidden;flex:none} .av img{width:100%;height:100%;object-fit:cover}
+main{padding:18px 0 40px} body.client #rail [data-t=emp],body.client #rail [data-t=admin],body.inapp #rail [data-t=home],body.inapp #rail [data-t=markets],body.inapp #rail [data-t=profile]{display:none} .av{width:64px;height:64px;border-radius:50%;background:#0b5d3f;color:#fff;display:grid;place-items:center;font:700 26px Outfit,sans-serif;overflow:hidden;flex:none} .av img{width:100%;height:100%;object-fit:cover}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
@@ -278,6 +278,7 @@ td.r,th.r{text-align:right}
   <div class="card"><h3>Sector performance, % change</h3><div class="bars" id="sect"></div></div>
   <div class="card"><h3>Top gainers and losers, Nifty 500</h3><div class="scroll"><table id="gl"></table></div></div>
  </div>
+ <div class="card sec" id="dercard" style="display:none"><h3>Derivatives: option chain snapshot (NSE)</h3><div class="grid" id="deriv"></div><p class="note" id="dernote"></p></div>
  <div class="grid sec">
   <div class="card"><h3>Near 52-week high</h3><div class="scroll"><table id="hi52"></table></div></div>
   <div class="card"><h3>Near 52-week low</h3><div class="scroll"><table id="lo52"></table></div></div>
@@ -693,6 +694,15 @@ function liveMovers(L){try{const tm=(L.at||'').replace(/^.*?,\s*/,'');
 let liveTs=0;let lsort='az';function drawStk(){const L=window._L;if(!L||!L.stk)return;let a=L.stk.slice();if(lsort==='up')a.sort((x,y)=>y[2]-x[2]);else if(lsort==='dn')a.sort((x,y)=>x[2]-y[2]);else a.sort((x,y)=>x[0]<y[0]?-1:1);
  tbl('#livestk',['Stock','Price','Change'],a.map(r=>[esc(r[0]),(+r[1]).toLocaleString('en-IN',{minimumFractionDigits:2}),pc(+r[2])]))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lsort]');if(b){lsort=b.dataset.lsort;document.querySelectorAll('[data-lsort]').forEach(x=>x.classList.toggle('on',x===b));drawStk()}});
+function loadDeriv(){if(!window.fetch)return;fetch(RAW+'deriv.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(D=>{if(!D||!D.opt||!D.opt.length)return;
+ const k=n=>n>=1e5?(n/1e5).toFixed(1)+' L':Math.round(n).toLocaleString('en-IN');
+ $('#deriv').innerHTML=D.opt.map(o=>`<div class="card"><b>${esc(o.n)}</b> <span class="note">expiry ${esc(o.exp)}</span><div class="v num" style="font-size:22px">${(o.spot||0).toLocaleString('en-IN')}</div>
+ <p style="margin:6px 0">PCR <b class="num ${o.pcr>=1?'up':'dn'}">${o.pcr}</b> · Max pain <b class="num">${o.pain}</b></p>
+ <p class="note" style="margin:0">Highest call OI (resistance): ${o.ce.map(c=>`<b class="num">${c[0]}</b> (${k(c[1])})`).join(', ')}</p>
+ <p class="note" style="margin:4px 0 0">Highest put OI (support): ${o.pe.map(c=>`<b class="num">${c[0]}</b> (${k(c[1])})`).join(', ')}</p>
+ <p class="note" style="margin:4px 0 0">Change in OI today: calls <span class="num ${o.cchg>=0?'up':'dn'}">${(o.cchg<0?'-':'+')+k(Math.abs(o.cchg))}</span>, puts <span class="num ${o.pchg>=0?'up':'dn'}">${(o.pchg<0?'-':'+')+k(Math.abs(o.pchg))}</span></p></div>`).join('');
+ $('#dernote').textContent='Nearest weekly/monthly expiry from NSE, updated '+D.at+' (about every 3 minutes in market hours). PCR above 1 means more puts than calls open. For information only, not a trading call.';$('#dercard').style.display=''}).catch(()=>{})}
+loadDeriv();setInterval(loadDeriv,60000);
 function loadLive(){if(!window.fetch)return;const use=L=>{if(L&&L.ts&&L.ts>=liveTs){liveTs=L.ts;try{applyLive(L)}catch(e){}}};
  fetch('https://raw.githubusercontent.com/01PEACEFULTRADING/mfs-app/live/live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(use).catch(()=>{});
  fetch(DATA+'live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(use).catch(()=>{})}
@@ -1066,10 +1076,16 @@ const inp=(id,l,v='',t='text',x='')=>`<div class="f"><label for="${id}">${l}</la
 
 function empView(){const b=$('#empbody');const e=me();
  if(store.role!=='emp'||!e){b.innerHTML=`<div class="grid"><div class="card hl"><h3>Employee login</h3><p class="lead">Use your Employee ID and PIN.</p><button class="btn" data-login data-r="emp">Log in</button></div>
-  <form class="card" id="joinf"><h3>New joiner application</h3><p class="note" style="margin-top:0">Fill your details and upload proofs. Mr Kashi verifies them, then your offer letter appears here.</p>
-  <div class="row2">${inp('j_name','Full name','','text','required')}${inp('j_phone','Mobile','','tel','required')}${inp('j_email','Email','','email','required')}${inp('j_pin','Choose a 4-digit PIN','','password','required inputmode="numeric" maxlength="6"')}${inp('j_bank','Bank account and IFSC')}${inp('j_pan','PAN')}${inp('j_aad','Aadhaar (last 4 digits)','','text','maxlength="4"')}${inp('j_exp','Expected monthly salary (₹)','15000','number')}
-  <div class="f"><label for="j_mode">Work preference</label><select id="j_mode"><option>Office + field</option><option>Work from office</option><option>Field / online</option></select></div>
-  <div class="f"><label for="j_docs">Upload PAN, Aadhaar, bank proof, photo</label><input id="j_docs" type="file" multiple accept=".pdf,image/*"></div></div>
+  <form class="card" id="joinf"><h3>Join MFS as a referral partner</h3><p class="note" style="margin-top:0">Freelance work: you refer clients and earn only when the agreed target is achieved. No fixed salary. Fill your profile and upload your documents; Mr Kashi reviews them and, if accepted, your login and terms appear here.</p>
+  <div class="row2">${inp('j_name','Full name','','text','required')}${inp('j_phone','Mobile','','tel','required')}${inp('j_email','Email','','email','required')}${inp('j_pin','Choose a 4-digit PIN','','password','required inputmode="numeric" maxlength="6"')}${inp('j_bank','Bank account and IFSC')}${inp('j_pan','PAN')}${inp('j_aad','Aadhaar (last 4 digits)','','text','maxlength="4"')}${inp('j_city','City / town')}${inp('j_qual','Highest qualification','','text','placeholder="e.g. B.Com, MBA"')}${inp('j_exp','Experience (years, finance or sales)','0','number')}
+  <div class="f"><label for="j_mode">Work type</label><select id="j_mode"><option>Freelance referral partner</option><option>Part-time referral partner</option><option>Full-time (if a role opens)</option></select></div>
+  <div class="f" style="grid-column:1/-1"><label for="j_about">About me (skills, languages, how many people you can reach)</label><textarea id="j_about" rows="3" style="width:100%"></textarea></div>
+  <div class="f"><label for="j_res">Resume</label><input id="j_res" type="file" accept=".pdf,.doc,.docx,image/*"></div>
+  <div class="f"><label for="j_ssc">SSC (10th) certificate</label><input id="j_ssc" type="file" accept=".pdf,image/*"></div>
+  <div class="f"><label for="j_int">Inter (12th) certificate</label><input id="j_int" type="file" accept=".pdf,image/*"></div>
+  <div class="f"><label for="j_deg">Degree certificate</label><input id="j_deg" type="file" accept=".pdf,image/*"></div>
+  <div class="f"><label for="j_docs">Additional certificates (NISM, etc.)</label><input id="j_docs" type="file" multiple accept=".pdf,image/*"></div>
+  <div class="f"><label for="j_photo">Photo</label><input id="j_photo" type="file" accept="image/*"></div></div>
   <button class="btn">Submit for verification</button><p class="note">Preview: details stay on this device. Do not enter real ID numbers here.</p><p class="note up" id="joinok"></p></form></div>`;return}
  if(e.status==='pending'){b.innerHTML=`<div class="card hl"><h3>Hi ${esc(e.name)}, your application is with Mr Kashi</h3><p>${st('Pending verification')} Employee ID <b>${e.id}</b>. Your offer letter will appear here once approved.</p></div>`;return}
  if(e.status==='offered'){b.innerHTML=`<div class="card hl"><h3>Your offer letter is ready</h3><p>${st('offered')} ${esc(e.desig)} · up to ₹${e.target.toLocaleString('en-IN')}/month</p><div class="chips"><button class="chip" data-act="vOffer">View offer letter</button><button class="btn gold" data-act="sendOtp">Accept with email OTP</button></div><div id="otpbox"></div></div>`;return}
@@ -1135,7 +1151,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.lst){H.leads.find(l=>l.id==t.dataset.lst).status=t.value;save()}
  if(t.dataset.pay){H.pay[t.dataset.pay]=t.checked;save()}});
 document.addEventListener('submit',e=>{const f=e.target,v=id=>($('#'+id)||{}).value||'';
- if(f.id==='joinf'){e.preventDefault();const id='E'+String(++H.seq).padStart(3,'0');H.emps[id]={id,pin:v('j_pin'),name:v('j_name'),phone:v('j_phone'),email:v('j_email'),bank:v('j_bank'),pan:v('j_pan'),expect:+v('j_exp'),mode:v('j_mode'),docs:[...$('#j_docs').files].map(x=>x.name),status:'pending',fixed:5000,target:+v('j_exp')||20000,desig:''};save();$('#joinok').textContent=`Submitted. Your Employee ID is ${id}. Log in with it and your PIN to check status.`;return}
+ if(f.id==='joinf'){e.preventDefault();const id='E'+String(++H.seq).padStart(3,'0');H.emps[id]={id,pin:v('j_pin'),name:v('j_name'),phone:v('j_phone'),email:v('j_email'),bank:v('j_bank'),pan:v('j_pan'),city:v('j_city'),qual:v('j_qual'),years:+v('j_exp')||0,about:v('j_about'),mode:v('j_mode'),docs:['j_res','j_ssc','j_int','j_deg','j_docs','j_photo'].flatMap(k=>[...$('#'+k).files].map(x=>x.name)),status:'pending',fixed:0,target:0,desig:'Referral partner'};save();$('#joinok').textContent=`Submitted. Your Employee ID is ${id}. Log in with it and your PIN to check status.`;return}
  if(f.id==='otpf'){e.preventDefault();const E=me();if(v('otpin')===E._otp){E.status='accepted';E.otpAt=new Date().toLocaleString('en-IN');delete E._otp;save();empView()}else $('#otpin').style.borderColor='var(--red)';return}
  if(f.id==='lvf'){e.preventDefault();H.leaves.push({id:Date.now(),emp:store.empId,type:v('lv_t'),from:v('lv_f'),to:v('lv_to'),why:v('lv_w'),status:'Pending'});save();empView();return}
  if(f.id==='ldf'){e.preventDefault();H.leads.push({id:Date.now(),emp:store.empId,name:v('ld_n'),phone:v('ld_p'),prod:v('ld_pr'),next:v('ld_d'),note:v('ld_note'),status:'New'});save();empView();return}
@@ -1173,7 +1189,10 @@ window.fetch&&fetch(DATA+'extra.json',{cache:'no-cache'}).then(r=>r.ok?r.json():
  $('#instb').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')$('#instc').style.display='none';dp=null};
  addEventListener('appinstalled',()=>{$('#instc').style.display='none'})}
 /* CLIENT APP: staff logins hidden, profile photo and dates, avatar */
-const STAFF=/MFSMitraApp\/[\d.]+-(employee|admin)/.test(navigator.userAgent)||/[?&]staff=1/.test(location.search)||store.role==='emp'||store.role==='admin';
+const STAFF=/MFSMitraApp\/[\d.]+-(employee|admin)/.test(navigator.userAgent)||/[?&]staff=1/.test(location.search);
+if(!STAFF&&(store.role==='emp'||store.role==='admin')){delete store.role;delete store.empId;save()}
+const INAPP=!STAFF&&/MFSMitraApp\//.test(navigator.userAgent);
+if(INAPP){document.body.classList.add('inapp');const ac=document.querySelector('#v-home a.card.hl.sec[href="#algo"]');if(ac)ac.remove()}
 if(!STAFF){document.body.classList.add('client');const r=$('#roles');if(r)r.style.display='none';const ap=$('#adprev');if(ap)ap.remove();const fx=()=>{if(/^#(emp|admin)$/.test(location.hash))location.hash='home'};addEventListener('hashchange',fx);fx()}
 const pshow=()=>{const nm=store.uname||(store.user?store.user.split('@')[0]:'');$('#pnm').textContent=nm||'Your profile';$('#pem').textContent=store.user||'Log in to save your details';$('#pav').innerHTML=store.photo?`<img src="${store.photo}" alt="Your photo">`:esc((nm||'?').slice(0,1).toUpperCase());$('#pn').value=store.uname||'';$('#pd').value=store.dob||'';$('#pa').value=store.ann||'';const w=$('#who');if(w&&store.photo&&!w.querySelector('img'))w.insertAdjacentHTML('afterbegin',`<img src="${store.photo}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">`)};
 const _g2=gate;gate=function(){_g2();pshow()};
