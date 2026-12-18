@@ -24,6 +24,9 @@ import android.view.Gravity
 
 // Opens the hosted MFS Money Mitra app full screen. Client, employee and admin apps differ only in START.
 class MainActivity : Activity() {
+    @Deprecated("Android 12 and older")
+    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
+
     private lateinit var web: WebView
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private val pickCode = 41
@@ -42,6 +45,9 @@ class MainActivity : Activity() {
         root.addView(bar, FrameLayout.LayoutParams(-1, 8))
         root.addView(offline, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        // Android 15+ draws apps edge to edge: keep the page clear of the status bar, navigation bar and keyboard.
+        if (Build.VERSION.SDK_INT >= 30) { root.setBackgroundColor(0xFF0F1F3D.toInt()); root.setOnApplyWindowInsetsListener { v, ins -> val b = ins.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.ime() or android.view.WindowInsets.Type.displayCutout()); v.setPadding(b.left, b.top, b.right, b.bottom); android.view.WindowInsets.CONSUMED } }
+        if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { if (web.canGoBack()) web.goBack() else finish() }
 
         with(web.settings) {
             javaScriptEnabled = true
@@ -111,5 +117,4 @@ class MainActivity : Activity() {
     }
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
 }

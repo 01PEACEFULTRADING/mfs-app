@@ -5,13 +5,13 @@ plugins {
 
 android {
     namespace = "com.mallepu.peacefultrading"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.mallepu.peacefultrading"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 12
+        targetSdk = 36
+        versionCode = 13
         versionName = "1.9.0"
     }
 

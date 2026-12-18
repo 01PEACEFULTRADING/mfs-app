@@ -118,12 +118,10 @@ class ConsentActivity : AppCompatActivity() {
         findViewById<View>(R.id.cWa).setOnClickListener { open("https://wa.me/919505789689") }
         findViewById<View>(R.id.cMail).setOnClickListener { open("mailto:peacefultradingbymfs@gmail.com") }
 
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) { override fun handleOnBackPressed() { moveTaskToBack(true) } })
         loadTerms()
     }
 
-    override fun onBackPressed() {
-        moveTaskToBack(true)
-    }
 
     private fun open(u: String) = try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } catch (_: Exception) { }
 

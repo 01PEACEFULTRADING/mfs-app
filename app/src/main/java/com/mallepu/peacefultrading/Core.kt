@@ -33,6 +33,27 @@ class MfsApp : Application(), DefaultLifecycleObserver {
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
         Notif.createChannels(this)
         TickStore.dir = filesDir
+        // Android 15+ draws apps edge to edge: every screen keeps its content clear of the status bar, navigation bar and keyboard.
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(a: android.app.Activity) {
+                val c = a.findViewById<android.view.View>(android.R.id.content) ?: return
+                if (c.getTag(R.id.mfs_insets) != null) return
+                c.setTag(R.id.mfs_insets, true)
+                androidx.core.view.WindowCompat.getInsetsController(a.window, a.window.decorView).isAppearanceLightStatusBars = false
+                c.setBackgroundColor(androidx.core.content.ContextCompat.getColor(a, R.color.brand_deep))
+                androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(c) { v, ins ->
+                    val b = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.ime() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+                    v.setPadding(b.left, b.top, b.right, b.bottom); androidx.core.view.WindowInsetsCompat.CONSUMED
+                }
+                androidx.core.view.ViewCompat.requestApplyInsets(c)
+            }
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
+            override fun onActivityResumed(a: android.app.Activity) {}
+            override fun onActivityPaused(a: android.app.Activity) {}
+            override fun onActivityStopped(a: android.app.Activity) {}
+            override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
+            override fun onActivityDestroyed(a: android.app.Activity) {}
+        })
     }
 
     override fun onStop(owner: LifecycleOwner) {

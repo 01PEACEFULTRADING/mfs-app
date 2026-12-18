@@ -22,7 +22,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: "8.7"
+          gradle-version: "8.14.3"
 
       - name: Logo and app icons from the website
         run: |
@@ -61,12 +61,13 @@ jobs:
       - name: Build APK
         env:
           MFS_KEYSTORE_PASSWORD: ${{ secrets.MFS_KEYSTORE_PASSWORD }}
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        run: gradle :app:assembleRelease :app:bundleClientRelease --no-daemon --stacktrace
 
       - name: Rename APK
         run: |
           cp app/build/outputs/apk/client/release/app-client-release.apk MFS-Peaceful-Trading.apk
           cp app/build/outputs/apk/admin/release/app-admin-release.apk MFS-Admin.apk
+          cp app/build/outputs/bundle/clientRelease/app-client-release.aab MFS-AI-Algo-PlayStore.aab
 
       - uses: actions/upload-artifact@v4
         with:
@@ -74,6 +75,7 @@ jobs:
           path: |
             MFS-Peaceful-Trading.apk
             MFS-Admin.apk
+            MFS-AI-Algo-PlayStore.aab
 
       - name: Publish APK on the Releases download page
         if: github.ref == 'refs/heads/main'

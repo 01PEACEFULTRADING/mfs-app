@@ -6,12 +6,12 @@ plugins {
 // MFS Money Mitra: three installable apps (client, employee, admin) that open the hosted Money Mitra web app.
 android {
     namespace = "com.mallepu.mitra"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.mallepu.mitra"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 5
         versionName = "1.4.0"
         buildConfigField("String", "BASE_URL", "\"https://01peacefultrading.github.io/mfs-app/\"")
