@@ -1,0 +1,10 @@
+name: Stocks fetch test (temporary)
+on:
+  push:
+    branches: ['test-stocks']
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch_stocks.py /tmp/o 6; ls /tmp/o/stocks; head -c 2500 /tmp/o/stocks/3MINDIA.json; echo; python3 -c "import json;d=json.load(open('/tmp/o/stocks/ABB.json'));print({k:d[k] for k in d if k not in ('w',)})"
