@@ -1,7 +1,12 @@
 {
- "updated": "17 Dec 2026",
+ "updated": "18 Dec 2026",
  "source": "FII/DII: exchange provisional data; IPOs: published IPO calendars",
  "fii": [
+  [
+   "17 Dec 2026",
+   1473,
+   1350
+  ],
   [
    "16 Dec 2026",
    1984,
@@ -46,18 +51,13 @@
    "4 Dec 2026",
    -456,
    743
-  ],
-  [
-   "3 Dec 2026",
-   -1096,
-   18
   ]
  ],
  "fii_month": [
   [
-   "Dec 2026 (to 16 Dec)",
-   3541,
-   23606
+   "Dec 2026 (to 17 Dec)",
+   5014,
+   24957
   ],
   [
    "Nov 2026",
@@ -71,48 +71,106 @@
    "2026-12-16",
    "2026-12-18",
    "104–110",
-   "",
-   "2,116"
+   "136",
+   "2,115"
   ],
   [
    "Sillverton Industries",
    "2026-12-16",
    "2026-12-18",
    "68–72",
-   "",
+   "208",
    "425"
+  ],
+  [
+   "Carlsberg India",
+   "2026-12-17",
+   "2026-12-21",
+   "404–425",
+   "35",
+   "3,673"
+  ],
+  [
+   "Hotel Polo Towers",
+   "2026-12-17",
+   "2026-12-21",
+   "255–268",
+   "55",
+   "418"
   ],
   [
    "APPL Containers",
    "2026-12-17",
    "2026-12-21",
    "774–819",
-   "",
+   "18",
    "307"
   ],
   [
    "Ujin Pharma",
    "2026-12-17",
    "2026-12-21",
-   "",
-   "",
-   ""
-  ],
-  [
-   "Carlsberg India",
-   "2026-12-17",
-   "2026-12-21",
-   "",
-   "",
-   ""
+   "145–153",
+   "90",
+   "293"
   ],
   [
    "Anjali Labtech",
    "2026-12-18",
    "2026-12-22",
-   "",
-   "",
+   "512–539",
+   "27",
    "1,225"
+  ],
+  [
+   "Supreet Chemicals",
+   "2026-12-22",
+   "2026-12-24",
+   "134–142",
+   "105",
+   "400"
+  ],
+  [
+   "Krishna Buildspace",
+   "2026-12-22",
+   "2026-12-24",
+   "129–136",
+   "110",
+   "135"
+  ],
+  [
+   "Sagar Defence Engineering",
+   "2026-12-22",
+   "2026-12-24",
+   "93–98",
+   "153",
+   "3,409"
+  ]
+ ],
+ "news": [
+  [
+   "BSE to raise SENSEX and BANKEX options transaction charges and cut equity cash segment fees by 20% from 1 Jan 2027; shares rose about 9%.",
+   "18 Dec"
+  ],
+  [
+   "Welspun Corp's US arm Welspun Tubular won a line pipe supply order worth about ₹2,200 crore.",
+   "18 Dec"
+  ],
+  [
+   "Waaree Energies and Premier Energies fell 7–8% after the PM Surya Ghar portal stopped accepting new applications.",
+   "18 Dec"
+  ],
+  [
+   "KEC International secured new orders worth ₹2,135 crore across its businesses.",
+   "18 Dec"
+  ],
+  [
+   "Capri Global's board approved a QIP allotment of about 15.9 crore shares at ₹220 each, raising about ₹3,500 crore.",
+   "18 Dec"
+  ],
+  [
+   "Tata Motors PV announced price hikes of up to ₹35,000 from 1 January.",
+   "18 Dec"
   ]
  ]
 }
