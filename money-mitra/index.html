@@ -82,7 +82,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </form></div></div>
 
 <style>
-main{padding:18px 0 40px}
+main{padding:18px 0 40px} body.client #rail [data-t=emp],body.client #rail [data-t=admin]{display:none} .av{width:64px;height:64px;border-radius:50%;background:#0b5d3f;color:#fff;display:grid;place-items:center;font:700 26px Outfit,sans-serif;overflow:hidden;flex:none} .av img{width:100%;height:100%;object-fit:cover}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
@@ -173,6 +173,7 @@ td.r,th.r{text-align:right}
   </svg></div>
  </div>
  <a class="card hl sec" href="#algo" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0f7a50"/><rect x="11" y="22" width="5" height="14" rx="1" fill="#7ee2a8"/><rect x="21" y="15" width="5" height="21" rx="1" fill="#7ee2a8"/><rect x="31" y="10" width="5" height="26" rx="1" fill="#f2a516"/></svg><div style="flex:1"><b>Peaceful Trading AI Algo</b><div class="note" style="margin:0">Open your algo dashboard: strategies, positions and wallet.</div></div><span class="btn gold">Open</span></a>
+  <a class="card sec" href="https://mallepufinancialsolutions.com/wallet" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:linear-gradient(135deg,#fff6df,#fffdf6);border:1px solid #f2d58a"><span style="font-size:40px" aria-hidden="true">💰</span><div style="flex:1"><b>Recharge your algo wallet</b><div class="note" style="margin:0">Keep it loaded so your strategies keep running. We alert you 2 days before it runs low. Offer: refer a friend and get ₹500 wallet credit (limited period, T&amp;C apply).</div></div><span class="btn gold">Recharge</span></a>
  <a class="card sec" href="https://oa.zebuetrade.com/?ref=ZR1931" target="_blank" rel="noopener" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border:2px solid var(--leaf)"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="32" rx="6" fill="#0f7a50"/><rect x="10" y="16" width="16" height="3" rx="1.5" fill="#fff"/><rect x="10" y="23" width="24" height="3" rx="1.5" fill="#7ee2a8"/><rect x="10" y="30" width="12" height="3" rx="1.5" fill="#f2a516"/></svg><div style="flex:1"><b>Open your Demat &amp; trading account free</b><div class="note" style="margin:0">Zero account opening charges · ₹20 per executed order · via MFS (Zebu partner)</div></div><span class="btn">Open now</span></a>
  <div class="card hl sec" id="instc" style="display:none;align-items:center;gap:14px;flex-wrap:wrap"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0f7a50"/><circle cx="26" cy="15" r="4" fill="#fff"/><path d="M26 20c-5 0-7 5-7 9l-6 4h26l-6-4c0-4-2-9-7-9z" fill="#fff"/></svg><div style="flex:1;min-width:200px"><b>Install the MFS app on your phone</b><div class="note" id="insttxt" style="margin:0">Opens full screen from your home screen, like any app.</div></div><button class="btn gold" id="instb" style="display:none">Install app</button></div>
  <style>.shop{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}.tile{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 13%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--tc) 30%,var(--line));text-decoration:none;color:inherit;min-height:120px;transition:transform .15s}.tile:hover{transform:translateY(-2px)}.tile .ti{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--tc);color:#fff;margin-bottom:4px}.tile .ti svg{width:28px;height:28px}.tile b{font:600 16px Outfit,sans-serif}.tile small{color:var(--mut);font-size:13px;line-height:1.3}</style>
@@ -410,6 +411,7 @@ td.r,th.r{text-align:right}
 <section class="view" id="v-mf">
  <h1 style="font-size:34px">Mutual funds with MFS</h1>
  <p class="lead">Start a SIP or lumpsum, track every holding, and get help from Mr Kashi, your dedicated MFS expert. AMFI-registered mutual fund distributor, ARN-146610.</p>
+ <a class="card hl" href="my-funds.html" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;margin-bottom:14px"><div style="flex:1"><b style="font-size:20px">See my mutual funds</b><div class="note" style="margin:0">Amount invested, value now, SIPs, family and fund check. Opens with your PIN or fingerprint.</div></div><span class="btn">Open</span></a>
  <div class="grid">
   <div class="card hl"><h3>Start SIP or invest lumpsum</h3><p>Choose a fund category below, then invest through MFS. Your investment is registered under ARN-146610 so MFS services it for you.</p><div class="chips"><a class="btn" id="mfbuy" target="_blank" rel="noopener">Start SIP / Invest</a><a class="btn gold" id="mfcall" target="_blank" rel="noopener">WhatsApp Mr Kashi</a></div><p class="note">Call 9505 789 689. Direct invest links (CAMS / KFintech / MFS portal) go live once added in the admin app.</p></div>
   <div class="card hl"><h3>Is your mutual fund not performing?</h3><p>Share your statement (CAS) and get a free review: which funds are lagging their category, overlap, costs, and what to do next.</p><a class="btn" href="#review">Get free MF review</a></div>
@@ -428,7 +430,7 @@ td.r,th.r{text-align:right}
  <div class="card sec"><h3>All mutual fund houses (AMCs)</h3><p style="margin:6px 0">Aditya Birla Sun Life, Angel One, Axis, Bajaj Finserv, Bandhan, Bank of India, Baroda BNP Paribas, Canara Robeco, Capitalmind, Choice, DSP, Edelweiss, Franklin Templeton, Groww, HDFC, Helios, HSBC, ICICI Prudential, Invesco, ITI, JM Financial, Jio BlackRock, Kotak Mahindra, LIC, Mahindra Manulife, Mirae Asset, Motilal Oswal, Navi, Nippon India, NJ, Old Bridge, PGIM India, PPFAS, Quant, Quantum, Samco, SBI, Shriram, Sundaram, Tata, Taurus, Trust, Unifi, Union, UTI, WhiteOak Capital, Zerodha.</p><p class="note">Search any of their schemes above. Latest official list: <a href="https://www.amfiindia.com/research-information/amc-list" target="_blank" rel="noopener">amfiindia.com</a>.</p></div>
  <div class="card sec"><h3>Fund categories at a glance</h3><div class="scroll"><table id="mfcat" class="stack"></table></div><p class="note">Fund-wise returns, ratings, AUM, fund manager, expense ratio, KIM and SID load from the fund data feed. Taxation as per current Income Tax rules; verify before investing.</p></div>
  <div class="card sec"><h3>Mutual fund taxation</h3><div class="scroll"><table id="mftax" class="stack"></table></div></div>
- <div class="card sec"><h3>Track all your holdings in one place</h3><p>See mutual funds (via CAS from CAMS/KFintech), algo trading results and stocks together in your MFS dashboard.</p><p class="note">Connects once the MFS back-office portal (Investwell / REDVision / similar) API is linked in Phase 3.</p></div>
+
 </section>
 
 <!-- PMS AIF SIF -->
@@ -556,9 +558,14 @@ td.r,th.r{text-align:right}
 <section class="view" id="v-profile">
  <h1 style="font-size:34px">Profile and support</h1>
  <div class="grid sec">
+  <div class="card" id="pcard"><div style="display:flex;gap:14px;align-items:center"><div id="pav" class="av"></div><div><b id="pnm" style="font-size:20px"></b><div class="note" id="pem" style="margin:0"></div></div></div>
+   <div class="chips" style="margin-top:12px"><label class="chip" style="cursor:pointer">📷 Change photo<input type="file" accept="image/*" id="pph" hidden></label><button class="chip" id="prm" type="button">Remove photo</button></div>
+   <div class="row2"><div class="f"><label for="pn">Name</label><input id="pn" autocomplete="name"></div><div class="f"><label for="pd">Date of birth</label><input id="pd" type="date"></div><div class="f"><label for="pa">Wedding anniversary</label><input id="pa" type="date"></div></div>
+   <button class="btn" id="psave" type="button">Save</button><p class="note">Your photo and dates stay on this phone only. We use them for your birthday and anniversary greetings.</p></div>
+  <div class="card"><h3>Passwords and login help</h3><p><b>AI Algo account</b></p><div class="chips"><a class="chip" href="https://mallepufinancialsolutions.com/login">Log in</a><a class="chip" href="https://mallepufinancialsolutions.com/forgot-password">Forgot password</a><a class="chip" href="https://mallepufinancialsolutions.com/register">Open a new account</a></div><p><b>My mutual funds</b></p><div class="chips"><a class="chip" href="my-funds.html">Open my funds</a></div><p class="note">Forgot your funds PIN? Tap "Forgot PIN?" on its PIN screen and we email you a code. Forgot the app PIN? Tap "Forgot PIN?" on the app's lock screen.</p></div>
   <div class="card"><h3>Login and security</h3><p id="plog"></p><p class="note">The installed app adds email OTP, a 4-digit PIN and fingerprint login, limited to 2 devices per account. Algo-trading clients use the same login and terms.</p></div>
-  <div class="card"><h3>Support</h3><p>Call or WhatsApp <b class="num">9505 789 689</b><br>Email <b>peacefultradingbymfs@gmail.com</b></p></div>
-  <div class="card"><h3>Admin preview</h3><p class="note" style="margin-top:0">These switches live in the MFS ADMIN app. Here they only change this preview.</p>
+  <div class="card"><h3>Help and support</h3><p>Call or WhatsApp <b class="num">9505 789 689</b><br>Email <b>peacefultradingbymfs@gmail.com</b></p><div class="chips"><a class="chip" href="tel:+919505789689">📞 Call</a><a class="chip" href="https://wa.me/919505789689?text=Hello%20MFS%2C%20I%20need%20help">💬 WhatsApp</a><a class="chip" href="mailto:peacefultradingbymfs@gmail.com?subject=Help%20from%20MFS%20Mitra">✉️ Email</a></div></div>
+  <div class="card" id="adprev"><h3>Admin preview</h3><p class="note" style="margin-top:0">These switches live in the MFS ADMIN app. Here they only change this preview.</p>
    <label class="chips" style="align-items:center"><input type="checkbox" id="adUnlock"> Unlock all paid features</label>
    <label class="chips" style="align-items:center"><input type="checkbox" disabled> Signals tab (off until RA registration)</label></div>
  </div>
@@ -1165,6 +1172,13 @@ window.fetch&&fetch(DATA+'extra.json',{cache:'no-cache'}).then(r=>r.ok?r.json():
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#instc').style.display='flex';$('#instb').style.display='';$('#insttxt').textContent='Tap Install: the MFS app appears in your app drawer.'});
  $('#instb').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')$('#instc').style.display='none';dp=null};
  addEventListener('appinstalled',()=>{$('#instc').style.display='none'})}
+/* CLIENT APP: staff logins hidden, profile photo and dates, avatar */
+const STAFF=/MFSMitraApp\/[\d.]+-(employee|admin)/.test(navigator.userAgent)||/[?&]staff=1/.test(location.search)||store.role==='emp'||store.role==='admin';
+if(!STAFF){document.body.classList.add('client');const r=$('#roles');if(r)r.style.display='none';const ap=$('#adprev');if(ap)ap.remove();const fx=()=>{if(/^#(emp|admin)$/.test(location.hash))location.hash='home'};addEventListener('hashchange',fx);fx()}
+const pshow=()=>{const nm=store.uname||(store.user?store.user.split('@')[0]:'');$('#pnm').textContent=nm||'Your profile';$('#pem').textContent=store.user||'Log in to save your details';$('#pav').innerHTML=store.photo?`<img src="${store.photo}" alt="Your photo">`:esc((nm||'?').slice(0,1).toUpperCase());$('#pn').value=store.uname||'';$('#pd').value=store.dob||'';$('#pa').value=store.ann||'';const w=$('#who');if(w&&store.photo&&!w.querySelector('img'))w.insertAdjacentHTML('afterbegin',`<img src="${store.photo}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">`)};
+const _g2=gate;gate=function(){_g2();pshow()};
+$('#pph').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,256/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);store.photo=c.toDataURL('image/jpeg',.85);save();gate()};im.src=rd.result};rd.readAsDataURL(f)});
+document.addEventListener('click',e=>{if(e.target.id==='prm'){delete store.photo;save();gate()}if(e.target.id==='psave'){store.uname=$('#pn').value.trim();store.dob=$('#pd').value;store.ann=$('#pa').value;save();gate();e.target.textContent='Saved ✓';setTimeout(()=>e.target.textContent='Save',1500)}});
 gate();
 route();
 }
