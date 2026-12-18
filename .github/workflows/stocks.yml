@@ -1,10 +1,11 @@
 name: Stock pages (Nifty 500 prices, profile, SWOT)
 
 # Builds stocks/<SYMBOL>.json for the Money Mitra stock search after the market closes,
-# plus one midday run. Published to the "stocks" branch (raw.githubusercontent.com).
+# plus runs at 9:45 AM (today's open) and midday. Published to the "stocks" branch (raw.githubusercontent.com).
 on:
   schedule:
     - cron: '50 10 * * 1-5'   # 4:20 PM IST, after the close
+    - cron: '15 4 * * 1-5'    # 9:45 AM IST, today's open
     - cron: '40 6 * * 1-5'    # 12:10 PM IST, midday refresh
   workflow_dispatch:
 
