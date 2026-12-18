@@ -84,7 +84,7 @@ if B is None:
     if syms:
         META.clear()
         RB = spark([x + ".NS" for x in syms])
-        rows = []
+        rows = []; PX = {}
         for x in syms:
             k = x + ".NS"
             if k not in RB: continue
@@ -93,16 +93,18 @@ if B is None:
             m = META.get(k, {})
             vol = m.get("regularMarketVolume") or 0
             rows.append([x, round(p, 2), ch(p, pc)[1], m.get("fiftyTwoWeekHigh"), m.get("fiftyTwoWeekLow"), round(p * vol / 1e7, 1)])
+            PX[x] = [round(p, 2), ch(p, pc)[1], m.get("regularMarketDayHigh"), m.get("regularMarketDayLow"), m.get("fiftyTwoWeekHigh"), m.get("fiftyTwoWeekLow")]
         if len(rows) > 50:
             up = sorted(rows, key=lambda r: -r[2]); adv = sum(1 for r in rows if r[2] > 0); dec = sum(1 for r in rows if r[2] < 0)
             B = {"ts": time.time(), "n": len(rows), "mood": [adv, dec],
                  "gainers": [r[:3] for r in up[:5]], "losers": [r[:3] for r in up[::-1][:5]],
                  "hi52": [[r[0], r[1], r[3]] for r in sorted([r for r in rows if r[3] and r[1] >= 0.98 * r[3]], key=lambda r: r[3] and -r[1] / r[3])[:5]],
                  "lo52": [[r[0], r[1], r[4]] for r in sorted([r for r in rows if r[4] and r[1] <= 1.02 * r[4]], key=lambda r: r[1] / r[4])[:5]],
-                 "active": [[r[0], r[1], r[2], r[5]] for r in sorted(rows, key=lambda r: -r[5])[:5] if r[5] > 0]}
+                 "active": [[r[0], r[1], r[2], r[5]] for r in sorted(rows, key=lambda r: -r[5])[:5] if r[5] > 0], "px": PX}
             json.dump(B, open(bf, "w"))
 if B:
     out["mov"] = {k: B[k] for k in ("n", "mood", "gainers", "losers", "hi52", "lo52", "active")}
+    if B.get("px"): out["px"] = B["px"]
 
 ist = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)
 out["at"] = ist.strftime("%d %b %Y, %I:%M %p IST"); out["ts"] = int(dt.datetime.now(dt.timezone.utc).timestamp())

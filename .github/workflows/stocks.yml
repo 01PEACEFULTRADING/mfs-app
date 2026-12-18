@@ -1,0 +1,34 @@
+name: Stock pages (Nifty 500 prices, profile, SWOT)
+
+# Builds stocks/<SYMBOL>.json for the Money Mitra stock search after the market closes,
+# plus one midday run. Published to the "stocks" branch (raw.githubusercontent.com).
+on:
+  schedule:
+    - cron: '50 10 * * 1-5'   # 4:20 PM IST, after the close
+    - cron: '40 6 * * 1-5'    # 12:10 PM IST, midday refresh
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stocks
+  cancel-in-progress: false
+
+jobs:
+  stocks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build stock pages
+        run: |
+          mkdir -p out && python3 tools/fetch_stocks.py out
+      - name: Publish to the stocks branch
+        run: |
+          cd out
+          git init -q -b stocks
+          git config user.name "MFS Bot"
+          git config user.email "peacefultradingbymfs@gmail.com"
+          git add -A && git commit -q -m "stocks $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" stocks
