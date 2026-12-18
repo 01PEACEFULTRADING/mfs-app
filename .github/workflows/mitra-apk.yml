@@ -2,7 +2,7 @@ name: Build MFS Mitra APKs (client, employee, admin)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'test-*']
     paths: ['mitra/**', '.github/workflows/mitra-apk.yml']
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: "8.7"
+          gradle-version: "8.14.3"
       - name: Permanent signing key
         env:
           KS_B64: ${{ secrets.MFS_KEYSTORE_B64 }}
@@ -32,17 +32,33 @@ jobs:
       - name: Build the three APKs
         env:
           MFS_KEYSTORE_PASSWORD: ${{ secrets.MFS_KEYSTORE_PASSWORD }}
-        run: gradle :mitra:assembleRelease --no-daemon --stacktrace
+        run: gradle :mitra:assembleRelease :mitra:bundleClientRelease --no-daemon --stacktrace
       - name: Rename
         run: |
           cp mitra/build/outputs/apk/client/release/mitra-client-release.apk MFS-Mitra.apk
           cp mitra/build/outputs/apk/employee/release/mitra-employee-release.apk MFS-Mitra-Employee.apk
           cp mitra/build/outputs/apk/admin/release/mitra-admin-release.apk MFS-Mitra-Admin.apk
+          cp mitra/build/outputs/bundle/clientRelease/mitra-client-release.aab MFS-Mitra-PlayStore.aab
       - uses: actions/upload-artifact@v4
         with:
           name: MFS-Mitra-APKs
-          path: MFS-Mitra*.apk
+          path: MFS-Mitra*
+      - name: Test version for the owner only (test branches)
+        if: startsWith(github.ref, 'refs/heads/test-')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-mitra-v1.0.${{ github.run_number }}
+          name: TEST ONLY MFS Mitra v1.0.${{ github.run_number }} (owner check before release)
+          body: |
+            Test version for the owner. Install MFS-Mitra.apk on your phone to check it.
+            MFS-Mitra-PlayStore.aab is the file for Google Play Console.
+          files: |
+            MFS-Mitra.apk
+            MFS-Mitra-PlayStore.aab
+          prerelease: true
+          make_latest: false
       - name: Publish on the Releases download page
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: mitra-v1.0.${{ github.run_number }}

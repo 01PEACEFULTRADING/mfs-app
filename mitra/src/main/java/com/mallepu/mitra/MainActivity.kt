@@ -25,9 +25,10 @@ import android.view.Gravity
 // Opens the hosted MFS Money Mitra app full screen. Client, employee and admin apps differ only in START.
 class MainActivity : Activity() {
     @Deprecated("Android 12 and older")
-    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
+    override fun onBackPressed() { if (!lock.isShown && web.canGoBack()) web.goBack() else super.onBackPressed() }
 
     private lateinit var web: WebView
+    private lateinit var lock: AppLock
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private val pickCode = 41
 
@@ -47,7 +48,7 @@ class MainActivity : Activity() {
         setContentView(root)
         // Android 15+ draws apps edge to edge: keep the page clear of the status bar, navigation bar and keyboard.
         if (Build.VERSION.SDK_INT >= 30) { root.setBackgroundColor(0xFF0F1F3D.toInt()); root.setOnApplyWindowInsetsListener { v, ins -> val b = ins.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.ime() or android.view.WindowInsets.Type.displayCutout()); v.setPadding(b.left, b.top, b.right, b.bottom); android.view.WindowInsets.CONSUMED } }
-        if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { if (web.canGoBack()) web.goBack() else finish() }
+        if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { if (!lock.isShown && web.canGoBack()) web.goBack() else finish() }
 
         with(web.settings) {
             javaScriptEnabled = true
@@ -87,7 +88,16 @@ class MainActivity : Activity() {
         }
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl(BuildConfig.BASE_URL + BuildConfig.START)
+        lock = AppLock(this, root) {
+            CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush()
+            android.webkit.WebStorage.getInstance().deleteAllData(); web.clearCache(true); web.clearHistory()
+            web.loadUrl(BuildConfig.BASE_URL + BuildConfig.START)
+        }
+        lock.show()
     }
+
+    override fun onStop() { super.onStop(); lock.away() }
+    override fun onStart() { super.onStart(); if (::lock.isInitialized) lock.back() }
 
     // Fingerprint / face for the Mutual Funds tab. It only tells the page yes or no; nothing else is shared.
     inner class BioBridge {
@@ -116,5 +126,4 @@ class MainActivity : Activity() {
         else super.onActivityResult(requestCode, resultCode, data)
     }
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }
-    @Deprecated("Deprecated in Java")
 }

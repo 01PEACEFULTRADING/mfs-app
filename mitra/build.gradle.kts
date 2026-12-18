@@ -12,8 +12,8 @@ android {
         applicationId = "com.mallepu.mitra"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.5.0"
         buildConfigField("String", "BASE_URL", "\"https://01peacefultrading.github.io/mfs-app/\"")
     }
 
