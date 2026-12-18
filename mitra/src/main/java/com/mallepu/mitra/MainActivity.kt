@@ -29,6 +29,7 @@ class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private lateinit var lock: AppLock
+    private val tabs = Tabs(this) { url -> web.loadUrl(url) }
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private val pickCode = 41
 
@@ -42,9 +43,15 @@ class MainActivity : Activity() {
             text = "No internet connection.\nPlease connect and reopen MFS Mitra.\n\nHelp: 9505 789 689"
             gravity = Gravity.CENTER; textSize = 17f; visibility = View.GONE; setPadding(48, 48, 48, 48)
         }
-        root.addView(web, FrameLayout.LayoutParams(-1, -1))
-        root.addView(bar, FrameLayout.LayoutParams(-1, 8))
-        root.addView(offline, FrameLayout.LayoutParams(-1, -1))
+        // page area on top, the client app's tab bar below; the lock screen covers both
+        val page = FrameLayout(this)
+        page.addView(web, FrameLayout.LayoutParams(-1, -1))
+        page.addView(bar, FrameLayout.LayoutParams(-1, 8))
+        page.addView(offline, FrameLayout.LayoutParams(-1, -1))
+        val col = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+        col.addView(page, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        if (BuildConfig.TABS) col.addView(tabs.build(), android.widget.LinearLayout.LayoutParams(-1, -2))
+        root.addView(col, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
         // Android 15+ draws apps edge to edge: keep the page clear of the status bar, navigation bar and keyboard.
         if (Build.VERSION.SDK_INT >= 30) { root.setBackgroundColor(0xFF0F1F3D.toInt()); root.setOnApplyWindowInsetsListener { v, ins -> val b = ins.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.ime() or android.view.WindowInsets.Type.displayCutout()); v.setPadding(b.left, b.top, b.right, b.bottom); android.view.WindowInsets.CONSUMED } }
@@ -74,7 +81,8 @@ class MainActivity : Activity() {
                 // WhatsApp, phone, email and other sites open in their own apps
                 return try { startActivity(Intent(Intent.ACTION_VIEW, u)); true } catch (e: Exception) { true }
             }
-            override fun onPageFinished(view: WebView, url: String) { bar.visibility = View.GONE; offline.visibility = View.GONE }
+            override fun onPageFinished(view: WebView, url: String) { bar.visibility = View.GONE; offline.visibility = View.GONE; tabs.mark(url) }
+            override fun doUpdateVisitedHistory(view: WebView, url: String, reload: Boolean) { tabs.mark(url) }
             override fun onReceivedError(view: WebView, code: Int, desc: String?, url: String?) {
                 if (url == null || url.startsWith(BuildConfig.BASE_URL)) offline.visibility = View.VISIBLE
             }

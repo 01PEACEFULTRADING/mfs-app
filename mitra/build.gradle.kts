@@ -24,6 +24,7 @@ android {
             applicationId = "com.mallepu.mitra"
             resValue("string", "app_name", "MFS Mitra")
             buildConfigField("String", "START", "\"#home\"")
+            buildConfigField("boolean", "TABS", "true")
         }
         create("employee") {
             dimension = "role"
@@ -31,6 +32,7 @@ android {
             versionNameSuffix = "-employee"
             resValue("string", "app_name", "MFS Mitra Employee")
             buildConfigField("String", "START", "\"#emp\"")
+            buildConfigField("boolean", "TABS", "false")
         }
         create("admin") {
             dimension = "role"
@@ -38,6 +40,7 @@ android {
             versionNameSuffix = "-admin"
             resValue("string", "app_name", "MFS Mitra Admin")
             buildConfigField("String", "START", "\"#admin\"")
+            buildConfigField("boolean", "TABS", "false")
         }
     }
 
