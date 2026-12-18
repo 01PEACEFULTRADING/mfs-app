@@ -51,12 +51,14 @@ class MutualFundsActivity : AppCompatActivity() {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             runOnUiThread { startActivity(Intent.createChooser(send, "Share or save statement").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
         }
-        @JavascriptInterface fun hasBio(): Boolean =
+        @JavascriptInterface fun hasBio(): Boolean = (application as? MfsApp)?.unlocked == true ||
             BiometricManager.from(this@MutualFundsActivity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
 
         @JavascriptInterface fun askBio() {
             runOnUiThread {
                 fun done(ok: Boolean) { web.evaluateJavascript("window.mfsBio&&window.mfsBio($ok)", null) }
+                // the app was already opened with PIN or fingerprint: no second prompt
+                if ((application as? MfsApp)?.unlocked == true) { done(true); return@runOnUiThread }
                 BiometricPrompt(this@MutualFundsActivity, ContextCompat.getMainExecutor(this@MutualFundsActivity),
                     object : BiometricPrompt.AuthenticationCallback() {
                         override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = done(true)

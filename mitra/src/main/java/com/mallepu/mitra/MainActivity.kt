@@ -112,7 +112,7 @@ class MainActivity : Activity() {
         lock.show()
     }
 
-    override fun onStop() { super.onStop(); lock.away() }
+    override fun onStop() { super.onStop(); lock.away(); CookieManager.getInstance().flush() }
     override fun onStart() { super.onStart(); if (::lock.isInitialized) lock.back() }
 
     // Fingerprint / face for the Mutual Funds tab. It only tells the page yes or no; nothing else is shared.
@@ -128,14 +128,18 @@ class MainActivity : Activity() {
                 .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
             runOnUiThread { startActivity(android.content.Intent.createChooser(send, "Share or save statement").addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
         }
-        @JavascriptInterface fun hasBio(): Boolean =
-            Build.VERSION.SDK_INT >= 28 && packageManager.hasSystemFeature("android.hardware.fingerprint")
+        // the app itself is opened with PIN or fingerprint, so My Funds can use that unlock (client app)
+        @JavascriptInterface fun hasBio(): Boolean = BuildConfig.TABS ||
+            (Build.VERSION.SDK_INT >= 28 && packageManager.hasSystemFeature("android.hardware.fingerprint"))
 
         @JavascriptInterface fun askBio() {
             runOnUiThread {
                 val ours = web.url?.startsWith(BuildConfig.BASE_URL) == true
                 fun done(ok: Boolean) { web.evaluateJavascript("window.mfsBio&&window.mfsBio($ok)", null) }
-                if (!ours || Build.VERSION.SDK_INT < 28) { done(false); return@runOnUiThread }
+                if (!ours) { done(false); return@runOnUiThread }
+                // one unlock for the whole app: the client already opened MFS Mitra with PIN or fingerprint
+                if (BuildConfig.TABS && !lock.isShown) { done(true); return@runOnUiThread }
+                if (Build.VERSION.SDK_INT < 28) { done(false); return@runOnUiThread }
                 BiometricPrompt.Builder(this@MainActivity)
                     .setTitle("Open my mutual funds")
                     .setNegativeButton("Use PIN", mainExecutor) { _, _ -> done(false) }
