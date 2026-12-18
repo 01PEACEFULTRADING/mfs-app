@@ -5,6 +5,8 @@ plugins {
 
 // MFS Money Mitra: three installable apps (client, employee, admin) that open the hosted Money Mitra web app.
 android {
+    // the same phone-friendly scripts the AI Algo app uses for the algo portal
+    sourceSets["main"].assets.srcDirs("src/main/assets", "../app/src/main/assets")
     namespace = "com.mallepu.mitra"
     compileSdk = 36
 

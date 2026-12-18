@@ -30,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var lock: AppLock
     private val tabs = Tabs(this) { url -> web.loadUrl(url) }
+    private val algo = AlgoBar(this) { url -> web.loadUrl(url) }
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private val pickCode = 41
 
@@ -50,7 +51,10 @@ class MainActivity : Activity() {
         page.addView(offline, FrameLayout.LayoutParams(-1, -1))
         val col = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
         col.addView(page, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
-        if (BuildConfig.TABS) col.addView(tabs.build(), android.widget.LinearLayout.LayoutParams(-1, -2))
+        if (BuildConfig.TABS) {
+            col.addView(algo.build(), android.widget.LinearLayout.LayoutParams(-1, -2))
+            col.addView(tabs.build(), android.widget.LinearLayout.LayoutParams(-1, -2))
+        }
         root.addView(col, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
         // Android 15+ draws apps edge to edge: keep the page clear of the status bar, navigation bar and keyboard.
@@ -78,11 +82,15 @@ class MainActivity : Activity() {
                 val inside = setOf(home, "mallepufinancialsolutions.com", "www.mallepufinancialsolutions.com", "mallepu-admin.tradetron.tech")
                 val h = u.host ?: ""
                 if (h in inside || h.endsWith(".tradetron.tech") || h == "tradetron.tech" || h.endsWith(".mallepufinancialsolutions.com")) return false
+                // broker login and token pages opened from the algo portal stay inside the app, like the AI Algo app
+                val fromAlgo = (view.url ?: "").contains("mallepufinancialsolutions.com")
+                val ext = h.contains("whatsapp") || h == "wa.me" || h.contains("play.google") || h.contains("youtube") || h.contains("youtu.be")
+                if (fromAlgo && req.isForMainFrame && (u.scheme == "https" || u.scheme == "http") && !ext) return false
                 // WhatsApp, phone, email and other sites open in their own apps
                 return try { startActivity(Intent(Intent.ACTION_VIEW, u)); true } catch (e: Exception) { true }
             }
-            override fun onPageFinished(view: WebView, url: String) { bar.visibility = View.GONE; offline.visibility = View.GONE; tabs.mark(url) }
-            override fun doUpdateVisitedHistory(view: WebView, url: String, reload: Boolean) { tabs.mark(url) }
+            override fun onPageFinished(view: WebView, url: String) { bar.visibility = View.GONE; offline.visibility = View.GONE; tabs.mark(url); algo.inject(view, url) }
+            override fun doUpdateVisitedHistory(view: WebView, url: String, reload: Boolean) { tabs.mark(url); algo.mark(url) }
             override fun onReceivedError(view: WebView, code: Int, desc: String?, url: String?) {
                 if (url == null || url.startsWith(BuildConfig.BASE_URL)) offline.visibility = View.VISIBLE
             }
