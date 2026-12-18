@@ -117,6 +117,17 @@ class MainActivity : Activity() {
 
     // Fingerprint / face for the Mutual Funds tab. It only tells the page yes or no; nothing else is shared.
     inner class BioBridge {
+        /** My Funds statement: saves the PDF and opens the share sheet (WhatsApp, Gmail, Drive, Files...). */
+        @JavascriptInterface fun sharePdf(name: String, b64: String) {
+            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "-").take(80).let { if (it.endsWith(".pdf")) it else "$it.pdf" }
+            val f = java.io.File(ShareFiles.dir(this@MainActivity), safe)
+            f.writeBytes(android.util.Base64.decode(b64, android.util.Base64.DEFAULT))
+            val u = ShareFiles.uri(this@MainActivity, safe)
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("application/pdf")
+                .putExtra(android.content.Intent.EXTRA_STREAM, u).putExtra(android.content.Intent.EXTRA_SUBJECT, "Mutual fund statement")
+                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            runOnUiThread { startActivity(android.content.Intent.createChooser(send, "Share or save statement").addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+        }
         @JavascriptInterface fun hasBio(): Boolean =
             Build.VERSION.SDK_INT >= 28 && packageManager.hasSystemFeature("android.hardware.fingerprint")
 

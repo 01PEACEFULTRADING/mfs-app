@@ -41,6 +41,16 @@ class MutualFundsActivity : AppCompatActivity() {
     }
 
     inner class Bridge {
+        /** My Funds statement: saves the PDF and opens the share sheet. */
+        @JavascriptInterface fun sharePdf(name: String, b64: String) {
+            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "-").take(80).let { if (it.endsWith(".pdf")) it else "$it.pdf" }
+            val f = java.io.File(ShareFiles.dir(this@MutualFundsActivity), safe)
+            f.writeBytes(android.util.Base64.decode(b64, android.util.Base64.DEFAULT))
+            val send = Intent(Intent.ACTION_SEND).setType("application/pdf")
+                .putExtra(Intent.EXTRA_STREAM, ShareFiles.uri(this@MutualFundsActivity, safe)).putExtra(Intent.EXTRA_SUBJECT, "Mutual fund statement")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            runOnUiThread { startActivity(Intent.createChooser(send, "Share or save statement").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+        }
         @JavascriptInterface fun hasBio(): Boolean =
             BiometricManager.from(this@MutualFundsActivity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
 
