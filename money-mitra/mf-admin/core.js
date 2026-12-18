@@ -66,7 +66,7 @@ C.position = (h, asOf) => { const lots = [], gains = [], flows = []; let div = 0
       if (i >= 0) lots.splice(i, 1); else { let q = u; for (let j = lots.length - 1; j >= 0 && q > 1e-6; j--) { const k = Math.min(q, lots[j].u); lots[j].u -= k; q -= k; } }
       if (t.t !== 'DR' && t.t !== 'B') flows.push([t.d, a]); }
     else if (!inward && !t.x) { let q = u; const px = u ? a / u : t.p;
-      for (const l of lots) { if (q <= 1e-6) break; if (l.u <= 1e-9) continue; const k = Math.min(q, l.u); l.u -= k; q -= k; gains.push({ bd: l.d, sd: t.d, u: k, c: k * l.p, v: k * px, n: t.n, t: t.t }); }
+      for (const l of lots) { if (q <= 1e-6) break; if (l.u <= 1e-9) continue; const k = Math.min(q, l.u); l.u -= k; q -= k; if (t.t !== 'TO') gains.push({ bd: l.d, sd: t.d, u: k, c: k * l.p, v: k * px, n: t.n, t: t.t }); }
       if (q > .001) short += q; flows.push([t.d, a]); }
     else { let q = u; for (let j = gains.length - 1; j >= 0 && q > 1e-6; j--) { const g = gains[j]; if (g.u > q + .002) continue; lots.push({ d: g.bd, u: g.u, p: g.u ? g.c / g.u : 0, o: g.u }); q -= g.u; gains.splice(j, 1); } lots.sort((a, b) => a.d < b.d ? -1 : 1); flows.push([t.d, -a]); } }
   const live = lots.filter(l => l.u > 1e-6), units = live.reduce((s, l) => s + l.u, 0), cost = live.reduce((s, l) => s + l.u * l.p, 0);

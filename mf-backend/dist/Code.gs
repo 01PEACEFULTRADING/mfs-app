@@ -66,7 +66,7 @@ C.position = (h, asOf) => { const lots = [], gains = [], flows = []; let div = 0
       if (i >= 0) lots.splice(i, 1); else { let q = u; for (let j = lots.length - 1; j >= 0 && q > 1e-6; j--) { const k = Math.min(q, lots[j].u); lots[j].u -= k; q -= k; } }
       if (t.t !== 'DR' && t.t !== 'B') flows.push([t.d, a]); }
     else if (!inward && !t.x) { let q = u; const px = u ? a / u : t.p;
-      for (const l of lots) { if (q <= 1e-6) break; if (l.u <= 1e-9) continue; const k = Math.min(q, l.u); l.u -= k; q -= k; gains.push({ bd: l.d, sd: t.d, u: k, c: k * l.p, v: k * px, n: t.n, t: t.t }); }
+      for (const l of lots) { if (q <= 1e-6) break; if (l.u <= 1e-9) continue; const k = Math.min(q, l.u); l.u -= k; q -= k; if (t.t !== 'TO') gains.push({ bd: l.d, sd: t.d, u: k, c: k * l.p, v: k * px, n: t.n, t: t.t }); }
       if (q > .001) short += q; flows.push([t.d, a]); }
     else { let q = u; for (let j = gains.length - 1; j >= 0 && q > 1e-6; j--) { const g = gains[j]; if (g.u > q + .002) continue; lots.push({ d: g.bd, u: g.u, p: g.u ? g.c / g.u : 0, o: g.u }); q -= g.u; gains.splice(j, 1); } lots.sort((a, b) => a.d < b.d ? -1 : 1); flows.push([t.d, -a]); } }
   const live = lots.filter(l => l.u > 1e-6), units = live.reduce((s, l) => s + l.u, 0), cost = live.reduce((s, l) => s + l.u * l.p, 0);
@@ -202,6 +202,8 @@ if (typeof module !== 'undefined') module.exports = { Zip: Zip, dbfRows: dbfRows
    No Google services here, so it can be tested on a computer. */
 var MF = (function () {
   var C = typeof Core !== 'undefined' ? Core : require('./Core.js'), M = {};
+  /* When CAMS says a folio holds fewer units than its transactions under this ARN add up to (units moved to another distributor, or transmitted), one "Transfer out" entry, marked adj, brings it to CAMS's balance. Made again from scratch each time a balance file comes. */
+  M.settle = function (db, H) { H.tx = (H.tx || []).filter(function (t) { return !t.adj; }); var cb = H.cb; if (!cb || cb.u == null || !cb.d) return; var last = H.tx.reduce(function (m, t) { return t.d > m ? t.d : m; }, ''); if (last > cb.d) return; var u = C.position(H, cb.d).units, df = u - Number(cb.u); if (df <= 0.01) return; var n = db.nav[H.scheme], p = n && C.navAt(n.pts, cb.d); p = p ? Number(p[1]) || 0 : 0; H.tx.push({ d: cb.d, t: 'TO', u: -Math.round(df * 1000) / 1000, a: -Math.round(df * p * 100) / 100, p: p, n: 'BAL' + cb.d, adj: 1 }); };
   M.empty = function () { return { client: {}, hold: {}, sip: {}, nav: {}, lead: {}, misc: {} }; };
   /* Adds one file's rows. The same file can be added again: nothing is counted twice. */
   M.merge = function (db, type, R, rta) { var pan = {}, nm = {}, fol = {}, r = { tx: 0, dup: 0, clients: 0, sips: 0, rows: R.length }, id; for (id in db.client) { var c = db.client[id]; if (c.pan) pan[c.pan] = id; var n = C.norm(c.name); if (!nm[n] || !c.pan) nm[n] = id; } for (id in db.hold) { var k = C.folioKey(db.hold[id].folio); (fol[k] = fol[k] || []).push(id); }
@@ -212,7 +214,7 @@ var MF = (function () {
     R.forEach(function (x) { var id, h; if (type === 'trx') { id = hold(x, 1); if (!id) return; h = db.hold[id]; if (!seen[id]) { seen[id] = {}; h.tx.forEach(function (t) { seen[id][sig(t)] = 1; }); } if (seen[id][sig(x.tx)]) { r.dup++; return; } seen[id][sig(x.tx)] = 1; h.tx.push(x.tx); r.tx++; if (x.isin) h.isin = x.isin; }
       if (type === 'folio') { var cid = cli(x); if (!cid) return; var c = db.client[cid];['mobile', 'email', 'dob'].forEach(function (f) { if (x[f]) c[f] = x[f]; }); if (x.kyc) c.kyc = x.kyc; (x.scheme ? [hold(x)] : fol[C.folioKey(x.folio)] || []).forEach(function (i) { if (!i) return; h = db.hold[i]; if (x.nominee) h.nom = x.nominee; if (x.joint) h.jn = x.joint; if (x.cbal != null && x.scheme) h.cb = { u: x.cbal, d: x.adate }; }); }
       if (type === 'sip') { var ci = cli(x); if (!ci) return; id = 'p' + C.hash([C.folioKey(x.folio), C.norm(x.scheme), x.ref || x.s + x.amt, x.k].join('|')); if (!db.sip[id]) r.sips++; db.sip[id] = { cid: ci, k: x.k, amt: x.amt, s: x.s, e: x.e, cease: x.cease, freq: x.freq, day: x.day, folio: x.folio, scheme: x.scheme }; }
-      if (type === 'aum') { id = hold(x, x.name ? 1 : 0); if (id) db.hold[id].cb = { u: x.cbal, d: x.adate }; } });
+      if (type === 'aum') { id = hold(x, x.name ? 1 : 0); if (id) { var H = db.hold[id]; H.cb = { u: x.cbal, d: x.adate }; M.settle(db, H); } } });
     return r; };
   M.file = function (db, grid, rta) { var h = C.headRow(grid), head = grid[h].map(String), type = C.detect(head); if (['trx', 'folio', 'sip', 'aum'].indexOf(type) < 0) return { type: type || 'not known', skipped: 1 }; var map = C.mapFor(type, head), miss = C.TYPES[type].need.filter(function (f) { return map[f] < 0; }); if (miss.length) return { type: type, skipped: 1, why: 'missing columns: ' + miss.join(', ') }; var p = C.parse(type, grid.slice(h + 1), map, rta), o = M.merge(db, type, p.out, rta); o.type = type; o.bad = p.bad.length; o.badWhy = p.bad.length ? p.bad[0].why : ''; return o; };
   M.schemes = function (db) { var s = {}; for (var i in db.hold) s[db.hold[i].scheme] = db.hold[i].isin || ''; return s; };
