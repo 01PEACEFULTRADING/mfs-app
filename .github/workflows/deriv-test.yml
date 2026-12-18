@@ -1,0 +1,10 @@
+name: Derivatives fetch test (temporary)
+on:
+  push:
+    branches: ['test-deriv']
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: timeout 120 python3 tools/fetch_deriv.py /tmp/d.json; cat /tmp/d.json || true
