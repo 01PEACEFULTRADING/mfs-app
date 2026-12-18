@@ -7,4 +7,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/fetch_stocks.py /tmp/o 6; ls /tmp/o/stocks; head -c 2500 /tmp/o/stocks/3MINDIA.json; echo; python3 -c "import json;d=json.load(open('/tmp/o/stocks/ABB.json'));print({k:d[k] for k in d if k not in ('w',)})"
+      - run: python3 tools/fetch_stocks.py /tmp/o 18; ls /tmp/o/stocks | head -30; python3 -c "import json;d=json.load(open('/tmp/o/stocks/NIFTY50.json'));print({k:d[k] for k in d if k!='d'});print(d['d'][-3:])"; python3 -c "import json;d=json.load(open('/tmp/o/stocks/360ONE.json'));print(d['o'],d['pc'],d['rg'],d['d'][-2:],len(json.dumps(d)))"

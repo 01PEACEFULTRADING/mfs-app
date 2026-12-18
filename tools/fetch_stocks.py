@@ -39,10 +39,20 @@ def universe():
     return rows
 
 
+IDX = [("NIFTY50", "Nifty 50", "^NSEI"), ("SENSEX", "Sensex", "^BSESN"), ("BANKNIFTY", "Bank Nifty", "^NSEBANK"),
+       ("FINNIFTY", "Nifty Fin Service", "NIFTY_FIN_SERVICE.NS"), ("MIDCAP100", "Nifty Midcap 100", "NIFTY_MIDCAP_100.NS"),
+       ("SMALLCAP100", "Nifty Smallcap 100", "^CNXSC"), ("NIFTYNEXT50", "Nifty Next 50", "^NSMIDCP"), ("NIFTYIT", "Nifty IT", "^CNXIT"),
+       ("NIFTYAUTO", "Nifty Auto", "^CNXAUTO"), ("NIFTYPHARMA", "Nifty Pharma", "^CNXPHARMA"), ("NIFTYFMCG", "Nifty FMCG", "^CNXFMCG"),
+       ("NIFTYMETAL", "Nifty Metal", "^CNXMETAL"), ("NIFTYPSUBANK", "Nifty PSU Bank", "^CNXPSUBANK"), ("NIFTYREALTY", "Nifty Realty", "^CNXREALTY"),
+       ("NIFTYENERGY", "Nifty Energy", "^CNXENERGY"), ("INDIAVIX", "India VIX", "^INDIAVIX")]
+YSYM = {k: y for k, _, y in IDX}
+
+
 def chart(sym):
-    j = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}.NS?range=1y&interval=1d"))
+    y = YSYM.get(sym) or sym + ".NS"
+    j = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(y)}?range=1y&interval=1d"))
     r = j["chart"]["result"][0]; m = r["meta"]; q = r["indicators"]["quote"][0]
-    pts = [(t, c, h, lo) for t, c, h, lo in zip(r["timestamp"], q["close"], q["high"], q["low"]) if c]
+    pts = [(t, c, h, lo, o, v) for t, c, h, lo, o, v in zip(r["timestamp"], q["close"], q["high"], q["low"], q["open"], q.get("volume") or [0] * len(q["close"])) if c]
     return m, pts
 
 
@@ -63,7 +73,9 @@ def yq(sym):
     r = (j.get("quoteSummary", {}).get("result") or [{}])[0]
     v = lambda mod, k: ((r.get(mod) or {}).get(k) or {}).get("raw") if isinstance((r.get(mod) or {}).get(k), dict) else (r.get(mod) or {}).get(k)
     ap = r.get("assetProfile") or {}
-    return {"about": (ap.get("longBusinessSummary") or "")[:900], "sector": ap.get("sector"), "industry": ap.get("industry"),
+    about = ap.get("longBusinessSummary") or ""
+    if len(about) > 700: about = about[:700].rsplit(". ", 1)[0] + "."
+    return {"about": about, "sector": ap.get("sector"), "industry": ap.get("industry"),
             "web": ap.get("website"), "emp": ap.get("fullTimeEmployees"), "city": ap.get("city"),
             "mcap": v("price", "marketCap") or v("summaryDetail", "marketCap"), "pe": v("summaryDetail", "trailingPE"),
             "pb": v("defaultKeyStatistics", "priceToBook"), "dy": v("summaryDetail", "dividendYield"), "beta": v("summaryDetail", "beta"),
@@ -125,35 +137,46 @@ def swot(d):
     return {"S": S[:4], "W": W[:4], "O": O[:4], "T": T[:4]}
 
 
+def rng(pts, days):
+    t0 = pts[-1][0] - days * 86400
+    P = [x for x in pts if x[0] >= t0]
+    if not P: return None
+    return [round(max(x[2] or x[1] for x in P), 2), round(min(x[3] or x[1] for x in P), 2)]
+
+
 def one(sym, name, ind):
     m, pts = chart(sym)
+    isidx = sym in YSYM
     p = m.get("regularMarketPrice") or pts[-1][1]
-    pc = m.get("chartPreviousClose") or m.get("previousClose") or (pts[-2][1] if len(pts) > 1 else None)
+    pc = pts[-2][1] if len(pts) > 1 else m.get("previousClose")
     closes = [c for _, c, *_ in pts]
     import statistics
     dr = [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes))]
     vol = round(statistics.pstdev(dr) * (252 ** 0.5) * 100, 1) if len(dr) > 20 else None
-    weekly = [[dt.datetime.utcfromtimestamp(t).strftime("%Y-%m-%d"), round(c, 2)] for i, (t, c, *_) in enumerate(pts) if i % 5 == 0 or i == len(pts) - 1]
+    rd = lambda x: round(x, 2) if x else x
+    daily = [[dt.datetime.fromtimestamp(t, dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d"), rd(o or c), rd(h or c), rd(lo or c), rd(c), int(v or 0)] for t, c, h, lo, o, v in pts]
     dma = lambda n: round(sum(closes[-n:]) / n, 2) if len(closes) >= n else None
     d = {"s": sym, "n": name, "ind": ind, "p": round(p, 2), "pc": round(pc, 2) if pc else None,
          "ch": round((p / pc - 1) * 100, 2) if pc else None,
-         "dh": m.get("regularMarketDayHigh"), "dl": m.get("regularMarketDayLow"),
-         "h52": round(max(h for *_, h, _ in pts if h), 2), "l52": round(min(lo for *_, lo in pts if lo), 2),
+         "dh": m.get("regularMarketDayHigh") or rd(pts[-1][2]), "dl": m.get("regularMarketDayLow") or rd(pts[-1][3]), "o": rd(pts[-1][4]),
+         "rg": {k: rng(pts, n) for k, n in (("1W", 7), ("1M", 30), ("3M", 91), ("6M", 182), ("1Y", 365))}, "idx": 1 if isidx else 0,
+         "h52": rng(pts, 366)[0], "l52": rng(pts, 366)[1],
          "r": {"1W": ret(pts, 7), "1M": ret(pts, 30), "3M": ret(pts, 91), "6M": ret(pts, 182), "1Y": ret(pts, 365)},
-         "dma50": dma(50), "dma200": dma(200), "vol": vol, "w": weekly,
-         "at": dt.datetime.utcfromtimestamp(m.get("regularMarketTime") or pts[-1][0]).strftime("%Y-%m-%d %H:%M")}
+         "dma50": dma(50), "dma200": dma(200), "vol": vol, "d": daily,
+         "at": dt.datetime.fromtimestamp(m.get("regularMarketTime") or pts[-1][0], dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d %H:%M")}
     f = {}
+    if isidx:
+        d["f"] = f; d["swot"] = None
+        return d
     try: f.update({k: v for k, v in yq(sym).items() if v not in (None, "")})
     except Exception as e: print("yq", sym, type(e).__name__)
-    try: f.update({k: v for k, v in nse(sym).items() if v not in (None, "")})
-    except Exception as e: print("nse", sym, type(e).__name__)
     d["f"] = f
     d["swot"] = swot(d)
     return d
 
 
 def main():
-    U = universe()
+    U = [[k, n, "Index"] for k, n, _ in IDX] + universe()
     if LIMIT: U = U[:LIMIT]
     os.makedirs(os.path.join(OUT, "stocks"), exist_ok=True)
     ok = 0
