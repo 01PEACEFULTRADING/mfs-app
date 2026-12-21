@@ -1025,13 +1025,16 @@ object CrmEngine {
         if (web == null) return 0
         val fresh = CrmStore.markSeen(c, web.map { it.key })
         val byKey = web.associateBy { it.key }
+        WelcomeMail.sync(c, web, fresh.toSet())
         fresh.mapNotNull { byKey[it] }.take(10).forEachIndexed { i, p ->
             val nm = p.name
             val text = "🎉 $nm just joined MFS" + (if (p.mobile.isNotBlank()) " · ${p.mobile}" else "") + (if (p.email.isNotBlank()) "\n${p.email}" else "") +
                 "\nTap to send the welcome / congratulations email."
-            val open = if (p.email.isNotBlank()) Welcome.intent(nm, p.email) else Intent(c, CrmActivity::class.java)
+            val auto = p.email.isNotBlank() && WelcomeMail.sent(c, p.key)
+            val open = if (p.email.isNotBlank() && !auto) Welcome.intent(nm, p.email) else Intent(c, CrmActivity::class.java)
             if (p.email.isNotBlank()) CrmStore.markWelcomed(c, p.key)
-            notify(c, 700 + (p.key.hashCode() and 0xFFF), "🆕 New client onboarded: $nm", text, open)
+            notify(c, 700 + (p.key.hashCode() and 0xFFF), "🆕 New client onboarded: $nm",
+                if (auto) text.replace("Tap to send the welcome / congratulations email.", "✉️ Welcome email sent automatically (English, Telugu, Hindi).") else text, open)
         }
         return fresh.size
     }
@@ -1134,5 +1137,40 @@ Beware of fraud: MFS never asks for your passwords, OTPs or money in a personal 
     fun open(c: Context, name: String, email: String) {
         try { c.startActivity(intent(name, email).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         catch (_: Exception) { android.widget.Toast.makeText(c, "No email app found", android.widget.Toast.LENGTH_LONG).show() }
+    }
+}
+
+
+/**
+ * Automatic emails through the MFS email system (Google Apps Script in the owner's account):
+ * new website sign-ups get the welcome email at once (English, Telugu, Hindi), and every algo client
+ * gets the monthly risk and responsibilities reminder. The first sync only lists existing users (no email).
+ */
+object WelcomeMail {
+    private const val URL = "https://script.google.com/macros/s/AKfycbwzlAgba4t6gS1NBU0bGa9jmz-Xcb-LxKYLTrqXN7V7TxE64gWxgDmFK5X5f31nYflP/exec"
+    private fun prefs(c: Context) = c.getSharedPreferences("mfs_welcome_auto", Context.MODE_PRIVATE)
+    fun sent(c: Context, key: String) = prefs(c).getBoolean("s_$key", false)
+
+    fun sync(c: Context, web: List<CrmPerson>, fresh: Set<String>) {
+        if (!BuildConfig.IS_ADMIN || BuildConfig.ALGO_KEY.isBlank()) return
+        val first = !prefs(c).getBoolean("listed", false)
+        val send = if (first) web else web.filter { it.key in fresh }
+        if (send.isEmpty()) return
+        val list = org.json.JSONArray()
+        send.forEach { p -> list.put(org.json.JSONObject().put("id", p.key).put("name", p.name).put("email", p.email).put("mobile", p.mobile).put("joined", p.joined)) }
+        val body = org.json.JSONObject().put("a", "algo").put("k", BuildConfig.ALGO_KEY).put("quiet", first).put("list", list).toString()
+        try {
+            val con = (java.net.URL(URL).openConnection() as java.net.HttpURLConnection).apply {
+                requestMethod = "POST"; doOutput = true; connectTimeout = 20000; readTimeout = 60000
+                setRequestProperty("Content-Type", "text/plain;charset=utf-8")
+            }
+            con.outputStream.use { it.write(body.toByteArray()) }
+            val txt = con.inputStream.bufferedReader().use { it.readText() }
+            if (txt.contains("\"ok\":true") || txt.contains("added")) {
+                val e = prefs(c).edit().putBoolean("listed", true)
+                if (!first) send.filter { it.email.isNotBlank() }.forEach { e.putBoolean("s_${it.key}", true) }
+                e.apply()
+            }
+        } catch (_: Exception) { /* tried again on the next check */ }
     }
 }
