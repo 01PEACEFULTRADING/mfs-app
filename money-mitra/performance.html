@@ -31,6 +31,11 @@ svg text{font-family:inherit}
 .caution{background:#fdecea;border:2px solid #d93025;border-left-width:8px;border-radius:16px;padding:14px 16px;margin-bottom:14px;color:#5f1410;box-shadow:0 4px 18px rgba(217,48,37,.12)}
 .caution .ct{font-weight:800;font-size:16px;color:#b3261e;letter-spacing:.2px;margin-bottom:6px}
 .caution ul{margin:0;padding-left:20px}.caution li{font-size:14.5px;font-weight:600;line-height:1.55;margin:5px 0}.caution b{color:#7a1a14}
+.cmp{min-width:640px}.cmp td,.cmp th{vertical-align:top;text-align:left}.cmp td:first-child{font-weight:700}
+.cmp .hl{background:#eef2ff}
+.ill{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.6}
+.steps{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6}.steps li{margin:4px 0}
+.risk{background:#fdecea;border:1px solid #f3b4ae;border-radius:14px;padding:10px 14px;margin-top:12px;font-size:13.5px;line-height:1.55;color:#5f1410}
 .legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:12px;color:var(--muted)}.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
 </style>
 </head>
@@ -51,7 +56,9 @@ svg text{font-family:inherit}
   </div>
   <div class="card"><div class="tabs" id="tabs"></div></div>
   <div id="main"></div>
+  <div class="card" id="glance"></div>
   <div class="card" id="others"></div>
+  <div class="card" id="compare"></div>
   <div class="disc"><b>Important:</b> These are <b>paper-trading (simulated) results</b>, valued mark-to-market, with data till the previous trading day. They are shared only for education and understanding of how the strategies behave. Past performance does not guarantee future returns; live results can differ due to real execution, slippage and charges. This is not investment advice or a recommendation. We are not SEBI-registered research analysts or investment advisers. Please speak with a certified financial adviser before any investment decision.</div>
   <p class="note" id="upd"></p>
 </div>
@@ -107,13 +114,13 @@ function render(){
   if(b) verdict+=` Over the same days the ${st.index} index moved ${pct(b.chg)}, while this strategy returned ${pct(ret)} on capital.`;
   document.getElementById('main').innerHTML=`
   <div class="card"><div class="head"><div><div class="note">${st.mode} trading · capital ${inr(C)} · since ${fmtD(st.from)}</div><h3 style="margin:4px 0 0;font-size:19px">${st.name}</h3></div>
-  <div style="text-align:right"><div class="big ${cls(s.total)}">${inr(s.total)}</div><span class="pill ${cls(ret)}">${pct(ret)} on capital</span></div></div>
+  <div style="text-align:right"><div class="big ${cls(s.total)}">${inr(s.total)}</div><span class="pill ${cls(ret)}">${pct(ret)} on capital</span> <span class="pill dn">Max drawdown ${ddp.toFixed(2)}%</span></div></div>
   <div class="grid">
-   <div class="k"><span>Max drawdown</span><b class="dn">${inr(s.dd)} (${ddp.toFixed(2)}%)</b></div>
+   <div class="k"><span>Max drawdown (fall from peak)</span><b class="dn">${ddp.toFixed(2)}% · ${inr(s.dd)}</b></div>
    <div class="k"><span>Winning days</span><b>${s.wins} of ${s.traded} (${wr.toFixed(0)}%)</b></div>
    <div class="k"><span>Avg profit day / loss day</span><b><span class="up">${inr(s.avgW)}</span> / <span class="dn">${inr(s.avgL)}</span></b></div>
-   <div class="k"><span>Best day</span><b class="up">${isFinite(s.best.p)?inr(s.best.p)+' · '+fmtD(s.best.d):'–'}</b></div>
-   <div class="k"><span>Worst day</span><b class="dn">${isFinite(s.worst.p)?inr(s.worst.p)+' · '+fmtD(s.worst.d):'–'}</b></div>
+   <div class="k"><span>Best day</span><b class="up">${isFinite(s.best.p)?pct(s.best.p/C*100)+' · '+inr(s.best.p)+' · '+fmtD(s.best.d):'–'}</b></div>
+   <div class="k"><span>Worst day</span><b class="dn">${isFinite(s.worst.p)?pct(s.worst.p/C*100)+' · '+inr(s.worst.p)+' · '+fmtD(s.worst.d):'–'}</b></div>
    <div class="k"><span>${st.index} index, same days</span><b class="${b?cls(b.chg):''}">${b?pct(b.chg):'updating…'}</b></div>
   </div>
   <div class="verdict" style="background:${improving?'var(--upbg)':'var(--dnbg)'};color:${improving?'#0b6e3d':'#a3241c'}">${verdict}</div></div>
@@ -128,6 +135,62 @@ function render(){
    ${s.eq.slice().reverse().map((e,i,a)=>{const p=s.days[s.days.length-1-i].p;return `<tr><td>${fmtD(e.d)}</td><td class="${cls(p)}">${inr(p)}</td><td class="${cls(e.c)}">${inr(e.c)}</td><td class="${cls(e.c)}">${pct(e.c/C*100)}</td></tr>`}).join('')}</table></div>`;
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i==cur));
 }
+function weeksBetween(a,b){return Math.max(1,Math.round((new Date(b)-new Date(a))/864e5/7))}
+function renderGlance(){
+  const rows=P.strategies.map((st,i)=>{const s=stats(st),C=st.capital;return{st,i,s,ret:s.total/C*100,ddp:s.dd/C*100,wr:s.traded?s.wins/s.traded*100:0}});
+  document.getElementById('glance').innerHTML=`<h3>All strategies at a glance (in %)</h3>
+  <div style="overflow:auto"><table><tr><th>Strategy</th><th>Capital</th><th>Period</th><th>Return on capital</th><th>Max drawdown</th><th>Worst day</th><th>Winning days</th></tr>
+  ${rows.map(r=>`<tr style="cursor:pointer" onclick="cur=${r.i};render();scrollTo({top:0,behavior:'smooth'})"><td>${r.st.name.replace('MFS ','')}</td><td>${inr(r.st.capital)}</td><td>${fmtD(r.s.days[0].d)} – ${fmtD(r.s.days[r.s.days.length-1].d)}</td><td class="${cls(r.ret)}"><b>${pct(r.ret)}</b></td><td class="dn"><b>${r.ddp.toFixed(2)}%</b></td><td class="dn">${isFinite(r.s.worst.p)?pct(r.s.worst.p/r.st.capital*100):'–'}</td><td>${r.wr.toFixed(0)}%</td></tr>`).join('')}</table></div>
+  <p class="note"><b>Max drawdown</b> = the biggest fall from a high point of the running total, as a % of capital. It shows how much the account went down before it recovered (or has not yet recovered). Paper trading, before fees and charges. Periods are short (a few weeks), so these are <b>not yearly returns</b>.</p>`;
+}
+function renderCompare(){
+  const all=P.strategies.map(st=>{const s=stats(st);return{st,s,ret:s.total/st.capital*100,ddp:s.dd/st.capital*100,wd:isFinite(s.worst.p)?s.worst.p/st.capital*100:0}});
+  const lo=Math.min(...all.map(a=>a.ret)),hi=Math.max(...all.map(a=>a.ret));
+  const W=all.reduce((a,b)=>b.ddp<a.ddp?b:a),ddp=W.ddp,wdW=Math.min(...all.map(a=>a.wd));
+  const wk=Math.max(...all.map(a=>weeksBetween(a.s.days[0].d,a.s.days[a.s.days.length-1].d)));
+  const port=500000,alloc=port*0.10;
+  const ddAmt=alloc*ddp/100,worstAmt=alloc*wdW/100;
+  document.getElementById('compare').innerHTML=`<h3>💡 FD, mutual funds, NCDs, shares — and where intraday fits</h3>
+  <p style="font-size:14px;line-height:1.6;margin:0 0 10px">Every option below does a different job. Safe options protect your money; long-term options grow it slowly; intraday trading is a <b>high-risk</b> option where the result changes every day. A simple comparison:</p>
+  <div style="overflow:auto"><table class="cmp"><tr><th>Option</th><th>Typical return (approx.)</th><th>Risk</th><th>Can it lose money?</th><th>Good for</th></tr>
+   <tr><td>Bank FD</td><td>About 6.5–7% a year (SBI: 6.50–6.75%, Dec 2026)</td><td>Very low</td><td>Practically no</td><td>Safety, emergency money</td></tr>
+   <tr><td>Debt mutual funds</td><td>About 6–8% a year</td><td>Low</td><td>Small falls possible</td><td>Parking money for 1–3 years</td></tr>
+   <tr><td>NCDs (company bonds)</td><td>About 8–11% a year</td><td>Low to medium</td><td>Yes, if the company defaults — higher rate = higher risk</td><td>Fixed income</td></tr>
+   <tr><td>Equity mutual funds / Nifty 50</td><td>Historically about 10–13% a year over 7+ years</td><td>Medium</td><td>Yes, in the short term (falls of 20–40% have happened)</td><td>Long-term wealth</td></tr>
+   <tr><td>Shares (holding)</td><td>Depends fully on the stock</td><td>Medium to high</td><td>Yes</td><td>Long-term wealth</td></tr>
+   <tr class="hl"><td>Intraday / algo trading (our strategies)</td><td><b>No fixed return.</b> Our ${all.length} strategies: from <b class="${cls(lo)}">${pct(lo)}</b> to <b class="${cls(hi)}">${pct(hi)}</b> in up to ${wk} weeks of paper trading. Biggest drawdown: <b class="dn">${ddp.toFixed(2)}%</b></td><td><b>Very high</b></td><td><b>Yes — every day can be a profit or a loss</b></td><td>Only a small part of capital</td></tr>
+  </table></div>
+  <p class="note">FD, debt fund and NCD figures are yearly. The strategy figures are for a few weeks only and is <b>not a yearly return</b>; one good or bad month changes it a lot.</p>
+
+  <h3 style="margin-top:16px">Why only 5–10% of your capital?</h3>
+  <p style="font-size:14px;line-height:1.6;margin:0">Keep most of your money in FD, mutual funds and long-term shares. Use only a small part — <b>5–10%</b> — for intraday. Then even a bad period hurts the small part, not your whole savings.</p>
+  <div class="ill">Example: total savings <b>${inr(port)}</b> → 10% for intraday = <b>${inr(alloc)}</b>, the other <b>${inr(port-alloc)}</b> stays in FD / MF / shares.<br>
+   If the intraday part had the same fall as the biggest drawdown among our strategies so far (${W.st.name.replace('MFS ','')}) (<b class="dn">${ddp.toFixed(2)}%</b>), the loss would be about <b class="dn">${inr(ddAmt)}</b> — only <b class="dn">${(ddAmt/port*100).toFixed(2)}%</b> of your total savings.<br>
+   The worst single day among our strategies so far would be about <b class="dn">${inr(worstAmt)}</b> on that amount.
+   <br><span class="note">Future falls can be bigger than these. This is only an illustration from past paper results.</span></div>
+
+  <h3 style="margin-top:16px">Have shares or mutual funds? They can work as margin</h3>
+  <p style="font-size:14px;line-height:1.6;margin:0">Many brokers let you <b>pledge</b> the shares or mutual funds you already hold. You keep owning them (dividends and long-term growth stay with you), and the broker gives a trading limit (collateral margin) against them, after a haircut. Holdings that are just sitting can support your trading limit.</p>
+  <div class="risk"><b>Know the risks before you pledge:</b>
+   <ul class="steps" style="font-size:13.5px">
+    <li>Pledging does <b>not</b> make losses smaller. Any trading loss must be paid in <b>cash</b>. If you don't, the broker can <b>sell your pledged shares</b>.</li>
+    <li>If the market falls, your holdings fall <b>and</b> your trading limit shrinks at the same time.</li>
+    <li>For F&amp;O, exchanges need at least <b>50% of margin in cash</b>, and many brokers ask for cash to buy options. Brokers may charge interest on collateral used. Check your broker's rules.</li>
+   </ul></div>
+
+  <h3 style="margin-top:16px">Can intraday make money when the market falls?</h3>
+  <p style="font-size:14px;line-height:1.6;margin:0">Yes, it <b>can</b>. An intraday strategy can take trades in both directions, so a falling day is not automatically a losing day. But a falling or very volatile market can also bring losses. It is a possibility, not a promise.</p>
+
+  <h3 style="margin-top:16px">A simple, careful way to try it</h3>
+  <ol class="steps">
+   <li>Keep your emergency money and long-term investments as they are.</li>
+   <li>Decide your intraday amount — not more than 5–10% of your capital — and also decide the <b>most you are ready to lose</b> with it.</li>
+   <li>Start with the smallest capital option and watch it for at least 2–3 months before adding more.</li>
+   <li>If you pledge holdings, keep enough cash ready for daily losses.</li>
+   <li>Talk to a certified financial adviser before deciding.</li>
+  </ol>
+  <div class="risk"><b>Reality check:</b> SEBI studies found that more than <b>7 out of 10</b> individual intraday traders in the cash market (FY23) and about <b>9 out of 10</b> individual F&amp;O traders (FY22–FY24) lost money. Trade only with money you can afford to lose.</div>`;
+}
 async function init(){
   const v='?v='+Date.now();
   P=await fetch('data/performance.json'+v).then(r=>r.json());
@@ -136,6 +199,7 @@ async function init(){
   document.getElementById('tabs').innerHTML=P.strategies.map((s,i)=>`<button class="tab" onclick="cur=${i};render()">${s.name.replace('MFS ','')}</button>`).join('');
   render();
   document.getElementById('others').innerHTML=`<h3>Other strategies (summary)</h3><table><tr><th>Strategy</th><th>Period</th><th>P&L</th><th>% capital</th></tr>${P.summary_only.map(o=>`<tr><td>${o.name}</td><td>${o.window}</td><td class="${cls(o.pnl)}"><b>${inr(o.pnl)}</b></td><td class="${cls(o.pnl)}">${o.capital?pct(o.pnl/o.capital*100):'–'}</td></tr>`).join('')}</table>`;
+  renderGlance();renderCompare();
   document.getElementById('upd').textContent='Data till '+new Date(P.updated+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})+' · '+P.basis;
 }
 init();
