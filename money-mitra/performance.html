@@ -28,6 +28,9 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:8px 6px
 .note{font-size:12px;color:var(--muted);line-height:1.5}
 svg text{font-family:inherit}
 .disc{background:#fff8e1;border:1px solid #f2d57c;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.55}
+.caution{background:#fdecea;border:2px solid #d93025;border-left-width:8px;border-radius:16px;padding:14px 16px;margin-bottom:14px;color:#5f1410;box-shadow:0 4px 18px rgba(217,48,37,.12)}
+.caution .ct{font-weight:800;font-size:16px;color:#b3261e;letter-spacing:.2px;margin-bottom:6px}
+.caution ul{margin:0;padding-left:20px}.caution li{font-size:14.5px;font-weight:600;line-height:1.55;margin:5px 0}.caution b{color:#7a1a14}
 .legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:12px;color:var(--muted)}.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
 </style>
 </head>
@@ -37,6 +40,15 @@ svg text{font-family:inherit}
   <small>PEACEFUL TRADING BY MFS · day-wise, week-wise and month-wise results with drawdown and index comparison</small>
 </header>
 <div class="wrap">
+  <div class="caution" role="note">
+    <div class="ct">⚠️ CAUTION — PLEASE READ BEFORE YOU LOOK AT THE RESULTS</div>
+    <ul>
+      <li><b>Past returns do not guarantee future returns.</b></li>
+      <li><b>Back-tested results, paper-trading results and live-trading results are all different from each other.</b> The results on this page are paper trading (simulated orders).</li>
+      <li><b>If 100 clients run the same strategy, all 100 results will be different.</b> Losses can be smaller or bigger, and profits can be bigger or smaller. No two results will match exactly.</li>
+      <li><b>Do not expect the same result next month.</b> It may be more, it may be less, or it may be a loss.</li>
+    </ul>
+  </div>
   <div class="card"><div class="tabs" id="tabs"></div></div>
   <div id="main"></div>
   <div class="card" id="others"></div>
