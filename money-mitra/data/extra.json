@@ -1,7 +1,17 @@
 {
- "updated": "18 Dec 2026",
+ "updated": "21 Dec 2026",
  "source": "FII/DII: exchange provisional data; IPOs: published IPO calendars",
  "fii": [
+  [
+   "21 Dec 2026",
+   -9430,
+   7655
+  ],
+  [
+   "18 Dec 2026",
+   4126,
+   -151
+  ],
   [
    "17 Dec 2026",
    1473,
@@ -41,23 +51,13 @@
    "8 Dec 2026",
    -10230,
    14879
-  ],
-  [
-   "7 Dec 2026",
-   684,
-   3345
-  ],
-  [
-   "4 Dec 2026",
-   -456,
-   743
   ]
  ],
  "fii_month": [
   [
-   "Dec 2026 (to 17 Dec)",
-   5014,
-   24957
+   "Dec 2026 (to 21 Dec)",
+   -290,
+   32461
   ],
   [
    "Nov 2026",
@@ -72,7 +72,7 @@
    "2026-12-18",
    "104–110",
    "136",
-   "2,115"
+   "2,116"
   ],
   [
    "Sillverton Industries",
@@ -145,32 +145,40 @@
    "93–98",
    "153",
    "3,409"
+  ],
+  [
+   "Transline Technologies",
+   "2026-12-28",
+   "2026-12-30",
+   "",
+   "",
+   ""
   ]
  ],
  "news": [
   [
-   "BSE to raise SENSEX and BANKEX options transaction charges and cut equity cash segment fees by 20% from 1 Jan 2027; shares rose about 9%.",
-   "18 Dec"
+   "Sterling and Wilson Renewable Energy won two domestic orders worth over ₹2,520 crore, including a ₹2,410 crore 600 MW solar project.",
+   "21 Dec"
   ],
   [
-   "Welspun Corp's US arm Welspun Tubular won a line pipe supply order worth about ₹2,200 crore.",
-   "18 Dec"
+   "Adani Enterprises: about 3.5% stake (≈₹10,682 crore) changed hands in a block deal at ₹2,250; shares fell.",
+   "21 Dec"
   ],
   [
-   "Waaree Energies and Premier Energies fell 7–8% after the PM Surya Ghar portal stopped accepting new applications.",
-   "18 Dec"
+   "Bosch received BSE and NSE approval for its 3-for-1 bonus issue of 44.2 crore shares.",
+   "21 Dec"
   ],
   [
-   "KEC International secured new orders worth ₹2,135 crore across its businesses.",
-   "18 Dec"
+   "Bharat Petroleum received five show-cause notices from Tamil Nadu's commercial taxes department seeking penalties totalling ₹3,306 crore.",
+   "21 Dec"
   ],
   [
-   "Capri Global's board approved a QIP allotment of about 15.9 crore shares at ₹220 each, raising about ₹3,500 crore.",
-   "18 Dec"
+   "Lupin agreed to sell its entire stake in Brazil's Medquimica to Biolab Farma Genericos for $40 million (about ₹370 crore).",
+   "21 Dec"
   ],
   [
-   "Tata Motors PV announced price hikes of up to ₹35,000 from 1 January.",
-   "18 Dec"
+   "Belrise Industries' board approved acquiring Audeline Investments for €90 million (about ₹898 crore) to enter aerospace and defence.",
+   "21 Dec"
   ]
  ]
 }
