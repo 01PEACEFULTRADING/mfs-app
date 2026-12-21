@@ -1222,7 +1222,7 @@ const _gate=gate;gate=function(){_gate();const w=$('#who');if(store.role==='emp'
 document.addEventListener('click',e=>{if(e.target.id==='lout2'||e.target.id==='lout'){delete store.role;delete store.empId;save();gate();empView();adView()}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='emp')empView();if(h==='admin')adView()});
 empView();adView();
-loadLive();setInterval(loadLive,30000);loadPosts();setInterval(loadPosts,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
+loadLive();setInterval(loadLive,15000);loadPosts();setInterval(loadPosts,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
 window.fetch&&fetch(DATA+'market.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(D=>{try{applyMarket(D);fii('d')}catch(e){}}).catch(()=>{});
 renderIPO();
 /* Daily extras written by the evening job: FII/DII, IPOs, stocks in news */

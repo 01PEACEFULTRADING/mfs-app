@@ -74,5 +74,5 @@ jobs:
               git push -q -f origin live && git update-ref -d HEAD 2>/dev/null; git rm -r -q --cached . 2>/dev/null
               echo "pushed at $now"
             fi
-            sleep 55
+            sleep 15
           done
