@@ -1,7 +1,12 @@
 {
- "updated": "21 Dec 2026",
+ "updated": "22 Dec 2026",
  "source": "FII/DII: exchange provisional data; IPOs: published IPO calendars",
  "fii": [
+  [
+   "22 Dec 2026",
+   -2534,
+   3331
+  ],
   [
    "21 Dec 2026",
    -9430,
@@ -46,18 +51,13 @@
    "9 Dec 2026",
    3412,
    -654
-  ],
-  [
-   "8 Dec 2026",
-   -10230,
-   14879
   ]
  ],
  "fii_month": [
   [
-   "Dec 2026 (to 21 Dec)",
-   -290,
-   32461
+   "Dec 2026 (to 22 Dec)",
+   -2824,
+   35792
   ],
   [
    "Nov 2026",
@@ -66,22 +66,6 @@
   ]
  ],
  "ipo": [
-  [
-   "Svatantra Microfin",
-   "2026-12-16",
-   "2026-12-18",
-   "104–110",
-   "136",
-   "2,116"
-  ],
-  [
-   "Sillverton Industries",
-   "2026-12-16",
-   "2026-12-18",
-   "68–72",
-   "208",
-   "425"
-  ],
   [
    "Carlsberg India",
    "2026-12-17",
@@ -150,35 +134,35 @@
    "Transline Technologies",
    "2026-12-28",
    "2026-12-30",
-   "",
-   "",
-   ""
+   "252–265",
+   "56",
+   "429"
   ]
  ],
  "news": [
   [
-   "Sterling and Wilson Renewable Energy won two domestic orders worth over ₹2,520 crore, including a ₹2,410 crore 600 MW solar project.",
-   "21 Dec"
+   "Garden Reach Shipbuilders emerged as preferred bidder for 22 interceptor boats for the Coast Guard, estimated at ₹1,029 crore.",
+   "22 Dec"
   ],
   [
-   "Adani Enterprises: about 3.5% stake (≈₹10,682 crore) changed hands in a block deal at ₹2,250; shares fell.",
-   "21 Dec"
+   "Park Medi World's board approved raising up to ₹1,500 crore through a QIP.",
+   "22 Dec"
   ],
   [
-   "Bosch received BSE and NSE approval for its 3-for-1 bonus issue of 44.2 crore shares.",
-   "21 Dec"
+   "NLC India Renewables signed two 25-year PPAs with GUVNL for 1,200 MW (900 MW solar, 300 MW wind).",
+   "22 Dec"
   ],
   [
-   "Bharat Petroleum received five show-cause notices from Tamil Nadu's commercial taxes department seeking penalties totalling ₹3,306 crore.",
-   "21 Dec"
+   "Atlanta Electricals won a ₹296.5 crore APTRANSCO order for 21 auto transformers.",
+   "22 Dec"
   ],
   [
-   "Lupin agreed to sell its entire stake in Brazil's Medquimica to Biolab Farma Genericos for $40 million (about ₹370 crore).",
-   "21 Dec"
+   "Sudarshan Chemical's board will meet on 24 Dec to consider a share buyback proposal.",
+   "22 Dec"
   ],
   [
-   "Belrise Industries' board approved acquiring Audeline Investments for €90 million (about ₹898 crore) to enter aerospace and defence.",
-   "21 Dec"
+   "Shree Renuka Sugars reported a ransomware cyber incident; shares fell sharply.",
+   "22 Dec"
   ]
  ]
 }
