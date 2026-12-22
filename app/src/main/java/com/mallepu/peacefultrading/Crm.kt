@@ -643,6 +643,13 @@ class CrmActivity : SimpleScreen() {
         row2.addView(small("📊 Today's results") { startActivity(Intent(this, CrmResultsActivity::class.java)) })
         row2.addView(small("🔄 Sync") { sync() })
         row2.addView(small("💾 Backup") { CrmContact.share(this, "MFS CRM backup ${CrmDate.today()}\n" + CrmStore.backupText(this)) })
+        row2.addView(small(if (WelcomeMail.hasKey(this)) "✉️ Auto email ✓" else "✉️ Auto email: set key") {
+            val e = EditText(this).apply { hint = "Paste the email key"; setSingleLine(); setPadding(dp(20), dp(12), dp(20), dp(12)) }
+            MaterialAlertDialogBuilder(this).setTitle("Automatic welcome emails")
+                .setMessage("Paste the key once. Then every new website sign-up gets the welcome email automatically (English, Telugu, Hindi).")
+                .setView(e).setPositiveButton("Save") { _, _ -> WelcomeMail.setKey(this, e.text.toString()); render() }
+                .setNegativeButton("Cancel", null).show()
+        })
         header.addView(row2)
 
         if (queue.isNotEmpty() && qIndex < queue.size) {
@@ -1150,15 +1157,19 @@ object WelcomeMail {
     private const val URL = "https://script.google.com/macros/s/AKfycbwzlAgba4t6gS1NBU0bGa9jmz-Xcb-LxKYLTrqXN7V7TxE64gWxgDmFK5X5f31nYflP/exec"
     private fun prefs(c: Context) = c.getSharedPreferences("mfs_welcome_auto", Context.MODE_PRIVATE)
     fun sent(c: Context, key: String) = prefs(c).getBoolean("s_$key", false)
+    /** the key is typed once in the admin app (never built into the app file, which could be shared) */
+    private fun key(c: Context) = prefs(c).getString("k", "").orEmpty()
+    fun hasKey(c: Context) = key(c).length >= 20
+    fun setKey(c: Context, k: String) { prefs(c).edit().putString("k", k.trim().filter { it.isLetterOrDigit() || it == '-' || it == '_' }).apply() }
 
     fun sync(c: Context, web: List<CrmPerson>, fresh: Set<String>) {
-        if (!BuildConfig.IS_ADMIN || BuildConfig.ALGO_KEY.isBlank()) return
+        if (!BuildConfig.IS_ADMIN || !hasKey(c)) return
         val first = !prefs(c).getBoolean("listed", false)
         val send = if (first) web else web.filter { it.key in fresh }
         if (send.isEmpty()) return
         val list = org.json.JSONArray()
         send.forEach { p -> list.put(org.json.JSONObject().put("id", p.key).put("name", p.name).put("email", p.email).put("mobile", p.mobile).put("joined", p.joined)) }
-        val body = org.json.JSONObject().put("a", "algo").put("k", BuildConfig.ALGO_KEY).put("quiet", first).put("list", list).toString()
+        val body = org.json.JSONObject().put("a", "algo").put("k", key(c)).put("quiet", first).put("list", list).toString()
         try {
             val con = (java.net.URL(URL).openConnection() as java.net.HttpURLConnection).apply {
                 requestMethod = "POST"; doOutput = true; connectTimeout = 20000; readTimeout = 60000

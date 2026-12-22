@@ -61,7 +61,6 @@ jobs:
       - name: Build APK
         env:
           MFS_KEYSTORE_PASSWORD: ${{ secrets.MFS_KEYSTORE_PASSWORD }}
-          ALGO_KEY: ${{ secrets.ALGO_KEY }}
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK

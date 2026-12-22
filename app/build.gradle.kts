@@ -22,15 +22,12 @@ android {
             dimension = "role"
             applicationId = "com.mallepu.peacefultrading"
             buildConfigField("boolean", "IS_ADMIN", "false")
-            buildConfigField("String", "ALGO_KEY", "\"\"")
         }
         create("admin") {
             dimension = "role"
             applicationId = "com.mallepu.peacefultrading.admin"
             versionNameSuffix = "-admin"
             buildConfigField("boolean", "IS_ADMIN", "true")
-            // key for the MFS email system (welcome + monthly emails); from the GitHub secret ALGO_KEY
-            buildConfigField("String", "ALGO_KEY", "\"" + (System.getenv("ALGO_KEY") ?: "").filter { it.isLetterOrDigit() || it == '-' || it == '_' } + "\"")
         }
     }
 
