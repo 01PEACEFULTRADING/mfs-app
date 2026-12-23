@@ -1,7 +1,12 @@
 {
- "updated": "22 Dec 2026",
+ "updated": "23 Dec 2026",
  "source": "FII/DII: exchange provisional data; IPOs: published IPO calendars",
  "fii": [
+  [
+   "23 Dec 2026",
+   14,
+   161
+  ],
   [
    "22 Dec 2026",
    -2534,
@@ -46,18 +51,13 @@
    "10 Dec 2026",
    4986,
    3944
-  ],
-  [
-   "9 Dec 2026",
-   3412,
-   -654
   ]
  ],
  "fii_month": [
   [
-   "Dec 2026 (to 22 Dec)",
-   -2824,
-   35792
+   "Dec 2026 (to 23 Dec)",
+   -2810,
+   35952
   ],
   [
    "Nov 2026",
@@ -131,38 +131,54 @@
    "3,409"
   ],
   [
+   "Oswal Cables",
+   "2026-12-28",
+   "2026-12-30",
+   "100–106",
+   "141",
+   "435"
+  ],
+  [
    "Transline Technologies",
    "2026-12-28",
    "2026-12-30",
    "252–265",
    "56",
    "429"
+  ],
+  [
+   "Shriram Food Industry",
+   "2026-12-28",
+   "2026-12-30",
+   "52–57",
+   "260",
+   "150"
   ]
  ],
  "news": [
   [
-   "Garden Reach Shipbuilders emerged as preferred bidder for 22 interceptor boats for the Coast Guard, estimated at ₹1,029 crore.",
-   "22 Dec"
+   "NBCC (India) received a ₹1,867.69 crore work order for township infrastructure on Great Nicobar Island.",
+   "23 Dec"
   ],
   [
-   "Park Medi World's board approved raising up to ₹1,500 crore through a QIP.",
-   "22 Dec"
+   "Lloyds Metals and Energy's subsidiary signed a term sheet for redevelopment of the Panguna copper-gold mine in Papua New Guinea.",
+   "23 Dec"
   ],
   [
-   "NLC India Renewables signed two 25-year PPAs with GUVNL for 1,200 MW (900 MW solar, 300 MW wind).",
-   "22 Dec"
+   "Maruti Suzuki said a fire at a Haryana supplier could hit FY27 production by up to about 35,000 units.",
+   "23 Dec"
   ],
   [
-   "Atlanta Electricals won a ₹296.5 crore APTRANSCO order for 21 auto transformers.",
-   "22 Dec"
+   "BLS International's board approved raising up to ₹975 crore via a preferential issue, subject to approvals.",
+   "23 Dec"
   ],
   [
-   "Sudarshan Chemical's board will meet on 24 Dec to consider a share buyback proposal.",
-   "22 Dec"
+   "Network18 Media saw a ₹1,779 crore block deal at ₹22.65 a share, after Reliance announced an inter-se promoter share transfer.",
+   "23 Dec"
   ],
   [
-   "Shree Renuka Sugars reported a ransomware cyber incident; shares fell sharply.",
-   "22 Dec"
+   "JBM Auto and Olectra Greentech rose after Delhi announced plans to add over 6,130 electric buses by FY2028-29.",
+   "23 Dec"
   ]
  ]
 }
