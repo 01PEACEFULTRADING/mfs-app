@@ -1,0 +1,184 @@
+{
+ "updated": "24 Dec 2026",
+ "source": "FII/DII: exchange provisional data; IPOs: published IPO calendars",
+ "fii": [
+  [
+   "23 Dec 2026",
+   14,
+   161
+  ],
+  [
+   "22 Dec 2026",
+   -2534,
+   3331
+  ],
+  [
+   "21 Dec 2026",
+   -9430,
+   7655
+  ],
+  [
+   "18 Dec 2026",
+   4126,
+   -151
+  ],
+  [
+   "17 Dec 2026",
+   1473,
+   1350
+  ],
+  [
+   "16 Dec 2026",
+   1984,
+   -426
+  ],
+  [
+   "15 Dec 2026",
+   1068,
+   -2476
+  ],
+  [
+   "14 Dec 2026",
+   1742,
+   812
+  ],
+  [
+   "11 Dec 2026",
+   -444,
+   1272
+  ],
+  [
+   "10 Dec 2026",
+   4986,
+   3944
+  ]
+ ],
+ "fii_month": [
+  [
+   "Dec 2026 (to 23 Dec)",
+   -2810,
+   35952
+  ],
+  [
+   "Nov 2026",
+   135884,
+   -57760
+  ]
+ ],
+ "ipo": [
+  [
+   "Carlsberg India",
+   "2026-12-17",
+   "2026-12-21",
+   "404–425",
+   "35",
+   "3,673"
+  ],
+  [
+   "Hotel Polo Towers",
+   "2026-12-17",
+   "2026-12-21",
+   "255–268",
+   "55",
+   "418"
+  ],
+  [
+   "APPL Containers",
+   "2026-12-17",
+   "2026-12-21",
+   "774–819",
+   "18",
+   "307"
+  ],
+  [
+   "Ujin Pharma",
+   "2026-12-17",
+   "2026-12-21",
+   "145–153",
+   "90",
+   "293"
+  ],
+  [
+   "Anjali Labtech",
+   "2026-12-18",
+   "2026-12-22",
+   "512–539",
+   "27",
+   "1,225"
+  ],
+  [
+   "Supreet Chemicals",
+   "2026-12-22",
+   "2026-12-24",
+   "134–142",
+   "105",
+   "400"
+  ],
+  [
+   "Krishna Buildspace",
+   "2026-12-22",
+   "2026-12-24",
+   "129–136",
+   "110",
+   "135"
+  ],
+  [
+   "Sagar Defence Engineering",
+   "2026-12-22",
+   "2026-12-24",
+   "93–98",
+   "153",
+   "3,409"
+  ],
+  [
+   "Oswal Cables",
+   "2026-12-28",
+   "2026-12-30",
+   "100–106",
+   "141",
+   "435"
+  ],
+  [
+   "Transline Technologies",
+   "2026-12-28",
+   "2026-12-30",
+   "252–265",
+   "56",
+   "429"
+  ],
+  [
+   "Shriram Food Industry",
+   "2026-12-28",
+   "2026-12-30",
+   "52–57",
+   "260",
+   "150"
+  ]
+ ],
+ "news": [
+  [
+   "Bharat Electronics received additional orders worth ₹1,035 crore since 10 Dec, incl. electronic-warfare and communication systems.",
+   "24 Dec"
+  ],
+  [
+   "Carlsberg India listed on 24 Dec after its ₹3,673 crore IPO, which was subscribed about 65 times.",
+   "24 Dec"
+  ],
+  [
+   "TCS board will meet on 12 Jan 2027 to approve Q3 FY27 results and consider a third interim dividend.",
+   "24 Dec"
+  ],
+  [
+   "Keystone Realtors signed a non-binding MoU with Japan's Marubeni Corporation to explore projects in India.",
+   "24 Dec"
+  ],
+  [
+   "Eicher Motors plans to invest up to ₹43 crore in WickedRide Adventure Services (Bounce) for up to a 4.8% stake.",
+   "24 Dec"
+  ],
+  [
+   "Hyundai Motor India said CFO Wangdo Hur resigns effective 31 Dec; Ilsun Yoon takes over from 1 Jan 2027.",
+   "24 Dec"
+  ]
+ ]
+}
