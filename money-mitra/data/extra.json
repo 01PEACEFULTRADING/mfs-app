@@ -1,7 +1,17 @@
 {
- "updated": "24 Dec 2026",
+ "updated": "28 Dec 2026",
  "source": "FII/DII: exchange provisional data; IPOs: published IPO calendars",
  "fii": [
+  [
+   "28 Dec 2026",
+   1298,
+   -442
+  ],
+  [
+   "24 Dec 2026",
+   -1855,
+   2211
+  ],
   [
    "23 Dec 2026",
    14,
@@ -41,23 +51,13 @@
    "14 Dec 2026",
    1742,
    812
-  ],
-  [
-   "11 Dec 2026",
-   -444,
-   1272
-  ],
-  [
-   "10 Dec 2026",
-   4986,
-   3944
   ]
  ],
  "fii_month": [
   [
-   "Dec 2026 (to 23 Dec)",
-   -2810,
-   35952
+   "Dec 2026 (to 28 Dec)",
+   -3367,
+   37722
   ],
   [
    "Nov 2026",
@@ -66,70 +66,6 @@
   ]
  ],
  "ipo": [
-  [
-   "Carlsberg India",
-   "2026-12-17",
-   "2026-12-21",
-   "404–425",
-   "35",
-   "3,673"
-  ],
-  [
-   "Hotel Polo Towers",
-   "2026-12-17",
-   "2026-12-21",
-   "255–268",
-   "55",
-   "418"
-  ],
-  [
-   "APPL Containers",
-   "2026-12-17",
-   "2026-12-21",
-   "774–819",
-   "18",
-   "307"
-  ],
-  [
-   "Ujin Pharma",
-   "2026-12-17",
-   "2026-12-21",
-   "145–153",
-   "90",
-   "293"
-  ],
-  [
-   "Anjali Labtech",
-   "2026-12-18",
-   "2026-12-22",
-   "512–539",
-   "27",
-   "1,225"
-  ],
-  [
-   "Supreet Chemicals",
-   "2026-12-22",
-   "2026-12-24",
-   "134–142",
-   "105",
-   "400"
-  ],
-  [
-   "Krishna Buildspace",
-   "2026-12-22",
-   "2026-12-24",
-   "129–136",
-   "110",
-   "135"
-  ],
-  [
-   "Sagar Defence Engineering",
-   "2026-12-22",
-   "2026-12-24",
-   "93–98",
-   "153",
-   "3,409"
-  ],
   [
    "Oswal Cables",
    "2026-12-28",
@@ -157,28 +93,28 @@
  ],
  "news": [
   [
-   "Bharat Electronics received additional orders worth ₹1,035 crore since 10 Dec, incl. electronic-warfare and communication systems.",
-   "24 Dec"
+   "Yes Bank board meets on 30 Dec to consider fundraising; Japan's SMFG said it is weighing options incl. buying more shares.",
+   "28 Dec"
   ],
   [
-   "Carlsberg India listed on 24 Dec after its ₹3,673 crore IPO, which was subscribed about 65 times.",
-   "24 Dec"
+   "Olectra Greentech received a letter of award from BMTC for 700 electric buses worth about ₹800 crore, delivery over 20 months.",
+   "28 Dec"
   ],
   [
-   "TCS board will meet on 12 Jan 2027 to approve Q3 FY27 results and consider a third interim dividend.",
-   "24 Dec"
+   "Bharat Forge, with BEML and Data Patterns, was named lowest bidder for the AMCA fighter programme.",
+   "28 Dec"
   ],
   [
-   "Keystone Realtors signed a non-binding MoU with Japan's Marubeni Corporation to explore projects in India.",
-   "24 Dec"
+   "Dr Reddy's said CEO Erez Israeli will step down on 31 Mar 2027; MD G V Prasad will oversee leadership until a successor is named.",
+   "28 Dec"
   ],
   [
-   "Eicher Motors plans to invest up to ₹43 crore in WickedRide Adventure Services (Bounce) for up to a 4.8% stake.",
-   "24 Dec"
+   "Samvardhana Motherson acquired Japanese and Philippine firms valued at $533 million, expanding into non-auto segments.",
+   "28 Dec"
   ],
   [
-   "Hyundai Motor India said CFO Wangdo Hur resigns effective 31 Dec; Ilsun Yoon takes over from 1 Jan 2027.",
-   "24 Dec"
+   "Anjali Labtech listed on 28 Dec at about a 50% premium to its ₹539 IPO price; Sagar Defence, Supreet Chemicals and Krishna Buildspace list on 30 Dec.",
+   "28 Dec"
   ]
  ]
 }
