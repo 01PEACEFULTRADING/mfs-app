@@ -1,7 +1,17 @@
 {
- "updated": "29 Dec 2026",
+ "updated": "30 Dec 2026",
  "source": "FII/DII: exchange provisional data; IPOs: published IPO calendars",
  "fii": [
+  [
+   "30 Dec 2026",
+   -369,
+   2479
+  ],
+  [
+   "29 Dec 2026",
+   4731,
+   -2094
+  ],
   [
    "28 Dec 2026",
    1298,
@@ -41,23 +51,13 @@
    "16 Dec 2026",
    1984,
    -426
-  ],
-  [
-   "15 Dec 2026",
-   1068,
-   -2476
-  ],
-  [
-   "14 Dec 2026",
-   1742,
-   812
   ]
  ],
  "fii_month": [
   [
-   "Dec 2026 (to 28 Dec)",
-   -3367,
-   37722
+   "Dec 2026 (to 30 Dec)",
+   995,
+   38107
   ],
   [
    "Nov 2026",
@@ -93,27 +93,27 @@
  ],
  "news": [
   [
-   "Premier Explosives received Ministry of Defence orders worth about ₹375 crore for countermeasures, to be executed within 12 months.",
-   "29 Dec"
+   "Solar Industries and a subsidiary won export orders for defence products worth about ₹3,400 crore, to be executed over five years.",
+   "30 Dec"
   ],
   [
-   "Sterlite Technologies' subsidiary won orders worth about $108 million from a hyperscale customer, with deliveries running to June 2027.",
-   "29 Dec"
+   "Vertis Infrastructure Trust won an NHAI award for tolling and O&M of a 145.6 km NH-27 stretch in Bihar, with an upfront fee of ₹2,122 crore for a 20-year concession.",
+   "30 Dec"
   ],
   [
-   "WeWork India signed a managed office deal with Amgen for about 3.14 lakh sq ft in Hyderabad, worth ₹464 crore over 31 months.",
-   "29 Dec"
+   "Gillette India's Bhiwadi plant lost its consent to operate after the Rajasthan pollution control board revoked it; the company is weighing legal options.",
+   "30 Dec"
   ],
   [
-   "PC Jeweller's board approved a ₹480 crore QIP with a floor price of ₹13.4 per share.",
-   "29 Dec"
+   "Dixon Technologies called off its display-module JV with HKC after Chinese approvals missed the deadline; it will hold 100% of the subsidiary.",
+   "30 Dec"
   ],
   [
-   "RVNL emerged lowest bidder for a ₹144 crore North Eastern Railway traction power upgrade across 170 km in Varanasi division.",
-   "29 Dec"
+   "RBL Bank got relief of ₹173.1 crore after Maharashtra tax authorities dropped its full FY23 GST demand.",
+   "30 Dec"
   ],
   [
-   "Yes Bank's board meets on 30 Dec to consider fundraising.",
+   "Waaree Energies' board approved a JV with Vishakha Renewables for a 900 TPD solar glass plant.",
    "30 Dec"
   ]
  ]
