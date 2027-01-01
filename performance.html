@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Performance · PEACEFUL TRADING BY MFS</title>
+<meta name="theme-color" content="#0f1f3d">
+<style>
+:root{--ink:#14213d;--muted:#64748b;--line:#e2e8f0;--bg:#f4f6fb;--card:#fff;--up:#0f9d58;--upbg:#e6f6ee;--dn:#d93025;--dnbg:#fdecea;--brand:#1f4fd1;--gold:#f2a900;--navy:#0f1f3d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0f1f3d,#1f4fd1 60%,#0f9d58);color:#fff;padding:22px 18px 30px}
+header h1{margin:0;font-size:22px;letter-spacing:.3px}header small{opacity:.85;display:block;margin-top:4px}
+.wrap{max-width:980px;margin:-18px auto 30px;padding:0 12px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(15,31,61,.07)}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--ink)}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.big{font-size:30px;font-weight:800}.up{color:var(--up)}.dn{color:var(--dn)}
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.pill.up{background:var(--upbg)}.pill.dn{background:var(--dnbg)}.pill.n{background:#eef2ff;color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.k{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.k b{display:block;font-size:17px;margin-top:2px}.k span{font-size:12px;color:var(--muted)}
+h3{margin:4px 0 10px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600;font-size:12px}
+.bar{height:8px;border-radius:6px;display:inline-block;vertical-align:middle}
+.verdict{border-radius:14px;padding:12px 14px;font-weight:600;margin-top:12px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+svg text{font-family:inherit}
+.disc{background:#fff8e1;border:1px solid #f2d57c;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.55}
+.caution{background:#fdecea;border:2px solid #d93025;border-left-width:8px;border-radius:16px;padding:14px 16px;margin-bottom:14px;color:#5f1410;box-shadow:0 4px 18px rgba(217,48,37,.12)}
+.caution .ct{font-weight:800;font-size:16px;color:#b3261e;letter-spacing:.2px;margin-bottom:6px}
+.caution ul{margin:0;padding-left:20px}.caution li{font-size:14.5px;font-weight:600;line-height:1.55;margin:5px 0}.caution b{color:#7a1a14}
+.cmp{min-width:1000px}.cmp td,.cmp th{vertical-align:top;text-align:left}.cmp td:first-child{font-weight:700}
+.cmp .hl{background:#eef2ff}
+.edge{background:#e6f6ee;border:2px solid #0f9d58;border-left-width:8px;border-radius:16px;padding:12px 16px;margin-top:14px;color:#0b4d2c}.edge .et{font-weight:800;font-size:16px;color:#0b6e3d;margin-bottom:2px}.edge .steps li{font-size:14.5px}
+.ill{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.6}
+.steps{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6}.steps li{margin:4px 0}
+.risk{background:#fdecea;border:1px solid #f3b4ae;border-radius:14px;padding:10px 14px;margin-top:12px;font-size:13.5px;line-height:1.55;color:#5f1410}
+.dayrow{cursor:pointer}.dayrow:hover{background:#f8fafc}.dayrow.open{background:#eef2ff}.chev{display:inline-block;transition:transform .15s;color:var(--muted)}.dayrow.open .chev{transform:rotate(90deg)}
+.tcount{font-size:11px;color:var(--brand);background:#eef2ff;border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.dd td{background:#fbfcfe;text-align:left;padding:10px 8px}.dd .sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.dd .sum span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:12.5px}
+.tt{width:100%;font-size:12.5px;margin-top:6px}.tt th,.tt td{padding:5px 4px;text-align:right;background:transparent}.tt th:first-child,.tt td:first-child{text-align:left}.tt td:last-child{white-space:nowrap}
+.dd details{margin-top:8px}.dd summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:12.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:12px;color:var(--muted)}.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <h1>📈 Strategy Performance</h1>
+  <small>PEACEFUL TRADING BY MFS · day-wise, week-wise and month-wise results with drawdown and index comparison</small>
+</header>
+<div class="wrap">
+  <div class="caution" role="note">
+    <div class="ct">⚠️ CAUTION — PLEASE READ BEFORE YOU LOOK AT THE RESULTS</div>
+    <ul>
+      <li><b>Past returns do not guarantee future returns.</b></li>
+      <li><b>Back-tested results, paper-trading results and live-trading results are all different from each other.</b> <span style="font-size:12.5px;font-weight:500">Results on this page come from a live-market simulation: real market prices, no real orders.</span></li>
+      <li><b>If 100 clients run the same strategy, all 100 results will be different.</b> Losses can be smaller or bigger, and profits can be bigger or smaller. No two results will match exactly.</li>
+      <li><b>Do not expect the same result next month.</b> It may be more, it may be less, or it may be a loss.</li>
+    </ul>
+  </div>
+  <div class="card"><div class="tabs" id="tabs"></div></div>
+  <div id="main"></div>
+  <div class="card" id="glance"></div>
+  <div class="card" id="others"></div>
+  <div class="card" id="compare"></div>
+  <div class="disc"><b>Important:</b> These results come from a <b>live-market simulation</b> (real market prices, no real orders placed), valued mark-to-market, with data till the previous trading day. They are shared only for education and understanding of how the strategies behave. Past performance does not guarantee future returns; live results can differ due to real execution, slippage and charges. This is not investment advice or a recommendation. We are not SEBI-registered research analysts or investment advisers. Please speak with a certified financial adviser before any investment decision.</div>
+  <p class="note" id="upd"></p>
+</div>
+<script>
+const inr=v=>(v<0?'-':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0});
+const pct=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
+const cls=v=>v>=0?'up':'dn';
+const fmtD=s=>new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+let P=null,B={},cur=0,TR=null;
+function weekKey(s){const d=new Date(s+'T00:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function stats(st){
+  const days=[...st.daily].sort((a,b)=>a.d.localeCompare(b.d));const traded=days.filter(x=>x.p!==0);
+  let cum=0,peak=0,dd=0;const eq=days.map(x=>{cum+=x.p;peak=Math.max(peak,cum);dd=Math.min(dd,cum-peak);return{d:x.d,c:cum}});
+  const wins=traded.filter(x=>x.p>0),loss=traded.filter(x=>x.p<0);
+  const avgW=wins.length?wins.reduce((a,x)=>a+x.p,0)/wins.length:0,avgL=loss.length?loss.reduce((a,x)=>a+x.p,0)/loss.length:0;
+  const best=traded.reduce((a,x)=>x.p>a.p?x:a,{p:-Infinity}),worst=traded.reduce((a,x)=>x.p<a.p?x:a,{p:Infinity});
+  const group=f=>{const m={};days.forEach(x=>{const k=f(x.d);(m[k]=m[k]||[]).push(x.p)});return Object.entries(m).map(([k,v])=>({k,sum:v.reduce((a,b)=>a+b,0),n:v.filter(p=>p!==0).length,max:Math.max(...v),min:Math.min(...v)}))};
+  const weeks=group(weekKey),months=group(d=>d.slice(0,7));
+  const half=Math.floor(traded.length/2),first=traded.slice(0,half),last=traded.slice(half);
+  const avg=a=>a.length?a.reduce((s,x)=>s+x.p,0)/a.length:0;
+  return{days,eq,total:cum,dd,wins:wins.length,loss:loss.length,avgW,avgL,best,worst,weeks,months,trendA:avg(first),trendB:avg(last),traded:traded.length};
+}
+function bench(sym,from,to){const a=(B[sym]||[]).filter(x=>x.d>=from&&x.d<=to);if(a.length<2)return null;
+  const prev=(B[sym]||[]).filter(x=>x.d<from).slice(-1)[0]||a[0];return{chg:(a[a.length-1].c/prev.c-1)*100,series:a,base:prev.c}}
+function lineChart(s,st){
+  const W=640,H=200,pad=34,xs=s.eq.length;const ys=s.eq.map(e=>e.c/st.capital*100);
+  const b=bench(st.bench,s.days[0].d,s.days[s.days.length-1].d);
+  const bs=b?s.days.map(d=>{const x=b.series.filter(q=>q.d<=d.d).slice(-1)[0];return x?(x.c/b.base-1)*100:0}):[];
+  const all=ys.concat(bs,[0]);const lo=Math.min(...all),hi=Math.max(...all),rng=(hi-lo)||1;
+  const X=i=>pad+(W-pad-8)*(xs<2?0:i/(xs-1)),Y=v=>8+(H-pad)*(1-(v-lo)/rng);
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  const area=path(ys)+` L${X(xs-1)} ${Y(Math.max(lo,Math.min(0,hi)))} L${X(0)} ${Y(Math.max(lo,Math.min(0,hi)))} Z`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.total>=0?'#0f9d58':'#d93025'}" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <line x1="${pad}" x2="${W-8}" y1="${Y(0)}" y2="${Y(0)}" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+  <text x="2" y="${Y(hi)+4}" font-size="11" fill="#64748b">${hi.toFixed(1)}%</text><text x="2" y="${Y(lo)}" font-size="11" fill="#64748b">${lo.toFixed(1)}%</text>
+  <path d="${area}" fill="url(#g)"/><path d="${path(ys)}" fill="none" stroke="${s.total>=0?'#0f9d58':'#d93025'}" stroke-width="3" stroke-linejoin="round"/>
+  ${bs.length?`<path d="${path(bs)}" fill="none" stroke="#f2a900" stroke-width="2" stroke-dasharray="6 4"/>`:''}
+  <text x="${pad}" y="${H-6}" font-size="11" fill="#64748b">${fmtD(s.days[0].d)}</text><text x="${W-60}" y="${H-6}" font-size="11" fill="#64748b">${fmtD(s.days[s.days.length-1].d)}</text></svg>
+  <div class="legend"><span><i style="background:${s.total>=0?'#0f9d58':'#d93025'}"></i>Strategy return on capital</span>${bs.length?`<span><i style="background:#f2a900"></i>${st.index} index change</span>`:'<span>Index comparison appears after tonight\'s data update</span>'}</div>`;
+}
+function bars(s){
+  const W=640,H=170,n=s.days.length,mx=Math.max(1,...s.days.map(x=>Math.abs(x.p)));const bw=(W-20)/n;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#cbd5e1"/>`+
+  s.days.map((x,i)=>{const h=Math.abs(x.p)/mx*(H/2-18);const y=x.p>=0?H/2-h:H/2;return `<rect style="cursor:pointer" onclick="openDay('${x.d}')" x="${10+i*bw+bw*.15}" y="${y}" width="${bw*.7}" height="${Math.max(h,1)}" rx="3" fill="${x.p>=0?'#0f9d58':'#d93025'}"><title>${fmtD(x.d)}: ${inr(x.p)} (tap for trades)</title></rect>`+(n<=16?`<text x="${10+i*bw+bw/2}" y="${H-2}" font-size="10" text-anchor="middle" fill="#64748b">${fmtD(x.d).split(' ')[0]}</text>`:'')}).join('')+`</svg>`;
+}
+function render(){
+  const st=P.strategies[cur],s=stats(st),C=st.capital;
+  const ret=s.total/C*100,ddp=s.dd/C*100,wr=s.traded?s.wins/s.traded*100:0;
+  const b=bench(st.bench,s.days[0].d,s.days[s.days.length-1].d);
+  const improving=s.trendB>s.trendA;
+  const lastW=s.weeks.slice(-2);
+  let verdict=`${improving?'📈 Improving':'📉 Slowing down'}: average per trading day was ${inr(s.trendA)} in the first half of this period and ${inr(s.trendB)} in the second half.`;
+  if(b) verdict+=` Over the same days the ${st.index} index moved ${pct(b.chg)}, while this strategy returned ${pct(ret)} on capital.`;
+  document.getElementById('main').innerHTML=`
+  <div class="card"><div class="head"><div><div class="note">${st.mode==="Live"?"Live trading":"Live-market simulation"} · capital ${inr(C)} · since ${fmtD(st.from)}</div><h3 style="margin:4px 0 0;font-size:19px">${st.name}</h3></div>
+  <div style="text-align:right"><div class="big ${cls(s.total)}">${inr(s.total)}</div><span class="pill ${cls(ret)}">${pct(ret)} on capital</span> <span class="pill dn">Max drawdown ${ddp.toFixed(2)}%</span></div></div>
+  <div class="grid">
+   <div class="k"><span>Max drawdown (fall from peak)</span><b class="dn">${ddp.toFixed(2)}% · ${inr(s.dd)}</b></div>
+   <div class="k"><span>Winning days</span><b>${s.wins} of ${s.traded} (${wr.toFixed(0)}%)</b></div>
+   <div class="k"><span>Avg profit day / loss day</span><b><span class="up">${inr(s.avgW)}</span> / <span class="dn">${inr(s.avgL)}</span></b></div>
+   <div class="k"><span>Best day</span><b class="up">${isFinite(s.best.p)?pct(s.best.p/C*100)+' · '+inr(s.best.p)+' · '+fmtD(s.best.d):'–'}</b></div>
+   <div class="k"><span>Worst day</span><b class="dn">${isFinite(s.worst.p)?pct(s.worst.p/C*100)+' · '+inr(s.worst.p)+' · '+fmtD(s.worst.d):'–'}</b></div>
+   <div class="k"><span>${st.index} index, same days</span><b class="${b?cls(b.chg):''}">${b?pct(b.chg):'updating…'}</b></div>
+  </div>
+  <div class="verdict" style="background:${improving?'var(--upbg)':'var(--dnbg)'};color:${improving?'#0b6e3d':'#a3241c'}">${verdict}</div></div>
+  <div class="card"><h3>Growth vs index</h3>${lineChart(s,st)}</div>
+  <div class="card"><h3>Day-wise P&L</h3>${bars(s)}<p class="note" style="margin:4px 0 0">Tap a bar to see that day's trades.</p></div>
+  <div class="card"><h3>Week-wise</h3><table><tr><th>Week of</th><th>Trading days</th><th>Best day</th><th>Worst day</th><th>Week P&L</th><th>% capital</th></tr>
+   ${s.weeks.map(w=>`<tr><td>${fmtD(w.k)}</td><td>${w.n}</td><td class="up">${inr(w.max)}</td><td class="dn">${inr(w.min)}</td><td class="${cls(w.sum)}"><b>${inr(w.sum)}</b></td><td class="${cls(w.sum)}">${pct(w.sum/C*100)}</td></tr>`).join('')}</table>
+   ${lastW.length==2?`<p class="note">This week vs last week: <b class="${cls(lastW[1].sum-lastW[0].sum)}">${lastW[1].sum>=lastW[0].sum?'better':'weaker'} by ${inr(Math.abs(lastW[1].sum-lastW[0].sum))}</b></p>`:''}</div>
+  <div class="card"><h3>Month-wise</h3><table><tr><th>Month</th><th>Trading days</th><th>Max profit day</th><th>Max loss day</th><th>Month P&L</th><th>% capital</th></tr>
+   ${s.months.map(m=>`<tr><td>${new Date(m.k+'-01').toLocaleDateString('en-IN',{month:'short',year:'numeric'})}</td><td>${m.n}</td><td class="up">${inr(m.max)}</td><td class="dn">${inr(m.min)}</td><td class="${cls(m.sum)}"><b>${inr(m.sum)}</b></td><td class="${cls(m.sum)}">${pct(m.sum/C*100)}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>Every day</h3><p class="note" style="margin:-4px 0 8px">👆 Tap any day to see the trades taken that day: how many orders, entry and exit times and prices, profit or loss of each trade, and a small chart of the day.</p><table id="daytbl"><tr><th>Date</th><th>P&L</th><th>Running total</th><th>% capital</th></tr>
+   ${s.eq.slice().reverse().map((e,i,a)=>{const p=s.days[s.days.length-1-i].p;return `<tr class="dayrow" data-d="${e.d}" onclick="toggleDay(this)"><td><span class="chev">▸</span> ${fmtD(e.d)}${TR&&TR.s[st.id]&&TR.s[st.id].days[e.d]?` <span class="tcount">${TR.s[st.id].days[e.d].n} orders</span>`:''}</td><td class="${cls(p)}">${inr(p)}</td><td class="${cls(e.c)}">${inr(e.c)}</td><td class="${cls(e.c)}">${pct(e.c/C*100)}</td></tr>`}).join('')}</table></div>`;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i==cur));
+}
+function weeksBetween(a,b){return Math.max(1,Math.round((new Date(b)-new Date(a))/864e5/7))}
+function renderGlance(){
+  const rows=P.strategies.map((st,i)=>{const s=stats(st),C=st.capital;return{st,i,s,ret:s.total/C*100,ddp:s.dd/C*100,wr:s.traded?s.wins/s.traded*100:0}});
+  document.getElementById('glance').innerHTML=`<h3>All strategies at a glance (in %)</h3>
+  <div style="overflow:auto"><table><tr><th>Strategy</th><th>Capital</th><th>Period</th><th>Return on capital</th><th>Max drawdown</th><th>Worst day</th><th>Winning days</th></tr>
+  ${rows.map(r=>`<tr style="cursor:pointer" onclick="cur=${r.i};render();scrollTo({top:0,behavior:'smooth'})"><td>${r.st.name.replace('MFS ','')}</td><td>${inr(r.st.capital)}</td><td>${fmtD(r.s.days[0].d)} – ${fmtD(r.s.days[r.s.days.length-1].d)}</td><td class="${cls(r.ret)}"><b>${pct(r.ret)}</b></td><td class="dn"><b>${r.ddp.toFixed(2)}%</b></td><td class="dn">${isFinite(r.s.worst.p)?pct(r.s.worst.p/r.st.capital*100):'–'}</td><td>${r.wr.toFixed(0)}%</td></tr>`).join('')}</table></div>
+  <p class="note"><b>Max drawdown</b> = the biggest fall from a high point of the running total, as a % of capital. It shows how much the account went down before it recovered (or has not yet recovered). Paper trading, before fees and charges. Periods are short (a few weeks), so these are <b>not yearly returns</b>.</p>`;
+}
+function renderCompare(){
+  const all=P.strategies.map(st=>{const s=stats(st);return{st,s,ret:s.total/st.capital*100,ddp:s.dd/st.capital*100,wd:isFinite(s.worst.p)?s.worst.p/st.capital*100:0}});
+  const lo=Math.min(...all.map(a=>a.ret)),hi=Math.max(...all.map(a=>a.ret));
+  const W=all.reduce((a,b)=>b.ddp<a.ddp?b:a),ddp=W.ddp,wdW=Math.min(...all.map(a=>a.wd));
+  const wk=Math.max(...all.map(a=>weeksBetween(a.s.days[0].d,a.s.days[a.s.days.length-1].d)));
+  const port=500000,alloc=port*0.10;
+  const ddAmt=alloc*ddp/100,worstAmt=alloc*wdW/100;
+  document.getElementById('compare').innerHTML=`<h3>💡 FD, mutual funds, NCDs, shares — and where intraday fits</h3>
+  <p style="font-size:14px;line-height:1.6;margin:0 0 10px">Every option below does a different job. Safe options protect your money; long-term options grow it slowly; intraday trading is a <b>high-risk</b> option where the result changes every day. A simple comparison:</p>
+  <p class="note" style="margin:0 0 6px">👉 Swipe the table sideways to see all columns (lock-in, exit and who holds your money).</p>
+  <div style="overflow:auto"><table class="cmp"><tr><th>Option</th><th>Minimum amount</th><th>Typical return (approx.)</th><th>Risk</th><th>Can it lose money?</th><th>Good for</th><th>Lock-in / exit</th><th>Who holds your money</th></tr>
+   <tr><td>Bank FD</td><td>Any (₹1,000+)</td><td>About 6.5–7% a year (SBI: 6.50–6.75%, Dec 2026)</td><td>Very low</td><td>Practically no</td><td>Safety, emergency money</td><td>Can break early, small penalty (tax-saver FD: 5-year lock-in)</td><td>Bank</td></tr>
+   <tr><td>Debt mutual funds</td><td>₹100–₹5,000</td><td>About 6–8% a year</td><td>Low</td><td>Small falls possible</td><td>Parking money for 1–3 years</td><td>No lock-in; money back in 1–3 working days; exit load in some funds</td><td>Fund house (AMC)</td></tr>
+   <tr><td>NCDs (company bonds)</td><td>Usually ₹1,000–₹10,000</td><td>About 8–11% a year</td><td>Low to medium</td><td>Yes, if the company defaults — higher rate = higher risk</td><td>Fixed income</td><td>Hold till maturity, or sell on the exchange (buyers can be few)</td><td>Company (as a loan)</td></tr>
+   <tr><td>Equity mutual funds / Nifty 50</td><td>₹100–₹5,000 (SIP)</td><td>Historically about 10–13% a year over 7+ years</td><td>Medium</td><td>Yes, in the short term (falls of 20–40% have happened)</td><td>Long-term wealth</td><td>No lock-in (ELSS: 3 years); about 1% exit load if sold within a year in many funds</td><td>Fund house (AMC)</td></tr>
+   <tr><td>Shares (holding)</td><td>Price of 1 share</td><td>Depends fully on the stock</td><td>Medium to high</td><td>Yes</td><td>Long-term wealth</td><td>Sell on any trading day</td><td>Your demat account</td></tr>
+   <tr><td>SIF (Specialised Investment Fund)</td><td>₹10 lakh (per PAN)</td><td>Depends on the strategy — a new SEBI category (2025), only a short track record</td><td>Medium to high</td><td>Yes — can use derivatives and limited short positions</td><td>Investors wanting more than a mutual fund, below PMS size</td><td>Depends on the strategy: some allow daily exit, some only monthly/quarterly; notice of up to 15 working days</td><td>Fund house (AMC)</td></tr>
+   <tr><td>PMS (Portfolio Management Service)</td><td>₹50 lakh</td><td>Depends fully on the manager — some beat the index, many don't; fees are higher than mutual funds</td><td>Medium to high</td><td>Yes</td><td>HNIs wanting a professionally managed share portfolio</td><td>Can exit, but exit load up to 3% in year 1, 2% in year 2, 1% in year 3</td><td>Portfolio manager runs it for you</td></tr>
+   <tr><td>AIF (Alternative Investment Fund)</td><td>₹1 crore</td><td>Depends on the category (private equity, debt, long-short); money is often locked in for years</td><td>Medium to very high</td><td>Yes</td><td>Very large investors, long lock-in</td><td>Usually locked in for 3+ years (close-ended funds)</td><td>Fund manager</td></tr>
+   <tr class="hl"><td>Intraday / algo trading (our strategies)</td><td>From ₹25,000 per strategy (₹5 lakh for some)</td><td><b>No fixed return.</b> Our ${all.length} strategies: from <b class="${cls(lo)}">${pct(lo)}</b> to <b class="${cls(hi)}">${pct(hi)}</b> in up to ${wk} weeks of paper trading. Biggest drawdown: <b class="dn">${ddp.toFixed(2)}%</b></td><td><b>Very high</b></td><td><b>Yes — every day can be a profit or a loss</b></td><td>Only a small part of capital</td><td><b>No lock-in.</b> Stop the strategy on any day. Intraday positions close the same day; swing strategies may hold a few days</td><td><b>Your own broker account</b> — you can see every trade</td></tr>
+  </table></div>
+  <p class="note">FD, debt fund and NCD figures are yearly. Minimum amounts are SEBI / typical limits; check each product's own documents. The strategy figures are for a few weeks only and are <b>not a yearly return</b>; one good or bad month changes it a lot.</p>
+
+  <div class="edge"><div class="et">✅ What is different about our strategies</div>
+   <ul class="steps">
+    <li><b>No lock-in, exit any day.</b> No 3–5 year wait and no exit load from us. If you don't like the results, stop the strategy on any trading day.</li>
+    <li><b>Your money stays in your own broker account.</b> You can see every order, every position and your balance yourself. You stay in control: pause, stop or change capital when you want.</li>
+    <li><b>Small starting amount.</b> From ₹25,000 per strategy, while SIF, PMS and AIF need ₹10 lakh, ₹50 lakh and ₹1 crore.</li>
+    <li><b>Results are booked daily (intraday strategies).</b> Every trade is closed the same day, so the profit or loss is real and counted that day. There is no loss sitting on paper for months.</li>
+    <li><b>Made for short-term goals.</b> Results are counted day by day and month by month, so it can suit monthly or short-term money goals, <b>but nothing is guaranteed</b>.</li>
+   </ul></div>
+  <div class="risk"><b>The other side — please read:</b> In long-term investing, a fall is often a <b>notional (unrealised) loss</b>. If you hold on, the price may recover, though not always. In intraday trading the loss is <b>booked the same day and does not come back by waiting</b>. Profits can be high, but daily losses can also be high, and several loss days can come in a row. Swing strategies (Swing Momentum, Value Recovery, Multibagger) hold stocks for some days, so they can have open losses too.</div>
+
+  <h3 style="margin-top:16px">Why only 5–10% of your capital?</h3>
+  <p style="font-size:14px;line-height:1.6;margin:0">Keep most of your money in FD, mutual funds and long-term shares. Use only a small part — <b>5–10%</b> — for intraday. Then even a bad period hurts the small part, not your whole savings.</p>
+  <div class="ill">Example: total savings <b>${inr(port)}</b> → 10% for intraday = <b>${inr(alloc)}</b>, the other <b>${inr(port-alloc)}</b> stays in FD / MF / shares.<br>
+   If the intraday part had the same fall as the biggest drawdown among our strategies so far (${W.st.name.replace('MFS ','')}) (<b class="dn">${ddp.toFixed(2)}%</b>), the loss would be about <b class="dn">${inr(ddAmt)}</b> — only <b class="dn">${(ddAmt/port*100).toFixed(2)}%</b> of your total savings.<br>
+   The worst single day among our strategies so far would be about <b class="dn">${inr(worstAmt)}</b> on that amount.
+   <br><span class="note">Future falls can be bigger than these. This is only an illustration from past paper results.</span></div>
+
+  <h3 style="margin-top:16px">Have shares or mutual funds? They can work as margin</h3>
+  <p style="font-size:14px;line-height:1.6;margin:0">Many brokers let you <b>pledge</b> the shares or mutual funds you already hold. You keep owning them (dividends and long-term growth stay with you), and the broker gives a trading limit (collateral margin) against them, after a haircut. Holdings that are just sitting can support your trading limit.</p>
+  <div class="risk"><b>Know the risks before you pledge:</b>
+   <ul class="steps" style="font-size:13.5px">
+    <li>Pledging does <b>not</b> make losses smaller. Any trading loss must be paid in <b>cash</b>. If you don't, the broker can <b>sell your pledged shares</b>.</li>
+    <li>If the market falls, your holdings fall <b>and</b> your trading limit shrinks at the same time.</li>
+    <li>For F&amp;O, exchanges need at least <b>50% of margin in cash</b>, and many brokers ask for cash to buy options. Brokers may charge interest on collateral used. Check your broker's rules.</li>
+   </ul></div>
+
+  <h3 style="margin-top:16px">Can intraday make money when the market falls?</h3>
+  <p style="font-size:14px;line-height:1.6;margin:0">Yes, it <b>can</b>. An intraday strategy can take trades in both directions, so a falling day is not automatically a losing day. But a falling or very volatile market can also bring losses. It is a possibility, not a promise.</p>
+
+  <h3 style="margin-top:16px">A simple, careful way to try it</h3>
+  <ol class="steps">
+   <li>Keep your emergency money and long-term investments as they are.</li>
+   <li>Decide your intraday amount — not more than 5–10% of your capital — and also decide the <b>most you are ready to lose</b> with it.</li>
+   <li>Start with the smallest capital option and watch it for at least 2–3 months before adding more.</li>
+   <li>If you pledge holdings, keep enough cash ready for daily losses.</li>
+   <li>Talk to a certified financial adviser before deciding.</li>
+  </ol>
+  <div class="risk"><b>Reality check:</b> SEBI studies found that more than <b>7 out of 10</b> individual intraday traders in the cash market (FY23) and about <b>9 out of 10</b> individual F&amp;O traders (FY22–FY24) lost money. Trade only with money you can afford to lose.</div>`;
+}
+const hm=t=>t.slice(11,16);
+const SWING=id=>/swing|multibagger/i.test(id);
+function pairAll(S){ // FIFO-match buys and sells of the same instrument
+  const q={},trades=[];
+  for(const [id,t,ins,qty,px] of S.o){
+    const L=q[ins]=q[ins]||[];let rem=qty;
+    while(rem&&L.length&&(L[0].q>0)!==(rem>0)){const e=L[0],m=Math.min(Math.abs(e.q),Math.abs(rem)),sg=e.q>0?1:-1;
+      trades.push({ins,side:sg>0?'Buy → Sell':'Sell → Buy',qty:m,et:e.t,ep:e.px,xt:t,xp:px,pnl:(px-e.px)*m*sg});
+      e.q-=sg*m;rem+=sg*m;if(!e.q)L.shift()}
+    if(rem)L.push({q:rem,t,px});
+  }
+  const open=[];Object.entries(q).forEach(([ins,L])=>L.forEach(e=>open.push({ins,qty:e.q,t:e.t,px:e.px})));
+  return{trades,open};
+}
+const PAIRED={};
+function dayChart(list,dayP){
+  if(!list.length)return'';
+  const W=600,H=130,pad=8,t0=9*60+15,t1=15*60+30;const X=t=>{const m=+t.slice(11,13)*60+ +t.slice(14,16);return pad+(Math.min(Math.max(m,t0),t1)-t0)/(t1-t0)*(W-2*pad)};
+  let c=0;const pts=[[X(list[0].xt.slice(0,11)+'09:15'),0]];list.forEach(x=>{c+=x.pnl;pts.push([X(x.xt),c])});
+  const vals=pts.map(p=>p[1]),hi=Math.max(0,...vals),lo=Math.min(0,...vals),rg=(hi-lo)||1,Y=v=>pad+10+(hi-v)/rg*(H-2*pad-24);
+  let d='M'+pts[0][0]+' '+Y(0);pts.slice(1).forEach((p,i)=>{d+=' H'+p[0]+' V'+Y(p[1])});
+  const lbl=['09:15','11:00','13:00','15:30'].map((h,i)=>`<text x="${X('xxxxxxxxxxx'+h)}" y="${H-2}" font-size="10" text-anchor="${i==0?'start':i==3?'end':'middle'}" fill="#64748b">${h}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:600px;display:block;margin-top:6px"><line x1="${pad}" x2="${W-pad}" y1="${Y(0)}" y2="${Y(0)}" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+   <path d="${d}" fill="none" stroke="${c>=0?'#0f9d58':'#d93025'}" stroke-width="2.5"/>${pts.slice(1).map((p,i)=>`<circle cx="${p[0]}" cy="${Y(p[1])}" r="3.5" fill="${list[i].pnl>=0?'#0f9d58':'#d93025'}"><title>${hm(list[i].xt)} ${list[i].ins}: ${inr(list[i].pnl)}</title></circle>`).join('')}
+   <text x="${W-pad}" y="${Y(c)-6}" font-size="11" text-anchor="end" fill="${c>=0?'#0f9d58':'#d93025'}" font-weight="700">${inr(c)}</text>${lbl}</svg>
+   <div class="note">Running profit/loss through the day, one dot per closed trade (time of exit).</div>`;
+}
+function dayDetail(st,d,dayP){
+  const S=TR&&TR.s[st.id];if(!S)return '<p class="note">Trade details are not available for this strategy yet.</p>';
+  const info=S.days[d];const P2=PAIRED[st.id]=PAIRED[st.id]||pairAll(S);
+  const orders=S.o.filter(o=>o[1].slice(0,10)===d);
+  const closed=P2.trades.filter(x=>x.xt.slice(0,10)===d);
+  const heldOpen=P2.open.filter(x=>x.t.slice(0,10)===d);
+  const full=info?info.full:false;const n=info?info.n:orders.length;
+  let h='<div class="sum">';
+  h+=`<span>📋 <b>${n}</b> order${n==1?'':'s'} placed</span>`;
+  if(full&&closed.length){const w=closed.filter(x=>x.pnl>0).length,l=closed.filter(x=>x.pnl<0).length;h+=`<span>🔁 <b>${closed.length}</b> trade${closed.length==1?'':'s'} closed</span><span class="up">✅ ${w} profit</span><span class="dn">❌ ${l} loss</span>`}
+  h+=`<span>Day result: <b class="${cls(dayP)}">${inr(dayP)} (${pct(dayP/st.capital*100)})</b></span></div>`;
+  if(!info&&!orders.length) return h+'<p class="note">Order details for this day are not available.</p>';
+  if(!full) h+=`<p class="note">⚠️ Busy day: Tradetron shares at most 50 orders at a time, so only the latest <b>${orders.length} of ${n}</b> orders are listed below and trade-by-trade profit is not shown for this day.</p>`;
+  if(!orders.length&&!closed.length) h+=`<p class="note">No new orders this day. ${SWING(st.id)||st.index==='STOCKS'?'The result is the change in value of stocks still held from earlier days.':'No trade was taken.'}</p>`;
+  if(full&&closed.length){
+    const sumC=closed.reduce((a,x)=>a+x.pnl,0);
+    if(Math.abs(sumC-dayP)<1) h+=dayChart(closed.slice().sort((a,b)=>a.xt.localeCompare(b.xt)),dayP);
+    h+=`<div style="overflow:auto"><table class="tt"><tr><th>Instrument</th><th>Trade</th><th>Qty</th><th>Entry</th><th>Exit</th><th>P&L</th></tr>${closed.map(x=>`<tr><td>${x.ins}</td><td>${x.side}</td><td>${x.qty}</td><td>${x.et.slice(0,10)!==d?fmtD(x.et.slice(0,10))+' ':''}${hm(x.et)} @ ${x.ep.toFixed(2)}</td><td>${hm(x.xt)} @ ${x.xp.toFixed(2)}</td><td class="${cls(x.pnl)}"><b>${inr(x.pnl)}</b></td></tr>`).join('')}</table></div>`;
+    if(Math.abs(sumC-dayP)>=1) h+=`<p class="note">Closed trades: <b class="${cls(sumC)}">${inr(sumC)}</b>. The rest of the day's result (${inr(dayP-sumC)}) is the change in value of positions still held.</p>`;
+  }
+  if(full&&heldOpen.length) h+=`<p class="note" style="margin-top:8px"><b>Still held at the end of the day:</b> ${heldOpen.map(x=>`${x.ins} (${x.qty>0?'bought':'sold'} ${Math.abs(x.qty)} @ ${x.px.toFixed(2)}, ${hm(x.t)})`).join('; ')}</p>`;
+  if(orders.length) h+=`<details><summary>${full?`Show all ${orders.length} orders of the day`:`Show the ${orders.length} listed orders`}</summary><div style="overflow:auto"><table class="tt"><tr><th>Time</th><th>Instrument</th><th>Order</th><th>Qty</th><th>Price</th></tr>${orders.map(o=>`<tr><td>${hm(o[1])}</td><td>${o[2]}</td><td class="${o[3]>0?'up':'dn'}">${o[3]>0?'BUY':'SELL'}</td><td>${Math.abs(o[3])}</td><td>${o[4].toFixed(2)}</td></tr>`).join('')}</table></div></details>`;
+  return h+'<p class="note" style="margin-top:6px">Times in IST. Orders as booked in the live-market simulation (no real orders); real fills can differ.</p>';
+}
+function toggleDay(tr){
+  const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('dd')){nx.remove();tr.classList.remove('open');return}
+  const st=P.strategies[cur],d=tr.dataset.d,dp=(st.daily.find(x=>x.d===d)||{p:0}).p;
+  const row=document.createElement('tr');row.className='dd';row.innerHTML=`<td colspan="4">${dayDetail(st,d,dp)}</td>`;tr.after(row);tr.classList.add('open');
+}
+function openDay(d){const tr=document.querySelector(`#daytbl tr[data-d="${d}"]`);if(!tr)return;if(!tr.classList.contains('open'))toggleDay(tr);tr.scrollIntoView({behavior:'smooth',block:'center'})}
+async function init(){
+  const v='?v='+Date.now();
+  P=await fetch('data/performance.json'+v).then(r=>r.json());
+  try{B=await fetch('data/bench.json'+v).then(r=>r.ok?r.json():{})}catch(e){B={}}
+  try{TR=await fetch('data/trades.json'+v).then(r=>r.ok?r.json():null)}catch(e){TR=null}
+  const qs=new URLSearchParams(location.search).get('s');const qi=P.strategies.findIndex(x=>x.id===qs);if(qi>=0)cur=qi;
+  document.getElementById('tabs').innerHTML=P.strategies.map((s,i)=>`<button class="tab" onclick="cur=${i};render()">${s.name.replace('MFS ','')}</button>`).join('');
+  render();
+  document.getElementById('others').innerHTML=`<h3>Other strategies (summary)</h3><table><tr><th>Strategy</th><th>Period</th><th>P&L</th><th>% capital</th></tr>${P.summary_only.map(o=>`<tr><td>${o.name}</td><td>${o.window}</td><td class="${cls(o.pnl)}"><b>${inr(o.pnl)}</b></td><td class="${cls(o.pnl)}">${o.capital?pct(o.pnl/o.capital*100):'–'}</td></tr>`).join('')}</table>`;
+  renderGlance();renderCompare();
+  document.getElementById('upd').textContent='Data till '+new Date(P.updated+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})+' · '+P.basis;
+}
+init();
+</script>
+</body>
+</html>

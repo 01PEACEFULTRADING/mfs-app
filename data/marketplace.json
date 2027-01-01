@@ -1,0 +1,31 @@
+{
+ "note": "Marketplace strategies on mallepufinancialsolutions.com (name -> strategy page). The web app matches them to performance by index + capital + name words.",
+ "updated": "2026-12-17",
+ "strategies": [
+  {
+   "id": 999481466,
+   "name": "STOCKS STEADY INTRADAY | ₹50K Capital | Intraday Stocks | HIGH RISK",
+   "capital": 50000
+  },
+  {
+   "id": 999534886,
+   "name": "BANK NIFTY PRO SCALPER | ₹25K Capital | Intraday Options | VERY HIGH RISK",
+   "capital": 25000
+  },
+  {
+   "id": 999534902,
+   "name": "NIFTY 50 PRO SCALPER | ₹25K Capital | Intraday Options | VERY HIGH RISK",
+   "capital": 25000
+  },
+  {
+   "id": 999534950,
+   "name": "BANK NIFTY PRO SCALPER | ₹50K Capital | Intraday Options | VERY HIGH RISK",
+   "capital": 50000
+  },
+  {
+   "id": 999534970,
+   "name": "NIFTY 50 PRO SCALPER | ₹50K Capital | Intraday Options | VERY HIGH RISK",
+   "capital": 50000
+  }
+ ]
+}
